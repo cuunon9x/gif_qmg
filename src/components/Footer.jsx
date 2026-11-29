@@ -15,7 +15,7 @@ export default function Footer() {
               Quang Minh Group HVAC chuyên cung cấp máy lạnh chính hãng và giải pháp HVAC toàn diện: tư vấn, thiết kế, thi công, bảo trì hệ thống điều hòa cho mọi công trình.
             </p>
             <div className="flex gap-3 mt-4">
-              <a href="https://www.facebook.com/NppDienLanhQuangMinhGroup" target="_blank" rel="noreferrer"
+              <a href="https://www.facebook.com/qmghvac" target="_blank" rel="noreferrer"
                 className="w-9 h-9 rounded-full bg-gray-700 hover:bg-primary flex items-center justify-center transition-colors text-sm">
                 f
               </a>
