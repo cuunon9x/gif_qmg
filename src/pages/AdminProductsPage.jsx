@@ -52,6 +52,9 @@ function toProductForm(p) {
             if (!label) return "";
             const priceNum = Number(v?.priceNum) || 0;
             const stock = Number.isFinite(Number(v?.stock)) ? Number(v.stock) : null;
+            const originalPriceNum = Number(v?.originalPriceNum) || 0;
+            const saleTotal = Number(v?.saleTotal) || 0;
+            const saleClaimed = Math.min(Number(v?.saleClaimed) || 0, saleTotal);
 
             const parts = [label];
             if (priceNum > 0) parts.push(String(priceNum));
@@ -59,6 +62,20 @@ function toProductForm(p) {
               // keep slot for price if missing
               if (parts.length === 1) parts.push("");
               parts.push(String(stock));
+            }
+            if (originalPriceNum > 0) {
+              // keep slots for price/stock if missing
+              while (parts.length < 3) parts.push("");
+              parts.push(String(originalPriceNum));
+            }
+            if (saleTotal > 0) {
+              // keep slots for earlier sale columns if missing
+              while (parts.length < 4) parts.push("");
+              parts.push(String(saleTotal));
+            }
+            if (saleClaimed > 0) {
+              while (parts.length < 5) parts.push("");
+              parts.push(String(saleClaimed));
             }
             return parts.join(" | ").trimEnd();
           })
@@ -95,17 +112,24 @@ function fromProductForm(f) {
     .map((s) => s.trim())
     .filter(Boolean)
   const variants = variantLines.map((line) => {
-    const [rawLabel, rawPriceNum, rawStock] = line.split("|").map((s) => String(s || "").trim());
+    const [rawLabel, rawPriceNum, rawStock, rawOriginalPriceNum, rawSaleTotal, rawSaleClaimed] = line.split("|").map((s) => String(s || "").trim());
     const label = rawLabel;
     const priceNum = Number(rawPriceNum) || 0;
     const stock = rawStock === "" ? null : (Number.isFinite(Number(rawStock)) ? Number(rawStock) : null);
-    return {
+    const originalPriceNum = Number(rawOriginalPriceNum) || 0;
+    const saleTotal = Math.max(0, Math.floor(Number(rawSaleTotal) || 0));
+    const saleClaimed = Math.max(0, Math.min(Math.floor(Number(rawSaleClaimed) || 0), saleTotal));
+    const variant = {
       id: slugify(label),
       label,
       priceNum,
       price: priceNum > 0 ? formatVND(priceNum) : null,
       stock,
     };
+    if (originalPriceNum > 0) variant.originalPriceNum = originalPriceNum;
+    if (saleTotal > 0) variant.saleTotal = saleTotal;
+    if (saleClaimed > 0) variant.saleClaimed = saleClaimed;
+    return variant;
   })
   return {
     ...rest,
@@ -568,6 +592,7 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
               value={form.variants}
               onChange={(e) => set("variants", e.target.value)}
             />
+            <p className="text-[11px] text-gray-400 mt-1">Mỗi dòng: tên | giá | tồn kho | giá gốc | tổng suất sale | đã lấy. Ví dụ: 1 HP | 7900000 | 20 | 8900000 | 5 | 2. Các cột sale cuối có thể bỏ trống; nếu biến thể không có sale riêng thì dùng sale chung của sản phẩm (mục Khuyến mãi / Sale).</p>
           </div>
           <div className="sm:col-span-2">
             <label className={label}>Tags (phân cách bằng dấu phẩy)</label>

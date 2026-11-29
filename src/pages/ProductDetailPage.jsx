@@ -101,11 +101,14 @@ export default function ProductDetailPage({ onCartOpen }) {
     : displayPrice(product)
 
   const effectiveDetailPriceNum = selectedVariant?.priceNum > 0 ? selectedVariant.priceNum : (Number(product?.priceNum) || 0)
-  const detailDiscount = discountPercent(effectiveDetailPriceNum, product?.originalPriceNum)
+  const variantOriginalPriceNum = Number(selectedVariant?.originalPriceNum) || 0
+  const effectiveDetailOriginalPriceNum = variantOriginalPriceNum > 0 ? variantOriginalPriceNum : (Number(product?.originalPriceNum) || 0)
+  const detailDiscount = discountPercent(effectiveDetailPriceNum, effectiveDetailOriginalPriceNum)
   const detailSoldText = formatSoldCount(product?.soldCount)
   const detailRatingNum = Number(product?.rating) || 0
-  const detailSaleTotal = Number(product?.saleTotal) || 0
-  const detailSaleClaimed = Math.min(Number(product?.saleClaimed) || 0, detailSaleTotal)
+  const variantSaleTotal = Number(selectedVariant?.saleTotal) || 0
+  const detailSaleTotal = variantSaleTotal > 0 ? variantSaleTotal : (Number(product?.saleTotal) || 0)
+  const detailSaleClaimed = Math.min(variantSaleTotal > 0 ? (Number(selectedVariant?.saleClaimed) || 0) : (Number(product?.saleClaimed) || 0), detailSaleTotal)
 
   return (
     <main className="pt-20 min-h-screen">
@@ -210,7 +213,7 @@ export default function ProductDetailPage({ onCartOpen }) {
             <div className="text-2xl font-bold text-primary mb-4">{shownPrice}</div>
         {detailDiscount > 0 && (
           <div className="flex items-center gap-2 mb-4 -mt-2">
-            <span className="text-gray-400 line-through text-lg">{formatVND(product.originalPriceNum)}</span>
+            <span className="text-gray-400 line-through text-lg">{formatVND(effectiveDetailOriginalPriceNum)}</span>
             <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">-{detailDiscount}%</span>
           </div>
         )}

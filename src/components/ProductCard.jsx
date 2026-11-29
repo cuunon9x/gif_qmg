@@ -20,11 +20,17 @@ export default function ProductCard({ product, className = '' }) {
 
     const variantNums = hasVariants ? product.variants.map((v) => Number(v?.priceNum) || 0).filter((n) => n > 0) : []
   const effectivePriceNum = variantNums.length ? Math.min(...variantNums) : (Number(product?.priceNum) || 0)
-  const discount = discountPercent(effectivePriceNum, product?.originalPriceNum)
+  const saleVariant = hasVariants
+    ? product.variants
+        .filter((v) => Number(v?.originalPriceNum) > Number(v?.priceNum) && Number(v?.priceNum) > 0)
+        .sort((a, b) => Number(a?.priceNum) - Number(b?.priceNum))[0]
+    : null
+  const effectiveOriginalPriceNum = saleVariant ? Number(saleVariant.originalPriceNum) : (Number(product?.originalPriceNum) || 0)
+  const discount = discountPercent(saleVariant ? Number(saleVariant.priceNum) : effectivePriceNum, effectiveOriginalPriceNum)
   const soldText = formatSoldCount(product?.soldCount)
   const ratingNum = Number(product?.rating) || 0
-  const saleTotal = Number(product?.saleTotal) || 0
-  const saleClaimed = Math.min(Number(product?.saleClaimed) || 0, saleTotal)
+  const saleTotal = saleVariant ? (Number(saleVariant.saleTotal) || 0) : (Number(product?.saleTotal) || 0)
+  const saleClaimed = Math.min(saleVariant ? (Number(saleVariant.saleClaimed) || 0) : (Number(product?.saleClaimed) || 0), saleTotal)
 
 function handleAdd(e) {
     e.preventDefault()
@@ -66,7 +72,7 @@ function handleAdd(e) {
         <p className="text-primary font-bold text-base mb-1">{shownPrice}</p>
       {discount > 0 && (
         <p className="text-xs mb-2">
-          <span className="text-gray-400 line-through mr-1">{formatVND(product.originalPriceNum)}</span>
+          <span className="text-gray-400 line-through mr-1">{formatVND(effectiveOriginalPriceNum)}</span>
           <span className="text-red-500 font-bold">-{discount}%</span>
         </p>
       )}
