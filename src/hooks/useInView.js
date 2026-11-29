@@ -25,3 +25,5 @@ export default function useInView(threshold = 0.15) {
   }, [threshold])
 
   return [ref, inView]
+
+}
