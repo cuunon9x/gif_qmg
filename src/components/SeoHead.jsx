@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useLocation } from 'react-router-dom'
 
-const SITE = 'https://qmghvac.com'
+const SITE = 'https://dienmayqmg.com'
 
 const DEFAULT_DESC =
   'QMG HVAC – Giải pháp điện lạnh toàn diện: cung cấp, tư vấn, thiết kế, thi công và bảo trì hệ thống điều hòa không khí chính hãng. Hotline: 0938 777 888.'
