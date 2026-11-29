@@ -57,7 +57,7 @@ export default function Navbar({ onCartOpen }) {
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-white shadow-md' : 'bg-white/95 backdrop-blur-sm'}`}>
       {/* Top bar */}
-      <div className="bg-primary text-white text-xs py-1.5 px-4 hidden sm:flex items-center justify-between max-w-7xl mx-auto">
+      <div className="bg-primary text-white text-xs py-1.5 px-4 hidden lg:flex items-center justify-between max-w-7xl mx-auto">
         <span>Cung cấp, lắp đặt, bảo trì điện lạnh HVAC – Phục vụ tận nơi</span>
         <div className="flex items-center gap-4">
           {policyLinks.map(link => (
@@ -194,13 +194,13 @@ export default function Navbar({ onCartOpen }) {
         </div>
 
         {/* Search (desktop) */}
-        <NavbarSearch className="hidden md:block flex-1 max-w-sm mx-3" />
+        <NavbarSearch className="hidden lg:block flex-1 max-w-sm mx-3" />
 
         {/* CTA + cart + hamburger */}
         <div className="flex items-center gap-2">
           <a
             href="tel:0938777888"
-            className="hidden sm:inline-flex items-center gap-1.5 bg-primary text-white text-sm font-semibold px-4 py-2 rounded-full hover:bg-primary-dark transition-colors"
+            className="hidden lg:inline-flex items-center gap-1.5 bg-primary text-white text-sm font-semibold px-4 py-2 rounded-full hover:bg-primary-dark transition-colors"
           >
             Nhận báo giá miễn phí
           </a>

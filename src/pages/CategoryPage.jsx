@@ -81,7 +81,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
 
       {/* Brand filter tabs (parent view) */}
       {isParent && brandTabs.length > 0 && (
-        <div className="sticky top-[62px] sm:top-[92px] bg-white z-20 border-b border-gray-100 shadow-sm">
+        <div className="sticky top-[62px] lg:top-[92px] bg-white z-20 border-b border-gray-100 shadow-sm">
           <div className="max-w-7xl mx-auto px-4 py-3 flex gap-2 overflow-x-auto">
             <button
               onClick={() => { setActiveBrand('all'); setActiveSubcat('all') }}
@@ -108,7 +108,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
 
       {/* HP/size filter tabs */}
       {/* {subcats.length > 2 && (
-        <div className={`bg-white border-b border-gray-100 ${isParent && brandTabs.length > 0 ? '' : 'sticky top-[62px] sm:top-[92px] z-20 shadow-sm'}`}>
+        <div className={`bg-white border-b border-gray-100 ${isParent && brandTabs.length > 0 ? '' : 'sticky top-[62px] lg:top-[92px] z-20 shadow-sm'}`}>
           <div className="max-w-7xl mx-auto px-4 py-3 flex gap-2 overflow-x-auto">
             {subcats.map(s => (
               <button
