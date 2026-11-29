@@ -19,6 +19,7 @@ import AboutPage from './pages/AboutPage'
 import AdminPage from './pages/AdminPage'
 import AdminCategoriesPage from './pages/AdminCategoriesPage'
 import AdminProductsPage from './pages/AdminProductsPage'
+import AdminOrdersPage from './pages/AdminOrdersPage'
 
 function App() {
   const [cartOpen, setCartOpen] = useState(false)
@@ -41,6 +42,7 @@ function App() {
               <Route path="/gioi-thieu" element={<AboutPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/admin/products" element={<AdminProductsPage />} />
+          <Route path="/admin/orders" element={<AdminOrdersPage />} />
               <Route path="/admin/categories" element={<AdminCategoriesPage />} />
               <Route path="/:category" element={<CategoryOrService />} />
             </Routes>
