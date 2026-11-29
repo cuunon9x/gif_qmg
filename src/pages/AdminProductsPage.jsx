@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, Fragment } from "react";
 import {
   API,
   AdminLogin,
@@ -134,8 +134,7 @@ function fromProductForm(f) {
 function ProductList({
   products,
   total,
-  page,
-  pageSize,
+visibleCount,
   search,
   filterCat,
   categories,
@@ -143,8 +142,8 @@ function ProductList({
   loading,
   onSearchChange,
   onFilterCatChange,
-  onPageChange,
-  onPageSizeChange,
+  onLoadMore,
+  onShowLess,
   onAdd,
   onEdit,
   onDelete,
@@ -152,8 +151,7 @@ function ProductList({
   // Filter tabs: parent categories only (6 tabs max)
   const parentCats = categories.filter((c) => !c.isService);
   const totalItems = total;
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-  const currentPage = Math.min(Math.max(page, 1), totalPages);
+  const shownCount = Math.min(visibleCount, products.length);
 
   // Resolve display label: brand subcategory name preferred
   function catLabel(p) {
@@ -162,6 +160,16 @@ function ProductList({
     const parent = categories.find((c) => c.slug === p.category);
     return parent?.label ?? p.category ?? '—';
   }
+
+  const groups = useMemo(() => {
+    const map = new Map();
+    for (const p of products.slice(0, shownCount)) {
+      const label = catLabel(p);
+      if (!map.has(label)) map.set(label, []);
+      map.get(label).push(p);
+    }
+    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], "vi"));
+  }, [products, shownCount]);
 
   return (
     <div className="max-w-6xl mx-auto p-6 mt-3">
@@ -204,23 +212,8 @@ function ProductList({
         <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
           <div className="px-4 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-gray-50/70">
             <p className="text-sm text-gray-500">
-              {totalItems} sản phẩm • Trang {currentPage}/{totalPages}
+              {totalItems} sản phẩm • Hiển thị {shownCount}/{totalItems}
             </p>
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-gray-500">Hiển thị</span>
-              <select
-                value={pageSize}
-                onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="border border-gray-300 rounded-md px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-primary"
-              >
-                {[10, 20, 50].map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-              <span className="text-gray-500">/ trang</span>
-            </div>
           </div>
           <div className="overflow-auto">
           <table className="w-full text-sm min-w-[640px]">
@@ -245,7 +238,10 @@ function ProductList({
               </tr>
             </thead>
             <tbody>
-              {products.map((p, i) => (
+              {groups.map(([label, items]) => (
+                <Fragment key={label}>
+                  <tr className="bg-gray-50"><td colSpan={6} className="px-4 py-2 font-bold text-gray-700 text-xs">{label} • {items.length} sản phẩm</td></tr>
+                  {items.map((p, i) => (
                 <tr
                   key={p.id}
                   className={`border-b last:border-0 ${i % 2 ? "bg-gray-50/50" : ""}`}
@@ -293,6 +289,8 @@ function ProductList({
                     </button>
                   </td>
                 </tr>
+                  ))}
+                </Fragment>
               ))}
               {products.length === 0 && (
                 <tr>
@@ -304,27 +302,25 @@ function ProductList({
             </tbody>
           </table>
         </div>
-          {totalPages > 1 && (
-            <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-end gap-2 bg-white">
+          {totalItems > shownCount ? (
+            <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-center bg-white">
               <button
-                onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-                disabled={currentPage === 1}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-md disabled:opacity-50 hover:border-primary hover:text-primary transition-colors"
+                onClick={onLoadMore}
+                className="px-4 py-2 text-sm font-semibold border border-gray-300 rounded-md hover:border-primary hover:text-primary transition-colors"
               >
-                Trước
-              </button>
-              <span className="text-sm text-gray-600 px-2">
-                {currentPage}/{totalPages}
-              </span>
-              <button
-                onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
-                disabled={currentPage === totalPages}
-                className="px-3 py-1.5 text-sm border border-gray-300 rounded-md disabled:opacity-50 hover:border-primary hover:text-primary transition-colors"
-              >
-                Sau
+                Xem thêm ({totalItems - shownCount} sản phẩm)
               </button>
             </div>
-          )}
+          ) : totalItems > 20 ? (
+            <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-center bg-white">
+              <button
+                onClick={onShowLess}
+                className="px-4 py-2 text-sm font-semibold border border-gray-300 rounded-md hover:border-primary hover:text-primary transition-colors"
+              >
+                Thu gọn
+              </button>
+            </div>
+          ) : null}
         </div>
       )}
     </div>
@@ -617,14 +613,12 @@ export default function AdminProductsPage() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [filterCat, setFilterCat] = useState("all");
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [total, setTotal] = useState(0);
+  const [visibleCount, setVisibleCount] = useState(20);
 
   useEffect(() => {
     const t = setTimeout(() => {
       setSearch(searchInput.trim());
-      setPage(1);
+      setVisibleCount(20);
     }, 300);
     return () => clearTimeout(t);
   }, [searchInput]);
@@ -637,32 +631,14 @@ export default function AdminProductsPage() {
 
   useEffect(() => {
     if (authed) loadProducts();
-  }, [authed, search, filterCat, page, pageSize]);
+  }, [authed]);
 
   async function loadProducts() {
     setLoading(true);
     try {
       await checkApiHealth();
-      const params = new URLSearchParams({
-        page: String(page),
-        pageSize: String(pageSize),
-      });
-      if (search) params.set("search", search);
-      if (filterCat !== "all") params.set("category", filterCat);
-
-      const res = await fetch(`${API}/api/products?${params.toString()}`, {
-        headers: adminHeaders(),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        setProducts(data);
-        setTotal(data.length);
-      } else {
-        setProducts(Array.isArray(data.items) ? data.items : []);
-        setTotal(Number(data.total) || 0);
-        if (Number.isFinite(Number(data.page))) setPage(Number(data.page));
-      }
+      const all = await fetchAllProductsRaw();
+      setProducts(Array.isArray(all) ? all : []);
     } catch {
       alert(
         "❌ Không kết nối được API production.\n\nKiểm tra VITE_API_URL và trạng thái backend.",
@@ -692,6 +668,46 @@ export default function AdminProductsPage() {
       /* silent */
     }
   }
+
+  // Client-side filter: fixes parent-category tabs (product.category is a brand slug, so match via the brand's parentSlug) and makes search stronger (diacritic-insensitive, matches brand/parent labels and price digits)
+  const filtered = useMemo(() => {
+    const norm = (s) =>
+      String(s ?? "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    const q = norm(search.trim());
+    const qDigits = q.replace(/\D/g, "");
+    return products.filter((p) => {
+      if (filterCat !== "all") {
+        const sub = subcategories.find((s) => s.slug === p.category);
+        if (sub?.parentSlug !== filterCat && p.category !== filterCat) return false;
+      }
+      if (!q) return true;
+      const brand = subcategories.find((s) => s.slug === p.category);
+      const parent = categories.find(
+        (c) => c.slug === (brand?.parentSlug || p.category),
+      );
+      const haystack = norm(
+        [
+          p.name,
+          p.slug,
+          p.badge,
+          p.subcatLabel,
+          p.subcat,
+          Array.isArray(p.tags) ? p.tags.join(" ") : p.tags,
+          brand?.label,
+          parent?.label,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
+      if (haystack.includes(q)) return true;
+      if (qDigits && String(Number(p.priceNum) || "").includes(qDigits))
+        return true;
+      return false;
+    });
+  }, [products, search, filterCat, categories, subcategories]);
 
   async function handleSave(product) {
     let fullList = [];
@@ -764,25 +780,21 @@ export default function AdminProductsPage() {
     <div className="min-h-screen bg-gray-50">
       <AdminNav title="📦 Sản Phẩm" />
       <ProductList
-        products={products}
-        total={total}
-        page={page}
-        pageSize={pageSize}
+        products={filtered}
+        total={filtered.length}
         search={searchInput}
         filterCat={filterCat}
         categories={categories}
         subcategories={subcategories}
         loading={loading}
+        visibleCount={visibleCount}
         onSearchChange={setSearchInput}
         onFilterCatChange={(v) => {
           setFilterCat(v);
-          setPage(1);
+          setVisibleCount(20);
         }}
-        onPageChange={setPage}
-        onPageSizeChange={(v) => {
-          setPageSize(v);
-          setPage(1);
-        }}
+        onLoadMore={() => setVisibleCount((v) => v + 20)}
+        onShowLess={() => setVisibleCount(20)}
         onAdd={() => setEditing({ ...EMPTY_PRODUCT })}
         onEdit={(p) => setEditing({ ...p })}
         onDelete={handleDelete}
