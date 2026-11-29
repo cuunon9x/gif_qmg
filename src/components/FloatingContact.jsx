@@ -21,7 +21,7 @@ const CONTACTS = [
   {
     label: 'Facebook',
     icon: <span className="font-bold text-sm">f</span>,
-    href: 'https://www.facebook.com/NppDienLanhQuangMinhGroup',
+    href: 'https://www.facebook.com/qmghvac',
     bg: 'bg-[#1877F2] hover:bg-blue-700',
   },
 ]
