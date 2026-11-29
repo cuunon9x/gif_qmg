@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { CartProvider } from './context/CartContext'
 import { CatalogProvider } from './context/CatalogContext'
@@ -7,6 +7,7 @@ import SeoHead from './components/SeoHead'
 import Footer from './components/Footer'
 import FloatingContact from './components/FloatingContact'
 import BackToTop from './components/BackToTop'
+import ScrollToTop from './components/ScrollToTop'
 import CartDrawer from './components/CartDrawer'
 import HomePage from './pages/HomePage'
 import ProductDetailPage from './pages/ProductDetailPage'
@@ -27,6 +28,7 @@ function App() {
       <CatalogProvider>
         <BrowserRouter>
           <div className="font-sans bg-white text-gray-800">
+            <ScrollToTop />
             <SeoHead />
             <Navbar onCartOpen={() => setCartOpen(true)} />
             <Routes>
@@ -54,4 +56,3 @@ function App() {
 }
 
 export default App
-
