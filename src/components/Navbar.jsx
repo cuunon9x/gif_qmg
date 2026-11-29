@@ -82,15 +82,6 @@ export default function Navbar({ onCartOpen }) {
         {/* Desktop nav */}
         <div className="hidden lg:flex items-center gap-1">
           {/* Trang Chủ */}
-          <NavLink to="/" end
-            className={({ isActive }) =>
-              `px-3 py-2 rounded-full text-sm font-medium transition-colors ${
-                isActive ? 'bg-primary text-white' : 'text-gray-700 hover:bg-primary-light hover:text-primary'
-              }`
-            }
-          >
-            Trang Chủ
-          </NavLink>
 
           {/* DANH MỤC megamenu */}
           <div
