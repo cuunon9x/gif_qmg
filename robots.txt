@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://quatangqmg.com/sitemap.xml
+Sitemap: https://dienmayqmg.com/sitemap.xml
