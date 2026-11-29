@@ -70,7 +70,6 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
             <span className="text-white font-medium">{catInfo.label || category}</span>
           </div>
           <h1 className="text-2xl md:text-4xl font-extrabold">
-            {catInfo.icon && <span className="mr-2">{catInfo.icon}</span>}
             {isParent ? `${catInfo.label} – Tất cả thương hiệu` : `Máy lạnh ${catInfo.label || category}`}
           </h1>
           {catInfo.description && (

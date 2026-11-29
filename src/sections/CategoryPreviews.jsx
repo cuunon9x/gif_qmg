@@ -12,7 +12,6 @@ function CategorySection({ cat, products }) {
     <div ref={ref} className={`fade-up ${inView ? 'in-view' : ''}`}>
       <div className="flex items-end justify-between mb-6">
         <div>
-          <span className="text-2xl mr-2">{cat.icon}</span>
           <h3 className="inline text-xl font-bold text-gray-800">{cat.label}</h3>
           <p className="text-gray-500 text-sm mt-1">{cat.description}</p>
         </div>
