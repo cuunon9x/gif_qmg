@@ -47,6 +47,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
   }
 
   const catInfo = parentCat || subCat || {}
+  const isAC = isParent ? category === 'may-lanh' : subCat?.parentSlug === 'may-lanh'
 
   if (loading) return <div className="pt-20 mt-20 text-center text-2xl py-20 text-gray-500">Đang tải dữ liệu...</div>
 
@@ -141,6 +142,30 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
           )}
         </div>
       </section>
+
+      {/* Buying guide (air conditioners only) */}
+      {isAC && (
+        <section className="py-12 bg-gray-50">
+          <div className="max-w-7xl mx-auto px-4">
+            <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-2">Hướng dẫn chọn máy lạnh</h2>
+            <p className="text-gray-500 text-sm mb-6">Vài điểm nhanh giúp bạn chọn đúng máy cho phòng của mình.</p>
+            <div className="grid sm:grid-cols-3 gap-4">
+              <div className="bg-white rounded-2xl border border-gray-100 p-5">
+                <h3 className="font-bold text-gray-800 mb-2">Chọn công suất theo diện tích</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">Phòng dưới 15m² dùng 1HP, 15–20m² dùng 1.5HP, 20–30m² dùng 2HP. Phòng nhiều nắng hoặc đông người nên chọn dư một nấc.</p>
+              </div>
+              <div className="bg-white rounded-2xl border border-gray-100 p-5">
+                <h3 className="font-bold text-gray-800 mb-2">Inverter tiết kiệm điện</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">Máy Inverter tự điều chỉnh công suất theo nhiệt độ phòng nên chạy êm và tiết kiệm điện hơn khi dùng nhiều giờ mỗi ngày.</p>
+              </div>
+              <div className="bg-white rounded-2xl border border-gray-100 p-5">
+                <h3 className="font-bold text-gray-800 mb-2">Lắp đặt &amp; bảo hành</h3>
+                <p className="text-sm text-gray-600 leading-relaxed">QMG khảo sát vị trí, lắp đặt tận nơi và hỗ trợ bảo hành. Gọi 0938 777 888 để được tư vấn công suất và báo giá.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* CTA */}
       <div className="bg-primary-light py-10 px-4 text-center">

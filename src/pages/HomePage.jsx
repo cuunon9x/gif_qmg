@@ -2,6 +2,8 @@ import Hero from '../sections/Hero'
 import CategoryNav from '../sections/CategoryNav'
 import CompanyIntro from '../sections/CompanyIntro'
 import FeaturedProducts from '../sections/FeaturedProducts'
+import SaleCountdown from '../sections/SaleCountdown'
+import BestSellers from '../sections/BestSellers'
 import MobileCatalogCTA from '../sections/MobileCatalogCTA'
 import MobileFeaturedProducts from '../sections/MobileFeaturedProducts'
 import CategoryPreviews from '../sections/CategoryPreviews'
@@ -17,6 +19,7 @@ export default function HomePage() {
       <Hero />
       <Partners />
       <CategoryNav />
+      <SaleCountdown />
       <CompanyIntro />
       <MobileCatalogCTA />
       <MobileFeaturedProducts />
@@ -24,6 +27,7 @@ export default function HomePage() {
       <div className="hidden sm:block">
         <FeaturedProducts />
       </div>
+      <BestSellers />
       <WhyUs />
       <CategoryPreviews />
       <Partners />

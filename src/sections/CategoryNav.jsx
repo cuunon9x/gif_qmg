@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
+import { minPriceNum } from '../lib/search'
+import { formatVND } from '../lib/price'
 
 const CAT_STYLES = {
   'may-lanh':  { bg: 'from-blue-500 to-cyan-400',    text: 'text-blue-50' },
@@ -65,6 +67,11 @@ export default function CategoryNav() {
               const style = CAT_STYLES[cat.slug] || DEFAULT_STYLE
               const subCount = subcategories.filter(s => s.parentSlug === cat.slug).length
               const photo = photoForCategory(cat.slug, products, subcategories)
+              const catProducts = (products || []).filter(
+                (p) => subcategories.find((s) => s.slug === (p.brand || p.category))?.parentSlug === cat.slug || p.category === cat.slug,
+              )
+              const minPrices = catProducts.map((p) => minPriceNum(p)).filter((n) => n > 0)
+              const minPrice = minPrices.length ? Math.min(...minPrices) : 0
               return (
                 <Link
                   key={cat.slug}
@@ -81,6 +88,16 @@ export default function CategoryNav() {
                   {subCount > 0 && (
                     <span className="relative text-[10px] sm:text-xs opacity-75 hidden sm:block">
                       {subCount} thương hiệu
+                    </span>
+                  )}
+                  {!cat.isService && catProducts.length > 0 && (
+                    <span className="relative text-[10px] sm:text-xs opacity-90 font-semibold hidden sm:block">
+                      {catProducts.length} sản phẩm{minPrice > 0 ? ` · Từ ${formatVND(minPrice)}` : ''}
+                    </span>
+                  )}
+                  {!cat.isService && catProducts.length === 0 && (
+                    <span className="relative text-[10px] sm:text-xs opacity-75 hidden sm:block">
+                      Sắp có hàng
                     </span>
                   )}
                   {cat.isService && (

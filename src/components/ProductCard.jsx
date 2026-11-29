@@ -32,6 +32,15 @@ export default function ProductCard({ product, className = '' }) {
   const saleTotal = saleVariant ? (Number(saleVariant.saleTotal) || 0) : (Number(product?.saleTotal) || 0)
   const saleClaimed = Math.min(saleVariant ? (Number(saleVariant.saleClaimed) || 0) : (Number(product?.saleClaimed) || 0), saleTotal)
 
+  // Spec chips overlaid on the card image: variant sizes (up to 2) + Inverter.
+  const specChips = (() => {
+    const chips = []
+    const variants = Array.isArray(product?.variants) ? product.variants : []
+    variants.slice(0, 2).forEach((v) => { if (v?.label) chips.push(v.label) })
+    if (/inverter/i.test(product?.name || '') && !chips.includes('Inverter')) chips.push('Inverter')
+    return chips.slice(0, 3)
+  })()
+
 function handleAdd(e) {
     e.preventDefault()
     if (hasVariants) return
@@ -58,6 +67,15 @@ function handleAdd(e) {
         {inCart && (
           <span className="absolute top-3 right-3 bg-green-500 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
             ✓ Trong giỏ
+          </span>
+        )}
+        {specChips.length > 0 && (
+          <span className="absolute bottom-3 left-3 flex flex-wrap gap-1.5">
+            {specChips.map((c) => (
+              <span key={c} className="bg-white/90 text-gray-700 text-[10px] font-bold px-2 py-0.5 rounded-full shadow">
+                {c}
+              </span>
+            ))}
           </span>
         )}
       </Link>
