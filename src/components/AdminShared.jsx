@@ -61,7 +61,7 @@ export function AdminNav({ title }) {
         <span className="text-gray-300 mx-1">/</span>
         <span className="font-semibold text-gray-700">{title}</span>
       </div>
-      <Link to="/admin" className="text-sm px-3 py-1.5 rounded-lg border bg-primary border-gray-300 text-gray-600 color:white transition-colors">
+      <Link to="/admin" className="text-sm px-3 py-1.5 rounded-lg border bg-primary border-gray-300 text-white transition-colors">
         ← Về trang Admin
       </Link>
     </div>
