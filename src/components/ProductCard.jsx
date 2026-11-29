@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
-import { displayPrice } from '../lib/price'
+import { displayPrice, formatVND, discountPercent, formatSoldCount } from '../lib/price'
 
 export default function ProductCard({ product, className = '' }) {
   const { slug, name, image, images, badge } = product
@@ -18,7 +18,15 @@ export default function ProductCard({ product, className = '' }) {
     return `Từ ${displayPrice({ ...product, priceNum: min })}`
   })()
 
-  function handleAdd(e) {
+    const variantNums = hasVariants ? product.variants.map((v) => Number(v?.priceNum) || 0).filter((n) => n > 0) : []
+  const effectivePriceNum = variantNums.length ? Math.min(...variantNums) : (Number(product?.priceNum) || 0)
+  const discount = discountPercent(effectivePriceNum, product?.originalPriceNum)
+  const soldText = formatSoldCount(product?.soldCount)
+  const ratingNum = Number(product?.rating) || 0
+  const saleTotal = Number(product?.saleTotal) || 0
+  const saleClaimed = Math.min(Number(product?.saleClaimed) || 0, saleTotal)
+
+function handleAdd(e) {
     e.preventDefault()
     if (hasVariants) return
     add(product, 1)
@@ -55,7 +63,28 @@ export default function ProductCard({ product, className = '' }) {
             {name}
           </h3>
         </Link>
-        <p className="text-primary font-bold text-base mb-3">{shownPrice}</p>
+        <p className="text-primary font-bold text-base mb-1">{shownPrice}</p>
+      {discount > 0 && (
+        <p className="text-xs mb-2">
+          <span className="text-gray-400 line-through mr-1">{formatVND(product.originalPriceNum)}</span>
+          <span className="text-red-500 font-bold">-{discount}%</span>
+        </p>
+      )}
+      {(ratingNum > 0 || soldText) && (
+        <p className="text-xs text-gray-500 mb-2">
+          {ratingNum > 0 && <span className="text-amber-500 font-semibold">★ {ratingNum.toFixed(1)}</span>}
+          {ratingNum > 0 && soldText && ' • '}
+          {soldText && <span>Đã bán {soldText}</span>}
+        </p>
+      )}
+      {saleTotal > 0 && (
+        <div className="mb-3">
+          <div className="relative h-5 rounded-full bg-amber-100 overflow-hidden">
+            <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-amber-300 to-amber-500" style={{ width: `${Math.round((saleClaimed / saleTotal) * 100)}%` }} />
+            <span className="relative flex items-center justify-center h-full text-[11px] font-bold text-amber-800">🔥 {saleClaimed}/{saleTotal} Suất</span>
+          </div>
+        </div>
+      )}
         {hasVariants ? (
           <Link
             to={`/san-pham/${slug}`}

@@ -19,6 +19,11 @@ const EMPTY_PRODUCT = {
   name: "",
   price: "",
   priceNum: 0,
+  originalPriceNum: 0,
+  rating: "",
+  soldCount: 0,
+  saleTotal: 0,
+  saleClaimed: 0,
   category: "",      // brand subcategory slug (e.g. "daikin")
   subcat: "",         // HP-size group slug (e.g. "9000-btu")
   subcatLabel: "",    // HP-size group label (auto-filled from brand selection)
@@ -78,6 +83,11 @@ function fromProductForm(f) {
     ? f.videos.filter(Boolean)
     : (f.video ? [f.video].filter(Boolean) : []);
   const numericPrice = Number(f.priceNum) || 0;
+  const originalPriceNum = Number(f.originalPriceNum) || 0
+  const ratingNum = Number(f.rating)
+  const soldCount = Math.max(0, Math.floor(Number(f.soldCount) || 0))
+  const saleTotal = Math.max(0, Math.floor(Number(f.saleTotal) || 0))
+  const saleClaimed = Math.max(0, Math.min(Math.floor(Number(f.saleClaimed) || 0), saleTotal))
   // strip internal helper fields
   const { _parentSlug: _p, contents: _c, minOrder: _m, lead: _l, ...rest } = f;
   const variantLines = String(f.variants || '')
@@ -103,7 +113,12 @@ function fromProductForm(f) {
     slug,
     priceNum: numericPrice,
     price: f.price?.trim() ? f.price.trim() : (numericPrice > 0 ? formatVND(numericPrice) : "Liên hệ"),
-    badge: f.badge.trim() || null,
+    badge: f.badge?.trim() || null,
+    originalPriceNum,
+    rating: Number.isFinite(ratingNum) && ratingNum > 0 ? Math.min(ratingNum, 5) : null,
+    soldCount,
+    saleTotal,
+    saleClaimed,
     variants,
     tags: f.tags
       .split(",")
@@ -415,8 +430,30 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
               min={0}
               value={form.priceNum}
               onChange={(e) => set("priceNum", e.target.value)}
-            />
+          />
+        </div>
+        <div className="border-t pt-3 mt-1">
+          <p className="text-sm font-bold text-gray-700 mb-2">🔥 Khuyến mãi / Sale</p>
+          <label className={label}>Giá gốc (để hiện giá gạch + % giảm)</label>
+          <input
+            type="number"
+            className={inp}
+            min={0}
+            value={form.originalPriceNum || ''}
+            onChange={(e) => set('originalPriceNum', e.target.value)}
+            placeholder="6590000"
+          />
+          {Number(form.originalPriceNum) > Number(form.priceNum) && Number(form.priceNum) > 0 && (<p className="text-xs text-red-500 font-semibold mt-1">Giảm {Math.floor((1 - Number(form.priceNum) / Number(form.originalPriceNum)) * 100)}% so với giá gốc</p>)}
+          <div className="grid grid-cols-2 gap-3 mt-2">
+            <div><label className={label}>Đánh giá (0–5)</label><input type="number" className={inp} min={0} max={5} step={0.1} value={form.rating ?? ''} onChange={(e) => set('rating', e.target.value)} placeholder="4.9" /></div>
+            <div><label className={label}>Đã bán</label><input type="number" className={inp} min={0} value={form.soldCount || ''} onChange={(e) => set('soldCount', e.target.value)} placeholder="8600" /></div>
           </div>
+          <div className="grid grid-cols-2 gap-3 mt-2">
+            <div><label className={label}>Tổng suất sale</label><input type="number" className={inp} min={0} value={form.saleTotal || ''} onChange={(e) => set('saleTotal', e.target.value)} placeholder="5" /></div>
+            <div><label className={label}>Đã lấy (suất)</label><input type="number" className={inp} min={0} value={form.saleClaimed || ''} onChange={(e) => set('saleClaimed', e.target.value)} placeholder="5" /></div>
+          </div>
+          <p className="text-[11px] text-gray-400 mt-2">Để trống các ô này nếu sản phẩm không sale. "Suất" là số lượng trong đợt sale, ví dụ 5/5 Suất.</p>
+        </div>
           <div>
             <label className={label}>Danh mục cha *</label>
             <select

@@ -4,7 +4,7 @@ import { useCart } from '../context/CartContext'
 import ProductCard from '../components/ProductCard'
 import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
-import { displayPrice } from '../lib/price'
+import { displayPrice, formatVND, discountPercent, formatSoldCount } from '../lib/price'
 
 export default function ProductDetailPage({ onCartOpen }) {
   const { slug } = useParams()
@@ -99,6 +99,13 @@ export default function ProductDetailPage({ onCartOpen }) {
   const shownPrice = selectedVariant?.priceNum > 0
     ? displayPrice({ ...product, priceNum: selectedVariant.priceNum, price: selectedVariant.price || product.price })
     : displayPrice(product)
+
+  const effectiveDetailPriceNum = selectedVariant?.priceNum > 0 ? selectedVariant.priceNum : (Number(product?.priceNum) || 0)
+  const detailDiscount = discountPercent(effectiveDetailPriceNum, product?.originalPriceNum)
+  const detailSoldText = formatSoldCount(product?.soldCount)
+  const detailRatingNum = Number(product?.rating) || 0
+  const detailSaleTotal = Number(product?.saleTotal) || 0
+  const detailSaleClaimed = Math.min(Number(product?.saleClaimed) || 0, detailSaleTotal)
 
   return (
     <main className="pt-20 min-h-screen">
@@ -201,6 +208,27 @@ export default function ProductDetailPage({ onCartOpen }) {
             )}
             <h1 className="text-2xl md:text-3xl font-extrabold text-gray-800 mb-2">{product.name}</h1>
             <div className="text-2xl font-bold text-primary mb-4">{shownPrice}</div>
+        {detailDiscount > 0 && (
+          <div className="flex items-center gap-2 mb-4 -mt-2">
+            <span className="text-gray-400 line-through text-lg">{formatVND(product.originalPriceNum)}</span>
+            <span className="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">-{detailDiscount}%</span>
+          </div>
+        )}
+        {(detailRatingNum > 0 || detailSoldText) && (
+          <p className="text-sm text-gray-500 mb-4">
+            {detailRatingNum > 0 && <span className="text-amber-500 font-semibold">★ {detailRatingNum.toFixed(1)}</span>}
+            {detailRatingNum > 0 && detailSoldText && ' • '}
+            {detailSoldText && <span>Đã bán {detailSoldText}</span>}
+          </p>
+        )}
+        {detailSaleTotal > 0 && (
+          <div className="mb-4 max-w-xs">
+            <div className="relative h-6 rounded-full bg-amber-100 overflow-hidden">
+              <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-amber-300 to-amber-500" style={{ width: `${Math.round((detailSaleClaimed / detailSaleTotal) * 100)}%` }} />
+              <span className="relative flex items-center justify-center h-full text-xs font-bold text-amber-800">🔥 {detailSaleClaimed}/{detailSaleTotal} Suất</span>
+            </div>
+          </div>
+        )}
             <p className="text-gray-600 text-sm leading-relaxed mb-6">{product.description}</p>
 
             {/* Feature list */}
