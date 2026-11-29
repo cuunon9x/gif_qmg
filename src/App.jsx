@@ -20,6 +20,7 @@ import AdminPage from './pages/AdminPage'
 import AdminCategoriesPage from './pages/AdminCategoriesPage'
 import AdminProductsPage from './pages/AdminProductsPage'
 import AdminOrdersPage from './pages/AdminOrdersPage'
+import SearchPage from './pages/SearchPage'
 
 function App() {
   const [cartOpen, setCartOpen] = useState(false)
@@ -44,6 +45,7 @@ function App() {
               <Route path="/admin/products" element={<AdminProductsPage />} />
           <Route path="/admin/orders" element={<AdminOrdersPage />} />
               <Route path="/admin/categories" element={<AdminCategoriesPage />} />
+              <Route path="/tim-kiem" element={<SearchPage />} />
               <Route path="/:category" element={<CategoryOrService />} />
             </Routes>
             <Footer />

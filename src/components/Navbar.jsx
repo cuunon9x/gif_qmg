@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { useCatalog } from '../context/CatalogContext'
 import BrandLockup from './BrandLockup'
+import NavbarSearch from './NavbarSearch'
 
 export default function Navbar({ onCartOpen }) {
   const [open, setOpen] = useState(false)
@@ -10,6 +11,7 @@ export default function Navbar({ onCartOpen }) {
   const [megaOpen, setMegaOpen] = useState(false)
   const [hoveredCat, setHoveredCat] = useState(null)
   const [openMobile, setOpenMobile] = useState(null)     // slug of open mobile accordion
+  const [mobileSearch, setMobileSearch] = useState(false)
   const { pathname } = useLocation()
   const { totalQty } = useCart()
   const { categories, subcategories } = useCatalog()
@@ -35,7 +37,7 @@ export default function Navbar({ onCartOpen }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  useEffect(() => { setOpen(false); setMegaOpen(false) }, [pathname])
+  useEffect(() => { setOpen(false); setMegaOpen(false); setMobileSearch(false) }, [pathname])
 
   // Close mega when clicking outside
   useEffect(() => {
@@ -200,6 +202,9 @@ export default function Navbar({ onCartOpen }) {
           ))}
         </div>
 
+        {/* Search (desktop) */}
+        <NavbarSearch className="hidden md:block flex-1 max-w-sm mx-3" />
+
         {/* CTA + cart + hamburger */}
         <div className="flex items-center gap-2">
           <a
@@ -208,6 +213,16 @@ export default function Navbar({ onCartOpen }) {
           >
             Nhận báo giá miễn phí
           </a>
+          {/* Search toggle (mobile) */}
+          <button
+            onClick={() => setMobileSearch(v => !v)}
+            className="lg:hidden p-2 rounded-full text-gray-700 hover:bg-primary-light transition-colors"
+            aria-label="Tìm kiếm"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
           {/* Cart button */}
           <button
             onClick={onCartOpen}
@@ -238,6 +253,13 @@ export default function Navbar({ onCartOpen }) {
           </button>
         </div>
       </nav>
+
+      {/* Search (mobile) */}
+      {mobileSearch && (
+        <div className="lg:hidden border-t border-gray-100 px-4 py-3">
+          <NavbarSearch autoFocus onDone={() => setMobileSearch(false)} />
+        </div>
+      )}
 
       {/* Mobile menu */}
       <div className={`lg:hidden overflow-hidden transition-all duration-300 ${open ? 'max-h-[80vh] overflow-y-auto opacity-100' : 'max-h-0 opacity-0'}`}>
