@@ -84,6 +84,8 @@ export default function Footer() {
             <a href="/chinh-sach-mua-hang" className="hover:text-primary transition-colors">Chính sách mua hàng</a>
             {' · '}
             <a href="/chinh-sach-bao-mat" className="hover:text-primary transition-colors">Bảo mật</a>
+            {' · '}
+            <a href="/tin-tuc" className="hover:text-primary transition-colors">Tin tức</a>
           </p>
           <p>Thiết kế & phát triển bởi <span className="text-primary">QMG Team</span></p>
         </div>

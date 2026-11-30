@@ -27,6 +27,7 @@ export default function Navbar({ onCartOpen }) {
   const staticLinks = [
     { label: 'Giới Thiệu', to: '/gioi-thieu' },
     { label: 'Công Trình Đã Thi Công', to: '/cong-trinh-da-thi-cong' },
+    { label: 'Tin Tức', to: '/tin-tuc' },
   ]
 
   const policyLinks = [

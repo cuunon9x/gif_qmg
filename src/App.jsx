@@ -22,6 +22,9 @@ import AdminProductsPage from './pages/AdminProductsPage'
 import AdminOrdersPage from './pages/AdminOrdersPage'
 import AdminProjectsPage from './pages/AdminProjectsPage'
 import AdminReelsPage from './pages/AdminReelsPage'
+import AdminArticlesPage from './pages/AdminArticlesPage'
+import NewsPage from './pages/NewsPage'
+import ArticlePage from './pages/ArticlePage'
 import SearchPage from './pages/SearchPage'
 import ProjectsPage from './pages/ProjectsPage'
 
@@ -47,8 +50,11 @@ export function Layout() {
         <Route path="/admin/categories" element={<AdminCategoriesPage />} />
         <Route path="/admin/projects" element={<AdminProjectsPage />} />
         <Route path="/admin/reels" element={<AdminReelsPage />} />
+        <Route path="/admin/articles" element={<AdminArticlesPage />} />
         <Route path="/tim-kiem" element={<SearchPage />} />
         <Route path="/cong-trinh-da-thi-cong" element={<ProjectsPage />} />
+        <Route path="/tin-tuc" element={<NewsPage />} />
+        <Route path="/tin-tuc/:slug" element={<ArticlePage />} />
         <Route path="/:category" element={<CategoryOrService />} />
       </Routes>
       <Footer />
