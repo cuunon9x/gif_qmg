@@ -27,7 +27,7 @@ export default function HomePage() {
       <div className="hidden sm:block">
         <FeaturedProducts />
       </div>
-      <BestSellers />
+      {/* <BestSellers /> */}
       <WhyUs />
       <FacebookReels />
       <Testimonials />
