@@ -1,10 +1,10 @@
 const API_BASE = import.meta.env.VITE_API_URL
 
-export function submitResendEmail({ subject, fields }) {
+export function submitResendEmail({ subject, fields, turnstileToken }) {
   return fetch(`${API_BASE}/api/send-email`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ subject, fields }),
+    body: JSON.stringify({ subject, fields, turnstileToken: turnstileToken || undefined }),
   }).then(async (res) => {
     let data = {}
     try {
@@ -20,11 +20,11 @@ export function submitResendEmail({ subject, fields }) {
   })
 }
 
-export function submitCheckout({ form, items }) {
+export function submitCheckout({ form, items, turnstileToken }) {
   return fetch(`${API_BASE}/api/checkout`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ form, items }),
+    body: JSON.stringify({ form, items, turnstileToken: turnstileToken || undefined }),
   }).then(async (res) => {
     let data = {}
     try {

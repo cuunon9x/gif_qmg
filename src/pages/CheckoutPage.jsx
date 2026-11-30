@@ -5,6 +5,7 @@ import useInView from '../hooks/useInView'
 import { submitCheckout } from '../lib/resend'
 import { displayPrice } from '../lib/price'
 import { trackBeginCheckout, trackPurchase } from '../lib/analytics'
+import { useTurnstile } from '../hooks/useTurnstile'
 
 export default function CheckoutPage() {
   const { items, totalQty, totalPrice, formatVND, clear } = useCart()
@@ -13,6 +14,7 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
   const [ref, inView] = useInView()
+  const { containerRef: turnstileRef, ensureToken: ensureTurnstileToken, enabled: turnstileEnabled } = useTurnstile()
   const hasOutOfStock = items.some((i) => Number.isFinite(Number(i.variantStock)) && Number(i.variantStock) <= 0)
 
   useEffect(() => { window.scrollTo(0, 0) }, [])
@@ -39,8 +41,16 @@ export default function CheckoutPage() {
     }
     setLoading(true)
 
+    const turnstileToken = await ensureTurnstileToken()
+    if (turnstileEnabled && !turnstileToken) {
+      setLoading(false)
+      alert('Không xác minh được bạn là người thật, vui lòng tải lại trang và thử lại.')
+      return
+    }
+
     try {
       const result = await submitCheckout({
+        turnstileToken,
         form,
         items: items.map((i) => ({
           slug: i.slug,
@@ -135,6 +145,11 @@ export default function CheckoutPage() {
                     className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-none" />
                 </div>
 
+                {turnstileEnabled && (
+                  <div className="pt-1 flex justify-center">
+                    <div ref={turnstileRef} />
+                  </div>
+                )}
                 <div className="pt-2">
                   <button type="submit" disabled={loading || hasOutOfStock}
                     className="w-full bg-primary text-white py-3.5 rounded-full font-bold hover:bg-primary-dark transition-colors text-sm shadow-lg disabled:opacity-60">

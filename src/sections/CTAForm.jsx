@@ -2,6 +2,7 @@ import { useState } from 'react'
 import useInView from '../hooks/useInView'
 import { submitResendEmail } from '../lib/resend'
 import { trackGenerateLead } from '../lib/analytics'
+import { useTurnstile } from '../hooks/useTurnstile'
 
 const SERVICE_OPTIONS = [
   'Cung cấp máy lạnh chính hãng',
@@ -24,14 +25,22 @@ export default function CTAForm() {
   const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [ref, inView] = useInView()
+  const { containerRef: turnstileRef, ensureToken: ensureTurnstileToken, enabled: turnstileEnabled } = useTurnstile()
 
   const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value })
 
   const handleSubmit = async e => {
     e.preventDefault()
     setLoading(true)
+    const turnstileToken = await ensureTurnstileToken()
+    if (turnstileEnabled && !turnstileToken) {
+      setLoading(false)
+      alert('Không xác minh được bạn là người thật, vui lòng tải lại trang và thử lại.')
+      return
+    }
     try {
       const { ok, message } = await submitResendEmail({
+        turnstileToken,
         subject: `QMG HVAC - Yêu cầu tư vấn – ${form.name}`,
         fields: {
           ...form,
@@ -111,6 +120,11 @@ export default function CTAForm() {
                   placeholder="Loại máy lạnh, diện tích phòng, số lượng, ghi chú khác..."
                   className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-none" />
               </div>
+              {turnstileEnabled && (
+                <div className="sm:col-span-2 flex justify-center">
+                  <div ref={turnstileRef} />
+                </div>
+              )}
               <div className="sm:col-span-2">
                 <button type="submit" disabled={loading}
                   className="w-full bg-primary text-white py-3 rounded-full font-bold hover:bg-primary-dark transition-colors text-sm disabled:opacity-60">
