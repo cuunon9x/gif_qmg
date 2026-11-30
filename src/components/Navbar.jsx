@@ -26,7 +26,7 @@ export default function Navbar({ onCartOpen }) {
 
   const staticLinks = [
     { label: 'Giới Thiệu', to: '/gioi-thieu' },
-    { label: 'Công Trình Đã Thi Công', to: '/cong-trinh-da-thi-cong' },
+    { label: 'Công Trình', to: '/cong-trinh-da-thi-cong' },
     { label: 'Tin Tức', to: '/tin-tuc' },
   ]
 
@@ -81,7 +81,7 @@ export default function Navbar({ onCartOpen }) {
       </div>
 
       <nav className="max-w-7xl mx-auto px-4 flex items-center justify-between h-16">
-        <BrandLockup />
+        <BrandLockup compact />
 
         {/* Desktop nav */}
         <div className="hidden lg:flex items-center gap-1">
@@ -97,7 +97,7 @@ export default function Navbar({ onCartOpen }) {
             <button
               type="button"
               onClick={() => setMegaOpen(v => !v)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold bg-primary text-white hover:bg-primary-dark transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold bg-primary text-white hover:bg-primary-dark transition-colors whitespace-nowrap shrink-0"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -187,7 +187,7 @@ export default function Navbar({ onCartOpen }) {
           {staticLinks.map((link) => (
             <NavLink key={link.to} to={link.to}
               className={({ isActive }) =>
-                `px-3 py-2 rounded-full text-sm font-medium transition-colors ${
+                `px-2.5 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                   isActive ? 'bg-primary text-white' : 'text-gray-700 hover:bg-primary-light hover:text-primary'
                 }`
               }
@@ -198,15 +198,15 @@ export default function Navbar({ onCartOpen }) {
         </div>
 
         {/* Search (desktop) */}
-        <NavbarSearch className="hidden lg:block flex-1 max-w-sm mx-3" />
+        <NavbarSearch className="hidden lg:block flex-1 min-w-0 max-w-[220px] xl:max-w-xs mx-2" />
 
         {/* CTA + cart + hamburger */}
         <div className="flex items-center gap-2">
           <a
             href="tel:0938777888"
-            className="hidden lg:inline-flex items-center gap-1.5 bg-primary text-white text-sm font-semibold px-4 py-2 rounded-full hover:bg-primary-dark transition-colors"
+            className="hidden lg:inline-flex items-center gap-1.5 bg-primary text-white text-sm font-semibold px-4 py-2 rounded-full hover:bg-primary-dark transition-colors whitespace-nowrap shrink-0"
           >
-            Nhận báo giá miễn phí
+            Báo giá miễn phí
           </a>
           {/* Search toggle (mobile) */}
           <button

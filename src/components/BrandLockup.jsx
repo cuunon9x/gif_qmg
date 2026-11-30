@@ -4,7 +4,7 @@ import logo from '../assets/logo.png'
 /**
  * Logo khách hàng + dòng phụ (dùng Navbar / Footer).
  */
-export default function BrandLockup({ footer = false }) {
+export default function BrandLockup({ footer = false, compact = false }) {
   return (
     <Link to="/" className="flex items-center gap-3 shrink-0 min-w-0 mr-3">
       <img
@@ -16,7 +16,7 @@ export default function BrandLockup({ footer = false }) {
         decoding="async"
         loading="eager"
       />
-      <div className="leading-tight hidden sm:block min-w-0">
+      <div className={`leading-tight min-w-0 ${compact ? 'hidden xl:block' : 'hidden sm:block'}`}>
         <div className={`font-bold text-sm ${footer ? 'text-white' : 'text-gray-900'}`}>
           Quang Minh Group HVAC
         </div>
