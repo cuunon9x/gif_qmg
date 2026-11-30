@@ -6,7 +6,7 @@ import logo from '../assets/logo.png'
  */
 export default function BrandLockup({ footer = false }) {
   return (
-    <Link to="/" className="flex items-center gap-3 shrink-0 min-w-0">
+    <Link to="/" className="flex items-center gap-3 shrink-0 min-w-0 mr-3">
       <img
         src={logo}
         alt="Quang Minh Group HVAC"
