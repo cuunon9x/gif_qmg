@@ -71,7 +71,8 @@ async function loadCatalog() {
   const projects = await fetchJson(`${apiUrl}/api/projects`, headers)
   const reels = await fetchJson(`${apiUrl}/api/reels`, headers)
   const projectPhotos = await fetchJson(`${apiUrl}/api/project-photos`, headers)
-  return { products, categories, subcategories, projects, reels, projectPhotos }
+  const articles = await fetchJson(`${apiUrl}/api/articles`, headers)
+  return { products, categories, subcategories, projects, reels, projectPhotos, articles }
 }
 
 function escapeHtml(s) {
@@ -213,6 +214,15 @@ async function main() {
   for (const p of ['/gioi-thieu', '/cong-trinh-da-thi-cong', '/chinh-sach-bao-mat', '/chinh-sach-mua-hang']) {
     routes.push({ path: p, changefreq: 'monthly', priority: '0.6' })
     sitemap.push({ path: p, changefreq: 'monthly', priority: '0.6' })
+  }
+  routes.push({ path: '/tin-tuc', changefreq: 'weekly', priority: '0.7' })
+  sitemap.push({ path: '/tin-tuc', changefreq: 'weekly', priority: '0.7' })
+  const { ARTICLES } = await import(
+    pathToFileURL(path.join(ROOT, 'src', 'lib', 'articles.js')).href
+  )
+  for (const a of ARTICLES) {
+    routes.push({ path: `/tin-tuc/${a.slug}`, changefreq: 'monthly', priority: '0.7' })
+    sitemap.push({ path: `/tin-tuc/${a.slug}`, changefreq: 'monthly', priority: '0.7' })
   }
   routes.push({ path: '/checkout', changefreq: 'monthly', priority: '0.4' })
 

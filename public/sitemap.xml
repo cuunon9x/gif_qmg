@@ -98,4 +98,46 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://dienmayqmg.com/tin-tuc</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dienmayqmg.com/tin-tuc/5-luu-y-khi-chon-may-lanh-cho-van-phong-va-nha-xuong</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dienmayqmg.com/tin-tuc/tan-suat-ve-sinh-may-lanh-ly-tuong</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dienmayqmg.com/tin-tuc/hvac-trung-tam-khac-gi-may-lanh-dan-dung</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dienmayqmg.com/tin-tuc/may-lanh-inverter-co-thuc-su-tiet-kiem-dien</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dienmayqmg.com/tin-tuc/cach-tinh-cong-suat-may-lanh-theo-dien-tich-phong</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dienmayqmg.com/tin-tuc/dau-hieu-may-lanh-can-nap-gas-va-bao-duong</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

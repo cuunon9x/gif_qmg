@@ -1,5 +1,6 @@
 import { formatVND } from './price.js'
 import { minPriceNum } from './search.js'
+import { getArticle } from './articles.js'
 
 // Shared SEO metadata for one route. Pure functions (no React, no DOM) so
 // both the client SeoHead and the Node prerender script can use them.
@@ -72,6 +73,11 @@ const STATIC_ROUTES = {
     description:
       'Xem các công trình lắp đặt máy lạnh, giao hàng và bảo dưỡng thực tế của QMG HVAC: xưởng VinFast Minh Quân, showroom, nhà hàng, khách sạn và nhà ở.',
   },
+  '/tin-tuc': {
+    title: 'Tin Tức – Kiến Thức HVAC & Điện Lạnh | QMG HVAC',
+    description:
+      'Kinh nghiệm chọn máy, sử dụng, vệ sinh và bảo trì máy lạnh, tủ lạnh, hệ thống HVAC — chia sẻ thực tế từ đội ngũ kỹ thuật QMG HVAC.',
+  },
 }
 
 function stripTrailingSlash(p) {
@@ -133,6 +139,36 @@ export function metaForRoute(pathname, catalog = {}) {
       title: 'Quản trị | QMG HVAC',
       description: 'Trang quản trị nội bộ.',
       robots: NOINDEX_ROBOTS,
+    }
+  }
+
+  if (path.startsWith('/tin-tuc/')) {
+    const slug = path.slice('/tin-tuc/'.length)
+    const article = getArticle(slug)
+    if (!article) {
+      return {
+        ...base,
+        title: 'Không tìm thấy bài viết | QMG HVAC',
+        description: 'Bài viết này không tồn tại hoặc đã được gỡ bỏ.',
+        robots: NOINDEX_ROBOTS,
+      }
+    }
+    return {
+      ...base,
+      title: `${article.title} | QMG HVAC`,
+      description: collapseDescription(article.excerpt || ''),
+      ogImage: article.image || OG_IMAGE_DEFAULT,
+      ogType: 'article',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: article.title,
+        description: collapseDescription(article.excerpt || ''),
+        image: article.image || OG_IMAGE_DEFAULT,
+        datePublished: article.date || undefined,
+        author: { '@type': 'Organization', name: 'QMG HVAC' },
+        publisher: { '@type': 'Organization', name: 'QMG HVAC' },
+      },
     }
   }
 
