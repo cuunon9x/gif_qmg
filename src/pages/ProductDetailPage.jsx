@@ -7,10 +7,15 @@ import { useCatalog } from '../context/CatalogContext'
 import { parseDescription } from '../lib/description'
 import { displayPrice, formatVND, discountPercent, formatSoldCount } from '../lib/price'
 
+const DESCRIPTION_VISIBLE_ITEMS = 5
+
 function ProductDescription({ description }) {
+  const [expanded, setExpanded] = useState(false)
   const parsed = parseDescription(description)
   if (!parsed) return null
   if (parsed.mode === 'list') {
+    const hiddenCount = parsed.items.length - DESCRIPTION_VISIBLE_ITEMS
+    const collapsible = hiddenCount > 0
     return (
       <div className="mb-6">
         {parsed.heading && (
@@ -18,9 +23,20 @@ function ProductDescription({ description }) {
         )}
         <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
           {parsed.items.map((item, i) => (
-            <li key={i}>{item}</li>
+            <li key={i} className={collapsible && !expanded && i >= DESCRIPTION_VISIBLE_ITEMS ? 'hidden' : ''}>
+              {item}
+            </li>
           ))}
         </ul>
+        {collapsible && (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="mt-2 text-sm font-semibold text-primary hover:underline"
+          >
+            {expanded ? 'Thu gọn \u25b2' : `Xem thêm ${hiddenCount} thông số \u25bc`}
+          </button>
+        )}
       </div>
     )
   }
