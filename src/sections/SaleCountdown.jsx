@@ -29,8 +29,12 @@ export default function SaleCountdown() {
   const { products, loading } = useCatalog()
   const [target, setTarget] = useState(endOfWeek)
   const [left, setLeft] = useState(() => remainingParts(endOfWeek()))
+  // Countdown digits depend on the clock, so they render only after mount
+  // (otherwise the server value and the client value differ on hydration).
+  const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    setMounted(true)
     const t = setInterval(() => {
       const next = endOfWeek()
       if (next.getTime() !== target.getTime()) setTarget(next)
@@ -65,7 +69,7 @@ export default function SaleCountdown() {
             {units.map((u) => (
               <div key={u.label} className="text-center">
                 <div className="bg-black/30 rounded-xl px-3 py-2 text-xl md:text-2xl font-extrabold tabular-nums min-w-[52px]">
-                  {pad(u.value)}
+                  {mounted ? pad(u.value) : '--'}
                 </div>
                 <div className="text-[11px] mt-1 text-white/80">{u.label}</div>
               </div>

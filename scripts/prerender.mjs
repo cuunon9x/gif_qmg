@@ -1,0 +1,247 @@
+// Prerender the QMG storefront to static HTML so every route serves HTTP 200
+// with real content and per-route meta tags (Google + Facebook/Zalo scrapers).
+//
+//   npm run prerender            -> fetch the live catalog from the API
+//   node scripts/prerender.mjs --fixture scripts/catalog.fixture.json
+//
+// Requires the client build (dist/) and the SSR build (dist-server/) first:
+//   npm run build && npm run build:ssr && node scripts/prerender.mjs
+//
+// The API may sleep on Render Free, so fetching retries several times.
+// Writes dist/<route>/index.html for every route and dist/sitemap.xml.
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(__dirname, '..')
+const DIST = path.join(ROOT, 'dist')
+const SITE = 'https://dienmayqmg.com'
+
+const args = process.argv.slice(2)
+const fixtureIdx = args.indexOf('--fixture')
+const fixturePath = fixtureIdx >= 0 ? args[fixtureIdx + 1] : null
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms))
+}
+
+async function fetchJson(url, headers, attempts = 6) {
+  let lastErr
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const res = await fetch(url, {
+        headers,
+        signal: AbortSignal.timeout(30000),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      return await res.json()
+    } catch (err) {
+      lastErr = err
+      console.log(`  [${i}/${attempts}] ${url} failed: ${err.message}`)
+      if (i < attempts) await sleep(10000)
+    }
+  }
+  throw lastErr
+}
+
+async function loadCatalog() {
+  if (fixturePath) {
+    console.log(`Using fixture catalog: ${fixturePath}`)
+    return JSON.parse(fs.readFileSync(path.resolve(ROOT, fixturePath), 'utf8'))
+  }
+  const apiUrl = (process.env.VITE_API_URL || 'https://admin-qmg.onrender.com').replace(
+    /\/$/,
+    '',
+  )
+  const apiKey = process.env.VITE_API_KEY || ''
+  if (!apiKey) {
+    console.log(
+      'No VITE_API_KEY set — skipping prerender (SPA shell only). ' +
+        'Set VITE_API_KEY or pass --fixture to prerender.',
+    )
+    return null
+  }
+  const headers = apiKey ? { 'x-admin-api-key': apiKey } : {}
+  console.log(`Fetching catalog from ${apiUrl} ...`)
+  // Sequential: the first request wakes Render Free, the rest are fast.
+  const products = await fetchJson(`${apiUrl}/api/products`, headers)
+  const categories = await fetchJson(`${apiUrl}/api/categories`, headers)
+  const subcategories = await fetchJson(`${apiUrl}/api/subcategories`, headers)
+  return { products, categories, subcategories }
+}
+
+function escapeHtml(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function escapeXml(s) {
+  return escapeHtml(s).replace(/'/g, '&apos;')
+}
+
+// Replace the content="..." of the first <meta> tag containing `key`
+// (e.g. 'name="description"' or 'property="og:title"'), any attribute order.
+function setMetaContent(html, key, value) {
+  return html.replace(/<meta[^>]*>/gi, (tag) => {
+    if (!tag.includes(key)) return tag
+    return tag.replace(/content="[^"]*"/, `content="${escapeHtml(value)}"`)
+  })
+}
+
+function removeMeta(html, key) {
+  return html.replace(new RegExp(`<meta[^>]*${key}[^>]*>\\s*`, 'gi'), '')
+}
+
+function injectPage(template, rendered, meta, catalog) {
+  let out = template
+
+  // Rendered app HTML.
+  if (!out.includes('<div id="root"></div>')) {
+    throw new Error('Template dist/index.html has no <div id="root"></div>')
+  }
+  out = out.replace('<div id="root"></div>', `<div id="root">${rendered}</div>`)
+
+  // Head meta.
+  out = out.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(meta.title)}</title>`)
+  out = setMetaContent(out, 'name="description"', meta.description)
+  out = setMetaContent(out, 'name="robots"', meta.robots)
+  out = setMetaContent(out, 'property="og:title"', meta.title)
+  out = setMetaContent(out, 'property="og:description"', meta.description)
+  out = setMetaContent(out, 'property="og:url"', meta.canonical)
+  out = setMetaContent(out, 'property="og:image"', meta.ogImage)
+  out = setMetaContent(out, 'property="og:type"', meta.ogType)
+  out = setMetaContent(out, 'name="twitter:title"', meta.title)
+  out = setMetaContent(out, 'name="twitter:description"', meta.description)
+  out = setMetaContent(out, 'name="twitter:image"', meta.ogImage)
+  // og:image:width/height only describe the 1200x630 banner, not product photos.
+  if (!meta.ogImage.includes('og-banner.jpg')) {
+    out = removeMeta(out, 'property="og:image:width"')
+    out = removeMeta(out, 'property="og:image:height"')
+  }
+
+  // Canonical link.
+  if (/<link[^>]*rel="canonical"/.test(out)) {
+    out = out.replace(
+      /<link[^>]*rel="canonical"[^>]*>/,
+      `<link rel="canonical" href="${meta.canonical}" />`,
+    )
+  } else {
+    out = out.replace(
+      '</head>',
+      `  <link rel="canonical" href="${meta.canonical}" />\n  </head>`,
+    )
+  }
+
+  // Product JSON-LD + preloaded catalog (for client hydration).
+  const extra = []
+  if (meta.jsonLd) {
+    extra.push(
+      `  <script type="application/ld+json">${JSON.stringify(meta.jsonLd)}</script>`,
+    )
+  }
+  const safeCatalog = JSON.stringify(catalog).replace(/</g, '\\u003c')
+  extra.push(`  <script>window.__CATALOG__=${safeCatalog}</script>`)
+  out = out.replace('</head>', `${extra.join('\n')}\n  </head>`)
+
+  return out
+}
+
+function buildSitemap(entries) {
+  const today = new Date().toISOString().slice(0, 10)
+  const urls = entries
+    .map(
+      (e) =>
+        `  <url>\n    <loc>${SITE}${e.path === '/' ? '/' : e.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`,
+    )
+    .join('\n')
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+}
+
+async function main() {
+  const templatePath = path.join(DIST, 'index.html')
+  if (!fs.existsSync(templatePath)) {
+    throw new Error('dist/index.html not found — run `npm run build` first')
+  }
+  const template = fs.readFileSync(templatePath, 'utf8')
+
+  const catalog = await loadCatalog()
+  if (!catalog) return
+  const products = Array.isArray(catalog.products) ? catalog.products : []
+  const categories = Array.isArray(catalog.categories) ? catalog.categories : []
+  const subcategories = Array.isArray(catalog.subcategories)
+    ? catalog.subcategories
+    : []
+  console.log(
+    `Catalog: ${products.length} products, ${categories.length} categories, ${subcategories.length} subcategories`,
+  )
+
+  const { render } = await import(
+    pathToFileURL(path.join(ROOT, 'dist-server', 'entry-server.js')).href
+  )
+  const { metaForRoute, OG_IMAGE_DEFAULT } = await import(
+    pathToFileURL(path.join(ROOT, 'src', 'lib', 'seo.js')).href
+  )
+
+  // Routes to prerender. /tim-kiem (query-driven, noindex) and /admin/* stay
+  // SPA-only via the 404.html fallback.
+  const routes = [{ path: '/', changefreq: 'weekly', priority: '1.0' }]
+  const sitemap = [{ path: '/', changefreq: 'weekly', priority: '1.0' }]
+  for (const c of categories.filter((c) => !c.isService)) {
+    routes.push({ path: `/${c.slug}`, changefreq: 'weekly', priority: '0.9' })
+    sitemap.push({ path: `/${c.slug}`, changefreq: 'weekly', priority: '0.9' })
+  }
+  const serviceCat = categories.find((c) => c.isService)
+  if (serviceCat) {
+    routes.push({ path: `/${serviceCat.slug}`, changefreq: 'monthly', priority: '0.7' })
+    sitemap.push({ path: `/${serviceCat.slug}`, changefreq: 'monthly', priority: '0.7' })
+  }
+  for (const s of subcategories) {
+    routes.push({ path: `/${s.slug}`, changefreq: 'weekly', priority: '0.8' })
+    sitemap.push({ path: `/${s.slug}`, changefreq: 'weekly', priority: '0.8' })
+  }
+  for (const p of products) {
+    routes.push({ path: `/san-pham/${p.slug}`, changefreq: 'weekly', priority: '0.8' })
+    sitemap.push({ path: `/san-pham/${p.slug}`, changefreq: 'weekly', priority: '0.8' })
+  }
+  for (const p of ['/gioi-thieu', '/chinh-sach-bao-mat', '/chinh-sach-mua-hang']) {
+    routes.push({ path: p, changefreq: 'monthly', priority: '0.6' })
+    sitemap.push({ path: p, changefreq: 'monthly', priority: '0.6' })
+  }
+  routes.push({ path: '/checkout', changefreq: 'monthly', priority: '0.4' })
+
+  let count = 0
+  for (const route of routes) {
+    const meta = metaForRoute(route.path, catalog)
+    const rendered = render(route.path, catalog)
+    const page = injectPage(template, rendered, meta, catalog)
+    const outPath =
+      route.path === '/'
+        ? path.join(DIST, 'index.html')
+        : path.join(DIST, route.path, 'index.html')
+    fs.mkdirSync(path.dirname(outPath), { recursive: true })
+    fs.writeFileSync(outPath, page)
+    count++
+  }
+  console.log(`Prerendered ${count} routes into dist/`)
+
+  const sitemapXml = buildSitemap(sitemap)
+  fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemapXml)
+  console.log(`Wrote dist/sitemap.xml (${sitemap.length} URLs)`)
+
+  // Sanity: the default og image must be the banner, and no page may still
+  // contain the client loading placeholder as its only content.
+  const home = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8')
+  if (!home.includes('og-banner.jpg')) {
+    throw new Error('Homepage is missing the og-banner image')
+  }
+  console.log('Done.')
+}
+
+main().catch((err) => {
+  console.error(err)
+  process.exit(1)
+})

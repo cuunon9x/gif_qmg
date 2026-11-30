@@ -12,11 +12,11 @@ function apiHeaders(extra = {}) {
 
 const CatalogContext = createContext(null)
 
-export function CatalogProvider({ children }) {
-  const [products, setProducts] = useState([])
-  const [categories, setCategories] = useState([])
-  const [subcategories, setSubcategories] = useState([])
-  const [loading, setLoading] = useState(true)
+export function CatalogProvider({ children, initialData }) {
+  const [products, setProducts] = useState(initialData?.products ?? [])
+  const [categories, setCategories] = useState(initialData?.categories ?? [])
+  const [subcategories, setSubcategories] = useState(initialData?.subcategories ?? [])
+  const [loading, setLoading] = useState(!initialData)
   const [error, setError] = useState('')
 
   async function loadCatalog() {
@@ -50,7 +50,7 @@ export function CatalogProvider({ children }) {
   }
 
   useEffect(() => {
-    loadCatalog()
+    if (!initialData) loadCatalog()
   }, [])
 
   const value = useMemo(

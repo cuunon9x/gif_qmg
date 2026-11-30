@@ -1,0 +1,207 @@
+import { formatVND } from './price.js'
+import { minPriceNum } from './search.js'
+
+// Shared SEO metadata for one route. Pure functions (no React, no DOM) so
+// both the client SeoHead and the Node prerender script can use them.
+export const SITE = 'https://dienmayqmg.com'
+export const OG_IMAGE_DEFAULT = `${SITE}/og-banner.jpg`
+export const INDEX_ROBOTS =
+  'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
+export const NOINDEX_ROBOTS = 'noindex,nofollow'
+
+const DEFAULT_DESC =
+  'QMG HVAC – Giải pháp điện lạnh toàn diện: cung cấp, tư vấn, thiết kế, thi công và bảo trì hệ thống điều hòa không khí chính hãng. Hotline: 0938 777 888.'
+
+const STATIC_ROUTES = {
+  '/': {
+    title: 'QMG HVAC – Giải Pháp Điện Lạnh Toàn Diện',
+    description: DEFAULT_DESC,
+  },
+  '/daikin': {
+    title: 'Máy Lạnh Daikin Chính Hãng | QMG HVAC',
+    description:
+      'Cung cấp, lắp đặt máy lạnh Daikin chính hãng. Tư vấn miễn phí, bảo hành chính hãng, thi công chuẩn kỹ thuật HVAC.',
+  },
+  '/midea': {
+    title: 'Máy Lạnh Midea Chính Hãng | QMG HVAC',
+    description:
+      'Cung cấp, lắp đặt máy lạnh Midea chính hãng. Giá tốt, bảo hành chính hãng, thi công chuẩn kỹ thuật HVAC.',
+  },
+  '/mitsubishi': {
+    title: 'Máy Lạnh Mitsubishi Chính Hãng | QMG HVAC',
+    description:
+      'Cung cấp, lắp đặt máy lạnh Mitsubishi chính hãng. Tư vấn miễn phí, bảo hành chính hãng, thi công chuẩn kỹ thuật HVAC.',
+  },
+  '/toshiba': {
+    title: 'Máy Lạnh Toshiba Chính Hãng | QMG HVAC',
+    description:
+      'Cung cấp, lắp đặt máy lạnh Toshiba chính hãng. Giá tốt, bảo hành chính hãng, thi công chuẩn kỹ thuật HVAC.',
+  },
+  '/panasonic': {
+    title: 'Máy Lạnh Panasonic Chính Hãng | QMG HVAC',
+    description:
+      'Cung cấp, lắp đặt máy lạnh Panasonic chính hãng. Tư vấn miễn phí, bảo hành chính hãng, thi công chuẩn kỹ thuật HVAC.',
+  },
+  '/dich-vu': {
+    title: 'Dịch Vụ HVAC | QMG HVAC',
+    description:
+      'Dịch vụ thi công lắp đặt, bảo trì, vệ sinh máy lạnh và hệ thống HVAC toàn diện cho nhà ở, văn phòng và công trình.',
+  },
+  '/checkout': {
+    title: 'Nhận Báo Giá | QMG HVAC',
+    description:
+      'Gửi yêu cầu nhận báo giá miễn phí tư vấn và lắp đặt hệ thống điện lạnh HVAC.',
+  },
+  '/chinh-sach-bao-mat': {
+    title: 'Chính Sách Bảo Mật | QMG HVAC',
+    description:
+      'Chính sách bảo mật thông tin khách hàng của QMG HVAC đối với website, form liên hệ và đơn hàng.',
+  },
+  '/chinh-sach-mua-hang': {
+    title: 'Chính Sách Mua Hàng | QMG HVAC',
+    description:
+      'Chính sách đặt hàng, thanh toán, giao hàng, bảo hành và đổi trả của Quang Minh Group HVAC.',
+  },
+  '/gioi-thieu': {
+    title: 'Giới Thiệu Công Ty | QMG HVAC – Quang Minh Group',
+    description:
+      'Quang Minh Group HVAC – chuyên gia giải pháp điều hòa không khí: cung cấp, thi công, bảo trì hệ thống HVAC chính hãng tại Bình Dương và toàn quốc.',
+  },
+}
+
+function stripTrailingSlash(p) {
+  if (!p || p === '/') return '/'
+  return p.endsWith('/') ? p.slice(0, -1) : p
+}
+
+function productImage(product) {
+  return (
+    (Array.isArray(product.images) && product.images[0]) || product.image || null
+  )
+}
+
+function firstProductImage(products, predicate) {
+  const p = products.find(predicate)
+  return p ? productImage(p) : null
+}
+
+// Returns { title, description, canonical, robots, ogImage, ogType, jsonLd }.
+export function metaForRoute(pathname, catalog = {}) {
+  const products = Array.isArray(catalog.products) ? catalog.products : []
+  const categories = Array.isArray(catalog.categories) ? catalog.categories : []
+  const subcategories = Array.isArray(catalog.subcategories)
+    ? catalog.subcategories
+    : []
+  const path = stripTrailingSlash(pathname)
+  const canonical = path === '/' ? `${SITE}/` : `${SITE}${path}`
+  const base = {
+    canonical,
+    robots: INDEX_ROBOTS,
+    ogImage: OG_IMAGE_DEFAULT,
+    ogType: 'website',
+    jsonLd: null,
+  }
+
+  if (STATIC_ROUTES[path]) return { ...base, ...STATIC_ROUTES[path] }
+
+  if (path === '/tim-kiem') {
+    return {
+      ...base,
+      title: 'Tìm kiếm sản phẩm | QMG HVAC',
+      description:
+        'Tìm máy lạnh, thương hiệu và sản phẩm điện lạnh chính hãng tại QMG HVAC.',
+      robots: NOINDEX_ROBOTS,
+    }
+  }
+
+  if (path.startsWith('/admin')) {
+    return {
+      ...base,
+      title: 'Quản trị | QMG HVAC',
+      description: 'Trang quản trị nội bộ.',
+      robots: NOINDEX_ROBOTS,
+    }
+  }
+
+  if (path.startsWith('/san-pham/')) {
+    const slug = path.slice('/san-pham/'.length)
+    const product = products.find((p) => p.slug === slug)
+    if (!product) {
+      return {
+        ...base,
+        title: 'Không tìm thấy sản phẩm | QMG HVAC',
+        description: DEFAULT_DESC,
+        robots: NOINDEX_ROBOTS,
+      }
+    }
+    const price = minPriceNum(product)
+    const brand = subcategories.find((s) => s.slug === product.category)
+    const image = productImage(product) || OG_IMAGE_DEFAULT
+    const priceText =
+      price > 0 ? `Giá từ ${formatVND(price)}` : 'Liên hệ báo giá'
+    const desc =
+      product.description ||
+      `${product.name} chính hãng — ${priceText}. Tư vấn miễn phí, lắp đặt tận nơi, bảo hành chính hãng. Hotline: 0938 777 888.`
+    const jsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.name,
+      image: image.startsWith('http') ? image : `${SITE}${image}`,
+      description: desc,
+      ...(brand ? { brand: { '@type': 'Brand', name: brand.label } } : {}),
+      offers: {
+        '@type': 'Offer',
+        url: canonical,
+        priceCurrency: 'VND',
+        ...(price > 0 ? { price } : {}),
+        availability: 'https://schema.org/InStock',
+      },
+    }
+    return {
+      ...base,
+      title: `${product.name} | QMG HVAC`,
+      description: desc,
+      ogImage: image,
+      ogType: 'product',
+      jsonLd,
+    }
+  }
+
+  const slug = path.slice(1)
+  const parentCat = categories.find((c) => !c.isService && c.slug === slug)
+  if (parentCat) {
+    const img = firstProductImage(products, (p) => {
+      const b = subcategories.find((s) => s.slug === p.category)
+      return b?.parentSlug === parentCat.slug || p.category === parentCat.slug
+    })
+    return {
+      ...base,
+      title: `${parentCat.label} | QMG HVAC`,
+      description:
+        parentCat.description ||
+        `${parentCat.label} chính hãng: cung cấp, lắp đặt, bảo trì tận nơi. Tư vấn miễn phí, bảo hành chính hãng. Hotline: 0938 777 888.`,
+      ogImage: img || OG_IMAGE_DEFAULT,
+    }
+  }
+
+  const brand = subcategories.find((s) => s.slug === slug)
+  if (brand) {
+    const parent = categories.find((c) => c.slug === brand.parentSlug)
+    const parentLabel = parent?.label || ''
+    const img = firstProductImage(products, (p) => p.category === brand.slug)
+    return {
+      ...base,
+      title: `${parentLabel} ${brand.label} Chính Hãng | QMG HVAC`,
+      description:
+        brand.description ||
+        `Cung cấp, lắp đặt ${parentLabel.toLowerCase()} ${brand.label} chính hãng. Tư vấn miễn phí, bảo hành chính hãng, thi công chuẩn kỹ thuật HVAC.`,
+      ogImage: img || OG_IMAGE_DEFAULT,
+    }
+  }
+
+  return {
+    ...base,
+    title: 'QMG HVAC – Giải Pháp Điện Lạnh Toàn Diện',
+    description: DEFAULT_DESC,
+  }
+}

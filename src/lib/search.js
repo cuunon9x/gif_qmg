@@ -1,4 +1,4 @@
-import { discountPercent } from './price'
+import { discountPercent } from './price.js'
 
 // Diacritic-insensitive normalisation: lowercase, strip combining marks,
 // đ -> d, collapse whitespace. Same approach as the admin products page,

@@ -22,40 +22,59 @@ import AdminProductsPage from './pages/AdminProductsPage'
 import AdminOrdersPage from './pages/AdminOrdersPage'
 import SearchPage from './pages/SearchPage'
 
-function App() {
+export function Layout() {
   const [cartOpen, setCartOpen] = useState(false)
 
   return (
+    <div className="font-sans bg-white text-gray-800">
+      <ScrollToTop />
+      <SeoHead />
+      <Navbar onCartOpen={() => setCartOpen(true)} />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/thiet-ke-rieng" element={<Navigate to="/dich-vu" replace />} />
+        <Route path="/san-pham/:slug" element={<ProductDetailPage onCartOpen={() => setCartOpen(true)} />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/chinh-sach-bao-mat" element={<PrivacyPolicyPage />} />
+        <Route path="/chinh-sach-mua-hang" element={<PurchasePolicyPage />} />
+        <Route path="/gioi-thieu" element={<AboutPage />} />
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/admin/products" element={<AdminProductsPage />} />
+        <Route path="/admin/orders" element={<AdminOrdersPage />} />
+        <Route path="/admin/categories" element={<AdminCategoriesPage />} />
+        <Route path="/tim-kiem" element={<SearchPage />} />
+        <Route path="/:category" element={<CategoryOrService />} />
+      </Routes>
+      <Footer />
+      <FloatingContact />
+      <BackToTop />
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+    </div>
+  )
+}
+
+// AppShell takes the router as a prop so the server entry can use a
+// StaticRouter while the browser uses BrowserRouter.
+export function AppShell({ router, catalogData }) {
+  return (
     <CartProvider>
-      <CatalogProvider>
-        <BrowserRouter>
-          <div className="font-sans bg-white text-gray-800">
-            <ScrollToTop />
-            <SeoHead />
-            <Navbar onCartOpen={() => setCartOpen(true)} />
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/thiet-ke-rieng" element={<Navigate to="/dich-vu" replace />} />
-              <Route path="/san-pham/:slug" element={<ProductDetailPage onCartOpen={() => setCartOpen(true)} />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/chinh-sach-bao-mat" element={<PrivacyPolicyPage />} />
-              <Route path="/chinh-sach-mua-hang" element={<PurchasePolicyPage />} />
-              <Route path="/gioi-thieu" element={<AboutPage />} />
-              <Route path="/admin" element={<AdminPage />} />
-              <Route path="/admin/products" element={<AdminProductsPage />} />
-          <Route path="/admin/orders" element={<AdminOrdersPage />} />
-              <Route path="/admin/categories" element={<AdminCategoriesPage />} />
-              <Route path="/tim-kiem" element={<SearchPage />} />
-              <Route path="/:category" element={<CategoryOrService />} />
-            </Routes>
-            <Footer />
-            <FloatingContact />
-            <BackToTop />
-            <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
-          </div>
-        </BrowserRouter>
+      <CatalogProvider initialData={catalogData}>
+        {router}
       </CatalogProvider>
     </CartProvider>
+  )
+}
+
+function App({ catalogData }) {
+  return (
+    <AppShell
+      catalogData={catalogData}
+      router={
+        <BrowserRouter>
+          <Layout />
+        </BrowserRouter>
+      }
+    />
   )
 }
 
