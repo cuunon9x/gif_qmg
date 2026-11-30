@@ -32,7 +32,9 @@ export function Layout() {
   const [cartOpen, setCartOpen] = useState(false)
   const { pathname } = useLocation()
   // On product pages the sticky buy bar sits at the bottom of the screen,
-  // so the floating contact button floats above it instead of under it.
+  // so the floating contact button floats above it instead of under it,
+  // and the footer gets bottom padding so its copyright strip is not
+  // hidden behind the bar at max scroll.
   const onProductPage = pathname.startsWith('/san-pham/')
 
   return (
@@ -61,7 +63,9 @@ export function Layout() {
         <Route path="/tin-tuc/:slug" element={<ArticlePage />} />
         <Route path="/:category" element={<CategoryOrService />} />
       </Routes>
-      <Footer />
+      <div className={onProductPage ? 'pb-20' : ''}>
+        <Footer />
+      </div>
       <FloatingContact lifted={onProductPage} />
       <BackToTop />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
