@@ -16,6 +16,10 @@ export function CatalogProvider({ children, initialData }) {
   const [products, setProducts] = useState(initialData?.products ?? [])
   const [categories, setCategories] = useState(initialData?.categories ?? [])
   const [subcategories, setSubcategories] = useState(initialData?.subcategories ?? [])
+  // Site content managed in the admin (projects, homepage reels, project photos)
+  const [projects, setProjects] = useState(initialData?.projects ?? [])
+  const [reels, setReels] = useState(initialData?.reels ?? [])
+  const [projectPhotos, setProjectPhotos] = useState(initialData?.projectPhotos ?? [])
   const [loading, setLoading] = useState(!initialData)
   const [error, setError] = useState('')
 
@@ -23,22 +27,31 @@ export function CatalogProvider({ children, initialData }) {
     setLoading(true)
     setError('')
     try {
-      const [productsRes, categoriesRes, subcatsRes] = await Promise.all([
+      const [productsRes, categoriesRes, subcatsRes, projectsRes, reelsRes, photosRes] = await Promise.all([
         fetch(`${API_BASE}/api/products`, { headers: apiHeaders() }),
         fetch(`${API_BASE}/api/categories`, { headers: apiHeaders() }),
         fetch(`${API_BASE}/api/subcategories`, { headers: apiHeaders() }),
+        fetch(`${API_BASE}/api/projects`, { headers: apiHeaders() }),
+        fetch(`${API_BASE}/api/reels`, { headers: apiHeaders() }),
+        fetch(`${API_BASE}/api/project-photos`, { headers: apiHeaders() }),
       ])
       if (!productsRes.ok || !categoriesRes.ok) {
         throw new Error(`Catalog API failed: ${productsRes.status}/${categoriesRes.status}`)
       }
-      const [productsJson, categoriesJson, subcatsJson] = await Promise.all([
+      const [productsJson, categoriesJson, subcatsJson, projectsJson, reelsJson, photosJson] = await Promise.all([
         productsRes.json(),
         categoriesRes.json(),
         subcatsRes.ok ? subcatsRes.json() : Promise.resolve([]),
+        projectsRes.ok ? projectsRes.json() : Promise.resolve([]),
+        reelsRes.ok ? reelsRes.json() : Promise.resolve([]),
+        photosRes.ok ? photosRes.json() : Promise.resolve([]),
       ])
       setProducts(Array.isArray(productsJson) ? productsJson : [])
       setCategories(Array.isArray(categoriesJson) ? categoriesJson : [])
       setSubcategories(Array.isArray(subcatsJson) ? subcatsJson : [])
+      setProjects(Array.isArray(projectsJson) ? projectsJson : [])
+      setReels(Array.isArray(reelsJson) ? reelsJson : [])
+      setProjectPhotos(Array.isArray(photosJson) ? photosJson : [])
     } catch (err) {
       setProducts([])
       setCategories([])
@@ -53,9 +66,32 @@ export function CatalogProvider({ children, initialData }) {
     if (!initialData) loadCatalog()
   }, [])
 
+  // Refresh only the admin-managed site content (projects / reels / photos)
+  // without touching the catalog loading state. Public pages call this on
+  // mount so an admin edit shows up on the next page load — no redeploy.
+  async function refreshSiteContent() {
+    try {
+      const [projectsRes, reelsRes, photosRes] = await Promise.all([
+        fetch(`${API_BASE}/api/projects`, { headers: apiHeaders() }),
+        fetch(`${API_BASE}/api/reels`, { headers: apiHeaders() }),
+        fetch(`${API_BASE}/api/project-photos`, { headers: apiHeaders() }),
+      ])
+      const [projectsJson, reelsJson, photosJson] = await Promise.all([
+        projectsRes.ok ? projectsRes.json() : Promise.resolve(null),
+        reelsRes.ok ? reelsRes.json() : Promise.resolve(null),
+        photosRes.ok ? photosRes.json() : Promise.resolve(null),
+      ])
+      if (Array.isArray(projectsJson)) setProjects(projectsJson)
+      if (Array.isArray(reelsJson)) setReels(reelsJson)
+      if (Array.isArray(photosJson)) setProjectPhotos(photosJson)
+    } catch {
+      // Keep the prerendered / default content on failure.
+    }
+  }
+
   const value = useMemo(
-    () => ({ products, categories, subcategories, loading, error, reloadCatalog: loadCatalog }),
-    [products, categories, subcategories, loading, error],
+    () => ({ products, categories, subcategories, projects, reels, projectPhotos, loading, error, reloadCatalog: loadCatalog, refreshSiteContent }),
+    [products, categories, subcategories, projects, reels, projectPhotos, loading, error],
   )
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>

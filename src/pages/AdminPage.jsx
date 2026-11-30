@@ -5,7 +5,7 @@ import { API, AdminLogin, adminHeaders } from '../components/AdminShared'
 /* ── Dashboard ── */
 export default function AdminPage() {
   const [authed, setAuthed] = useState(sessionStorage.getItem('qmg_admin') === '1')
-  const [stats,  setStats]  = useState({ products: null, categories: null, subcategories: null, ordersNew: null })
+  const [stats,  setStats]  = useState({ products: null, categories: null, subcategories: null, ordersNew: null, projects: null, reels: null })
 
   useEffect(() => {
     if (!authed) return
@@ -14,7 +14,9 @@ export default function AdminPage() {
       fetch(`${API}/api/categories`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
       fetch(`${API}/api/subcategories`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
       fetch(`${API}/api/orders?status=new`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
-    ]).then(([p, c, s, o]) => setStats({ products: Array.isArray(p) ? p.length : p.total ?? 0, categories: c.length, subcategories: s.length, ordersNew: Array.isArray(o) ? o.length : 0 }))
+      fetch(`${API}/api/projects`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
+      fetch(`${API}/api/reels`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
+    ]).then(([p, c, s, o, pr, re]) => setStats({ products: Array.isArray(p) ? p.length : p.total ?? 0, categories: c.length, subcategories: s.length, ordersNew: Array.isArray(o) ? o.length : 0, projects: Array.isArray(pr) ? pr.length : 0, reels: Array.isArray(re) ? re.length : 0 }))
   }, [authed])
 
   function handleAuth() { sessionStorage.setItem('qmg_admin', '1'); setAuthed(true) }
@@ -83,6 +85,36 @@ export default function AdminPage() {
               )}
             </div>
             <span className="mt-auto bg-blue-600 text-white font-bold px-6 py-2 rounded-lg group-hover:bg-blue-700 transition-colors text-sm w-full text-center">
+              Quản lý →
+            </span>
+          </Link>
+
+          <Link to="/admin/projects"
+            className="group bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col items-center gap-4 hover:shadow-md hover:border-purple-400/50 transition-all">
+            <div className="text-6xl">🏗️</div>
+            <div className="text-center">
+              <div className="text-xl font-bold text-gray-800 group-hover:text-purple-600 transition-colors">Công Trình</div>
+              <div className="text-gray-400 text-sm mt-1">Video & ảnh công trình đã thi công</div>
+              {stats.projects !== null && (
+                <div className="mt-3 text-3xl font-bold text-purple-600">{stats.projects}</div>
+              )}
+            </div>
+            <span className="mt-auto bg-purple-600 text-white font-bold px-6 py-2 rounded-lg group-hover:bg-purple-700 transition-colors text-sm w-full text-center">
+              Quản lý →
+            </span>
+          </Link>
+
+          <Link to="/admin/reels"
+            className="group bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col items-center gap-4 hover:shadow-md hover:border-pink-400/50 transition-all">
+            <div className="text-6xl">🎬</div>
+            <div className="text-center">
+              <div className="text-xl font-bold text-gray-800 group-hover:text-pink-600 transition-colors">Reels</div>
+              <div className="text-gray-400 text-sm mt-1">Reels Facebook trên trang chủ</div>
+              {stats.reels !== null && (
+                <div className="mt-3 text-3xl font-bold text-pink-600">{stats.reels}</div>
+              )}
+            </div>
+            <span className="mt-auto bg-pink-600 text-white font-bold px-6 py-2 rounded-lg group-hover:bg-pink-700 transition-colors text-sm w-full text-center">
               Quản lý →
             </span>
           </Link>

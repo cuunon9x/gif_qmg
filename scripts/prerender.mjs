@@ -68,7 +68,10 @@ async function loadCatalog() {
   const products = await fetchJson(`${apiUrl}/api/products`, headers)
   const categories = await fetchJson(`${apiUrl}/api/categories`, headers)
   const subcategories = await fetchJson(`${apiUrl}/api/subcategories`, headers)
-  return { products, categories, subcategories }
+  const projects = await fetchJson(`${apiUrl}/api/projects`, headers)
+  const reels = await fetchJson(`${apiUrl}/api/reels`, headers)
+  const projectPhotos = await fetchJson(`${apiUrl}/api/project-photos`, headers)
+  return { products, categories, subcategories, projects, reels, projectPhotos }
 }
 
 function escapeHtml(s) {
