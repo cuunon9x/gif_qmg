@@ -66,8 +66,35 @@ export function CatalogProvider({ children, initialData }) {
     }
   }
 
+  // Refresh only the prerender-only catalog data (products / categories /
+  // subcategories) in the background. Unlike loadCatalog, a failed refresh
+  // keeps the prerendered data instead of clearing it, and it never touches
+  // the loading flag, so the first paint never flickers. Public pages get
+  // fresh prices/stock on every load — no redeploy needed after an admin edit.
+  async function refreshCatalog() {
+    try {
+      const [productsRes, categoriesRes, subcatsRes] = await Promise.all([
+        fetch(`${API_BASE}/api/products`, { headers: apiHeaders() }),
+        fetch(`${API_BASE}/api/categories`, { headers: apiHeaders() }),
+        fetch(`${API_BASE}/api/subcategories`, { headers: apiHeaders() }),
+      ])
+      if (!productsRes.ok || !categoriesRes.ok) return
+      const [productsJson, categoriesJson, subcatsJson] = await Promise.all([
+        productsRes.json(),
+        categoriesRes.json(),
+        subcatsRes.ok ? subcatsRes.json() : Promise.resolve(null),
+      ])
+      if (Array.isArray(productsJson)) setProducts(productsJson)
+      if (Array.isArray(categoriesJson)) setCategories(categoriesJson)
+      if (Array.isArray(subcatsJson)) setSubcategories(subcatsJson)
+    } catch {
+      // Keep the prerendered catalog on failure.
+    }
+  }
+
   useEffect(() => {
-    if (!initialData) loadCatalog()
+    if (initialData) refreshCatalog()
+    else loadCatalog()
   }, [])
 
   // Refresh only the admin-managed site content (projects / reels / photos /
@@ -97,7 +124,7 @@ export function CatalogProvider({ children, initialData }) {
   }
 
   const value = useMemo(
-    () => ({ products, categories, subcategories, projects, reels, projectPhotos, articles, loading, error, reloadCatalog: loadCatalog, refreshSiteContent }),
+    () => ({ products, categories, subcategories, projects, reels, projectPhotos, articles, loading, error, reloadCatalog: loadCatalog, refreshCatalog, refreshSiteContent }),
     [products, categories, subcategories, projects, reels, projectPhotos, articles, loading, error],
   )
 
