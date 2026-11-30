@@ -21,6 +21,7 @@ export default function HomePage() {
       <CategoryNav />
       <SaleCountdown />
       {/* <CompanyIntro /> */}
+      <WhyUs />
       <MobileCatalogCTA />
       <MobileFeaturedProducts />
 
@@ -28,7 +29,6 @@ export default function HomePage() {
         <FeaturedProducts />
       </div>
       {/* <BestSellers /> */}
-      <WhyUs />
       <FacebookReels />
       <Testimonials />
       <BlogPreview />
