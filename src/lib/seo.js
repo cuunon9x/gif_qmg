@@ -67,6 +67,11 @@ const STATIC_ROUTES = {
     description:
       'Quang Minh Group HVAC – chuyên gia giải pháp điều hòa không khí: cung cấp, thi công, bảo trì hệ thống HVAC chính hãng tại Bình Dương và toàn quốc.',
   },
+  '/cong-trinh-da-thi-cong': {
+    title: 'Các Công Trình Đã Thi Công | QMG HVAC',
+    description:
+      'Xem các công trình lắp đặt máy lạnh, giao hàng và bảo dưỡng thực tế của QMG HVAC: xưởng VinFast Minh Quân, showroom, nhà hàng, khách sạn và nhà ở.',
+  },
 }
 
 function stripTrailingSlash(p) {

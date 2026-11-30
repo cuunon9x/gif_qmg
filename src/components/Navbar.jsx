@@ -24,7 +24,10 @@ export default function Navbar({ onCartOpen }) {
   )
   const serviceCat = useMemo(() => categories.find((c) => c.isService), [categories])
 
-  const staticLinks = [{ label: 'Giới Thiệu', to: '/gioi-thieu' }]
+  const staticLinks = [
+    { label: 'Giới Thiệu', to: '/gioi-thieu' },
+    { label: 'Công Trình Đã Thi Công', to: '/cong-trinh-da-thi-cong' },
+  ]
 
   const policyLinks = [
     { label: 'Chính sách mua hàng', to: '/chinh-sach-mua-hang' },

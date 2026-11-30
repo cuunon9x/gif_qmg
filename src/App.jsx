@@ -21,6 +21,7 @@ import AdminCategoriesPage from './pages/AdminCategoriesPage'
 import AdminProductsPage from './pages/AdminProductsPage'
 import AdminOrdersPage from './pages/AdminOrdersPage'
 import SearchPage from './pages/SearchPage'
+import ProjectsPage from './pages/ProjectsPage'
 
 export function Layout() {
   const [cartOpen, setCartOpen] = useState(false)
@@ -43,6 +44,7 @@ export function Layout() {
         <Route path="/admin/orders" element={<AdminOrdersPage />} />
         <Route path="/admin/categories" element={<AdminCategoriesPage />} />
         <Route path="/tim-kiem" element={<SearchPage />} />
+        <Route path="/cong-trinh-da-thi-cong" element={<ProjectsPage />} />
         <Route path="/:category" element={<CategoryOrService />} />
       </Routes>
       <Footer />

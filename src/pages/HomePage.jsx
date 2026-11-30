@@ -8,6 +8,7 @@ import MobileCatalogCTA from '../sections/MobileCatalogCTA'
 import MobileFeaturedProducts from '../sections/MobileFeaturedProducts'
 import WhyUs from '../sections/WhyUs'
 import Partners from '../sections/Partners'
+import FacebookReels from '../sections/FacebookReels'
 import Testimonials from '../sections/Testimonials'
 import BlogPreview from '../sections/BlogPreview'
 import CTAForm from '../sections/CTAForm'
@@ -28,7 +29,7 @@ export default function HomePage() {
       </div>
       <BestSellers />
       <WhyUs />
-      <Partners />
+      <FacebookReels />
       <Testimonials />
       <BlogPreview />
       <CTAForm />

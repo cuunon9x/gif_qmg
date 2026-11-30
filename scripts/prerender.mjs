@@ -207,7 +207,7 @@ async function main() {
     routes.push({ path: `/san-pham/${p.slug}`, changefreq: 'weekly', priority: '0.8' })
     sitemap.push({ path: `/san-pham/${p.slug}`, changefreq: 'weekly', priority: '0.8' })
   }
-  for (const p of ['/gioi-thieu', '/chinh-sach-bao-mat', '/chinh-sach-mua-hang']) {
+  for (const p of ['/gioi-thieu', '/cong-trinh-da-thi-cong', '/chinh-sach-bao-mat', '/chinh-sach-mua-hang']) {
     routes.push({ path: p, changefreq: 'monthly', priority: '0.6' })
     sitemap.push({ path: p, changefreq: 'monthly', priority: '0.6' })
   }
