@@ -12,7 +12,7 @@ export default function MobileCatalogCTA() {
             </div>
           </div>
           <Link
-            to="/daikin"
+            to="/may-lanh"
             className="shrink-0 inline-flex items-center justify-center rounded-full bg-primary text-white font-bold px-5 py-2.5 text-sm"
           >
             Xem ngay

@@ -21,7 +21,7 @@ const SLIDE_META = [
     tag: 'Đại Lý Phân Phối Chính Hãng',
     title: 'Uy Tín – Chất Lượng\nGiá Tốt',
     sub: 'Phân phối chính hãng Daikin, Mitsubishi, Panasonic, Toshiba, Midea và nhiều thương hiệu lớn. Bảo hành chính hãng – Hỗ trợ nhanh chóng.',
-    cta: { label: 'Xem Sản Phẩm', to: '/daikin' },
+    cta: { label: 'Xem Sản Phẩm', to: '/may-lanh' },
   },
 ]
 
