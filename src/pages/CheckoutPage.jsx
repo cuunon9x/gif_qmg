@@ -1,9 +1,10 @@
-﻿import { useState, useEffect } from 'react'
+﻿import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import useInView from '../hooks/useInView'
 import { submitCheckout } from '../lib/resend'
 import { displayPrice } from '../lib/price'
+import { trackBeginCheckout, trackPurchase } from '../lib/analytics'
 
 export default function CheckoutPage() {
   const { items, totalQty, totalPrice, formatVND, clear } = useCart()
@@ -15,6 +16,14 @@ export default function CheckoutPage() {
   const hasOutOfStock = items.some((i) => Number.isFinite(Number(i.variantStock)) && Number(i.variantStock) <= 0)
 
   useEffect(() => { window.scrollTo(0, 0) }, [])
+
+  const beganRef = useRef(false)
+  useEffect(() => {
+    if (!beganRef.current && items.length > 0) {
+      beganRef.current = true
+      trackBeginCheckout(items)
+    }
+  }, [items])
 
   useEffect(() => {
     if (!done && items.length === 0) navigate('/', { replace: true })
@@ -31,7 +40,7 @@ export default function CheckoutPage() {
     setLoading(true)
 
     try {
-      await submitCheckout({
+      const result = await submitCheckout({
         form,
         items: items.map((i) => ({
           slug: i.slug,
@@ -39,6 +48,7 @@ export default function CheckoutPage() {
           qty: i.qty,
         })),
       })
+      trackPurchase({ transactionId: result?.orderId, items, value: totalPrice })
       clear()
       setDone(true)
     } finally {

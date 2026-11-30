@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import useInView from '../hooks/useInView'
 import { submitResendEmail } from '../lib/resend'
+import { trackGenerateLead } from '../lib/analytics'
 
 const SERVICE_OPTIONS = [
   'Cung cấp máy lạnh chính hãng',
@@ -36,7 +37,7 @@ export default function CTAForm() {
           ...form,
         },
       })
-      if (ok) setSent(true)
+      if (ok) { trackGenerateLead(); setSent(true) }
       else alert(message)
     } finally {
       setLoading(false)

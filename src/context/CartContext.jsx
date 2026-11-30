@@ -1,4 +1,5 @@
 import { createContext, useContext, useReducer, useEffect } from 'react'
+import { trackAddToCart } from '../lib/analytics'
 
 const CartContext = createContext(null)
 
@@ -71,7 +72,10 @@ export function CartProvider({ children }) {
     return n.toLocaleString('vi-VN') + ' ₫'
   }
 
-  const add = (product, qty = 1) => dispatch({ type: 'ADD', product, qty })
+  const add = (product, qty = 1) => {
+    dispatch({ type: 'ADD', product, qty })
+    trackAddToCart(product, qty)
+  }
   const remove = (cartKey) => dispatch({ type: 'REMOVE', cartKey })
   const updateQty = (cartKey, qty) => dispatch({ type: 'UPDATE_QTY', cartKey, qty })
   const clear = () => dispatch({ type: 'CLEAR' })
