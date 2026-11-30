@@ -582,6 +582,7 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
               value={form.description}
               onChange={(e) => set("description", e.target.value)}
             />
+            <p className="text-[11px] text-gray-400 mt-1">Mỗi thông số một dòng, bắt đầu bằng "- ". Dòng đầu tiên không có "- " sẽ hiển thị làm tiêu đề (ví dụ: Thông tin kỹ thuật nổi bật).</p>
           </div>
           <div className="sm:col-span-2">
             <label className={label}>Biến thể / Giá / Tồn kho. Mỗi dòng một loại.</label>

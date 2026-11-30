@@ -4,7 +4,37 @@ import { useCart } from '../context/CartContext'
 import ProductCard from '../components/ProductCard'
 import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
+import { parseDescription } from '../lib/description'
 import { displayPrice, formatVND, discountPercent, formatSoldCount } from '../lib/price'
+
+function ProductDescription({ description }) {
+  const parsed = parseDescription(description)
+  if (!parsed) return null
+  if (parsed.mode === 'list') {
+    return (
+      <div className="mb-6">
+        {parsed.heading && (
+          <h3 className="font-bold text-gray-800 text-sm mb-2">{parsed.heading}</h3>
+        )}
+        <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
+          {parsed.items.map((item, i) => (
+            <li key={i}>{item}</li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  if (parsed.mode === 'paragraphs') {
+    return (
+      <div className="mb-6 space-y-2">
+        {parsed.paragraphs.map((p, i) => (
+          <p key={i} className="text-gray-600 text-sm leading-relaxed">{p}</p>
+        ))}
+      </div>
+    )
+  }
+  return <p className="text-gray-600 text-sm leading-relaxed mb-6">{parsed.text}</p>
+}
 
 export default function ProductDetailPage({ onCartOpen }) {
   const { slug } = useParams()
@@ -232,7 +262,7 @@ export default function ProductDetailPage({ onCartOpen }) {
             </div>
           </div>
         )}
-            <p className="text-gray-600 text-sm leading-relaxed mb-6">{product.description}</p>
+            <ProductDescription description={product.description} />
 
             {/* Feature list */}
             {Array.isArray(product.contents) && product.contents.length > 0 && (

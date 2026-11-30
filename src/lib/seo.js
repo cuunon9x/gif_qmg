@@ -86,6 +86,14 @@ function firstProductImage(products, predicate) {
 }
 
 // Returns { title, description, canonical, robots, ogImage, ogType, jsonLd }.
+// Collapse a multi-line admin description into one line for the meta tag,
+// cutting at a word boundary near 160 characters.
+function collapseDescription(text) {
+  const flat = text.replace(/\s+/g, ' ').trim()
+  if (flat.length <= 160) return flat
+  return flat.slice(0, 160).replace(/\s+\S*$/, '')
+}
+
 export function metaForRoute(pathname, catalog = {}) {
   const products = Array.isArray(catalog.products) ? catalog.products : []
   const categories = Array.isArray(catalog.categories) ? catalog.categories : []
@@ -139,9 +147,9 @@ export function metaForRoute(pathname, catalog = {}) {
     const image = productImage(product) || OG_IMAGE_DEFAULT
     const priceText =
       price > 0 ? `Giá từ ${formatVND(price)}` : 'Liên hệ báo giá'
-    const desc =
-      product.description ||
-      `${product.name} chính hãng — ${priceText}. Tư vấn miễn phí, lắp đặt tận nơi, bảo hành chính hãng. Hotline: 0938 777 888.`
+    const desc = product.description
+      ? collapseDescription(product.description)
+      : `${product.name} chính hãng — ${priceText}. Tư vấn miễn phí, lắp đặt tận nơi, bảo hành chính hãng. Hotline: 0938 777 888.`
     const jsonLd = {
       '@context': 'https://schema.org',
       '@type': 'Product',
