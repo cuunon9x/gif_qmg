@@ -15,16 +15,16 @@ export default function StickyBuyBar({
 }) {
   return (
     <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
-      <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center gap-3">
+      <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center gap-2 sm:gap-3">
         {image && (
           <img src={image} alt="" className="hidden sm:block w-12 h-12 rounded-lg object-cover shrink-0" />
         )}
         <div className="flex-1 min-w-0">
           <p className="hidden sm:block font-bold text-sm text-gray-800 truncate">{name}</p>
           <p className="flex items-baseline gap-2">
-            <span className="text-lg font-extrabold text-red-500">{price}</span>
+            <span className="text-base sm:text-lg font-extrabold text-red-500 whitespace-nowrap">{price}</span>
             {discount > 0 && originalPrice && (
-              <span className="text-gray-400 line-through text-xs">{originalPrice}</span>
+              <span className="hidden sm:inline text-gray-400 line-through text-xs whitespace-nowrap">{originalPrice}</span>
             )}
           </p>
         </div>
@@ -32,15 +32,15 @@ export default function StickyBuyBar({
           type="button"
           onClick={onAddToCart}
           disabled={disabled}
-          className="shrink-0 border-2 border-primary text-primary font-bold px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm hover:bg-primary-light transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="shrink-0 border-2 border-primary text-primary font-bold px-3 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm hover:bg-primary-light transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {addedMsg ? '✓ Đã thêm!' : '🛒 Thêm vào giỏ'}
+          {addedMsg ? '✓ Đã thêm!' : (<><span aria-hidden="true" className="hidden sm:inline">🛒 </span>Thêm vào giỏ</>)}
         </button>
         <button
           type="button"
           onClick={onBuyNow}
           disabled={disabled}
-          className="shrink-0 bg-red-500 text-white font-bold px-4 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm shadow hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="shrink-0 bg-red-500 text-white font-bold px-3 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm shadow hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Mua ngay
         </button>
