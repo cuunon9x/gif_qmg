@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext'
 import ProductCard from '../components/ProductCard'
 import FlashSaleStrip from '../components/FlashSaleStrip'
 import StickyBuyBar from '../components/StickyBuyBar'
+import FacebookReels from '../sections/FacebookReels'
 import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
 import { parseDescription } from '../lib/description'
@@ -472,6 +473,7 @@ export default function ProductDetailPage({ onCartOpen }) {
           </div>
         </section>
       )}
+      <FacebookReels />
       <StickyBuyBar
         image={images[0]}
         name={product.name}
