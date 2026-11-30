@@ -1,12 +1,16 @@
-﻿import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
+import CategoryFilterGroups from '../components/CategoryFilterGroups'
+import CategoryFilterSheet from '../components/CategoryFilterSheet'
+import { BANDS, SORTS, applySort, filterProducts, hasInverter, hpOptions } from '../lib/categoryFilters'
 
 export default function CategoryPage({ category, childSlugs, parentCat, subCat }) {
   const { subcategories, products, loading } = useCatalog()
-  const [activeSubcat, setActiveSubcat] = useState('all')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [sheetOpen, setSheetOpen] = useState(false)
   const [ref, inView] = useInView()
 
   useEffect(() => { window.scrollTo(0, 0) }, [category])
@@ -21,30 +25,70 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
 
   const allProducts = products.filter(p => slugsToShow.includes(p.category))
 
-  // Build subcat tabs (from product.subcat field = HP sizes etc)
-  const subcats = [
-    { key: 'all', label: 'Tất cả' },
-    ...Object.values(
-      allProducts.reduce((acc, p) => {
-        if (p.subcat && !acc[p.subcat]) acc[p.subcat] = { key: p.subcat, label: p.subcatLabel || p.subcat }
-        return acc
-      }, {})
-    ),
+  // Filter + sort state lives in the URL (Festivo's useFilterUrl pattern):
+  // defaults are omitted, so a clean category URL stays clean and every
+  // filtered view is shareable and Back-button friendly.
+  const sort = searchParams.get('sort') || 'featured'
+  const brand = isParent ? (searchParams.get('brand') || 'all') : 'all'
+  const band = searchParams.get('price') || 'all'
+  const hp = searchParams.get('hp') || 'all'
+  const inverter = searchParams.get('inverter') === '1'
+  const values = { sort, brand, band, hp, inverter }
+
+  const update = (patch) => {
+    const next = new URLSearchParams(searchParams)
+    for (const [key, value] of Object.entries(patch)) {
+      const param = key === 'band' ? 'price' : key
+      if (value === null || value === undefined || value === 'all' || value === 'featured' || value === false) {
+        next.delete(param)
+      } else {
+        next.set(param, key === 'inverter' ? '1' : value)
+      }
+    }
+    setSearchParams(next)
+  }
+
+  // Clear all filters, keep the sort (Festivo's clearAll).
+  const clearAll = () => {
+    const next = new URLSearchParams(searchParams)
+    next.delete('brand')
+    next.delete('price')
+    next.delete('hp')
+    next.delete('inverter')
+    setSearchParams(next)
+  }
+
+  // Brands of this parent category, with product counts (0 included, so an
+  // empty brand shows as "Daikin (0)" instead of silently disappearing).
+  const brands = useMemo(() => {
+    if (!isParent) return []
+    return subcategories
+      .filter((s) => s.parentSlug === category)
+      .map((b) => ({
+        id: b.slug,
+        label: b.label,
+        count: allProducts.filter((p) => p.category === b.slug).length,
+      }))
+  }, [isParent, subcategories, category, allProducts])
+
+  const hpOpts = useMemo(() => hpOptions(allProducts), [allProducts])
+  const showInverter = useMemo(() => allProducts.some(hasInverter), [allProducts])
+
+  const filtered = useMemo(
+    () => filterProducts(allProducts, { brand, band, hp, inverter }),
+    [allProducts, brand, band, hp, inverter],
+  )
+  const displayed = useMemo(() => applySort(filtered, sort), [filtered, sort])
+
+  const activeCount = (brand !== 'all' ? 1 : 0) + (band !== 'all' ? 1 : 0) + (hp !== 'all' ? 1 : 0) + (inverter ? 1 : 0)
+  const hasActiveFilter = activeCount > 0
+
+  const activeChips = [
+    ...(brand !== 'all' ? [{ label: brands.find((b) => b.id === brand)?.label || brand, remove: () => update({ brand: 'all' }) }] : []),
+    ...(band !== 'all' ? [{ label: BANDS.find((b) => b.id === band)?.label || band, remove: () => update({ band: 'all' }) }] : []),
+    ...(hp !== 'all' ? [{ label: hpOpts.find((h) => h.id === hp)?.label || `${hp} HP`, remove: () => update({ hp: 'all' }) }] : []),
+    ...(inverter ? [{ label: 'Inverter', remove: () => update({ inverter: false }) }] : []),
   ]
-
-  // For parent view: also build brand filter tabs
-  const brandTabs = isParent
-    ? subcategories.filter(s => s.parentSlug === category)
-    : []
-  const [activeBrand, setActiveBrand] = useState('all')
-
-  let displayed = allProducts
-  if (isParent && activeBrand !== 'all') {
-    displayed = displayed.filter(p => p.category === activeBrand)
-  }
-  if (activeSubcat !== 'all') {
-    displayed = displayed.filter(p => p.subcat === activeSubcat)
-  }
 
   const catInfo = parentCat || subCat || {}
   const isAC = isParent ? category === 'may-lanh' : subCat?.parentSlug === 'may-lanh'
@@ -79,69 +123,106 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
         </div>
       </div>
 
-      {/* Brand filter tabs (parent view) */}
-      {isParent && brandTabs.length > 0 && (
-        <div className="sticky top-[62px] lg:top-[92px] bg-white z-20 border-b border-gray-100 shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 py-3 flex gap-2 overflow-x-auto">
+      <div className="max-w-7xl mx-auto px-4 py-6 lg:py-10 flex items-start gap-6">
+        {/* Filter sidebar — desktop only (Festivo: sticky card, own scroll) */}
+        <aside aria-label="Bộ lọc" className="hidden lg:block w-60 shrink-0 sticky top-[92px] max-h-[calc(100vh-108px)] overflow-y-auto rounded-2xl border border-gray-100 bg-white p-5">
+          <h2 className="text-base font-bold text-gray-800 mb-1">Bộ lọc</h2>
+          <CategoryFilterGroups
+            values={values}
+            update={update}
+            brands={brands}
+            hpOptions={hpOpts}
+            showBrand={isParent}
+            showInverter={showInverter}
+            idPrefix="d"
+          />
+        </aside>
+
+        <section aria-label="Sản phẩm" className="min-w-0 flex-1">
+          {/* Mobile quick chips + Sort & Filter button (Festivo's MobileFilterBar) */}
+          <div className="lg:hidden -mx-4 px-4 flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: 'none' }}>
             <button
-              onClick={() => { setActiveBrand('all'); setActiveSubcat('all') }}
-              className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                activeBrand === 'all' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600 hover:bg-primary-light'
-              }`}
+              type="button"
+              onClick={() => setSheetOpen(true)}
+              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-gray-800 bg-white px-4 text-[13px] font-medium text-gray-800"
             >
-              Tất cả
+              Sắp xếp &amp; Lọc
+              {activeCount > 0 && (
+                <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] text-white" aria-label={`${activeCount} lọc đang bật`}>
+                  {activeCount}
+                </span>
+              )}
             </button>
-            {brandTabs.map(b => (
-              <button
-                key={b.slug}
-                onClick={() => { setActiveBrand(b.slug); setActiveSubcat('all') }}
-                className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                  activeBrand === b.slug ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600 hover:bg-primary-light'
-                }`}
-              >
-                {b.label}
-              </button>
+            {showInverter && (
+              <QuickChip active={inverter} onClick={() => update({ inverter: !inverter })}>Inverter</QuickChip>
+            )}
+            <QuickChip active={band === 'under10'} onClick={() => update({ band: band === 'under10' ? 'all' : 'under10' })}>Dưới 10 triệu</QuickChip>
+            {hpOpts.slice(0, 3).map((h) => (
+              <QuickChip key={h.id} active={hp === h.id} onClick={() => update({ hp: hp === h.id ? 'all' : h.id })}>{h.label}</QuickChip>
             ))}
           </div>
-        </div>
-      )}
 
-      {/* HP/size filter tabs */}
-      {/* {subcats.length > 2 && (
-        <div className={`bg-white border-b border-gray-100 ${isParent && brandTabs.length > 0 ? '' : 'sticky top-[62px] lg:top-[92px] z-20 shadow-sm'}`}>
-          <div className="max-w-7xl mx-auto px-4 py-3 flex gap-2 overflow-x-auto">
-            {subcats.map(s => (
-              <button
-                key={s.key}
-                onClick={() => setActiveSubcat(s.key)}
-                className={`shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                  activeSubcat === s.key ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600 hover:bg-primary-light'
-                }`}
-              >
-                {s.label}
+          {/* Count + sort */}
+          <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <p className="m-0 text-sm text-gray-500" aria-live="polite">{displayed.length} sản phẩm</p>
+            <div className="hidden lg:block">
+              <label htmlFor="d-sort" className="flex items-center gap-2 text-sm text-gray-700">
+                <span className="shrink-0 font-medium">Sắp xếp:</span>
+                <select
+                  id="d-sort"
+                  value={sort}
+                  onChange={(e) => update({ sort: e.target.value })}
+                  className="h-10 rounded-full border border-gray-300 bg-white px-4 text-sm text-gray-800"
+                >
+                  {SORTS.map((o) => (
+                    <option key={o.id} value={o.id}>{o.label}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
+
+          {/* Active filter chips */}
+          {hasActiveFilter && (
+            <div className="flex flex-wrap items-center gap-2 pb-4">
+              {activeChips.map((c) => (
+                <button
+                  key={c.label}
+                  type="button"
+                  onClick={c.remove}
+                  aria-label={`Bỏ lọc ${c.label}`}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-gray-800 bg-white px-3.5 text-[13px] text-gray-800"
+                >
+                  {c.label} <span aria-hidden="true">×</span>
+                </button>
+              ))}
+              <button type="button" onClick={clearAll} className="h-9 border-0 bg-transparent text-[13px] text-gray-600 underline underline-offset-4">
+                Xóa lọc
               </button>
-            ))}
-          </div>
-        </div>
-      )} */}
+            </div>
+          )}
 
-      {/* Products grid */}
-      <section className="py-10">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-between mb-6">
-            <p className="text-gray-500 text-sm">{displayed.length} sản phẩm</p>
-          </div>
-          <div ref={ref} className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 fade-up ${inView ? 'in-view' : ''}`}>
+          {/* Products grid */}
+          <div ref={ref} className={`grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 fade-up ${inView ? 'in-view' : ''}`}>
             {displayed.map(p => <ProductCard key={p.id} product={p} />)}
           </div>
           {displayed.length === 0 && (
             <div className="text-center py-20 text-gray-400">
               <div className="text-5xl mb-4">📦</div>
-              <p className="text-lg font-medium">Chưa có sản phẩm trong danh mục này</p>
+              <p className="text-lg font-medium">{hasActiveFilter ? 'Không có sản phẩm phù hợp bộ lọc' : 'Chưa có sản phẩm trong danh mục này'}</p>
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="mt-4 bg-primary text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-primary-dark transition-colors"
+                >
+                  Xóa lọc
+                </button>
+              )}
             </div>
           )}
-        </div>
-      </section>
+        </section>
+      </div>
 
       {/* Buying guide (air conditioners only) */}
       {isAC && (
@@ -176,7 +257,32 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
           📞 Nhận báo giá miễn phí
         </a>
       </div>
+
+      <CategoryFilterSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        values={values}
+        update={update}
+        clearAll={clearAll}
+        brands={brands}
+        hpOptions={hpOpts}
+        showBrand={isParent}
+        showInverter={showInverter}
+        resultCount={displayed.length}
+      />
     </main>
   )
 }
 
+function QuickChip({ active, onClick, children }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-[13px] font-medium transition-colors ${active ? 'border-primary bg-primary text-white' : 'border-gray-200 bg-white text-gray-700'}`}
+    >
+      {children}
+    </button>
+  )
+}
