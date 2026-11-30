@@ -90,7 +90,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── About / Mission ── */}
-      <section className="py-16 bg-white">
+      <section className="py-10 bg-white">
         <div className="max-w-5xl mx-auto px-4">
           <div className="text-center mb-12">
             <span className="text-primary text-xs font-bold uppercase tracking-widest">Sứ mệnh</span>
@@ -184,7 +184,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── Services ── */}
-      <section className="py-16 bg-gray-50">
+      <section className="py-10 bg-gray-50">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-12">
             <span className="text-primary text-xs font-bold uppercase tracking-widest">Dịch vụ</span>
@@ -206,7 +206,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── 4-step process ── */}
-      <section className="py-16 bg-white">
+      <section className="py-10 bg-white">
         <div className="max-w-5xl mx-auto px-4">
           <div className="text-center mb-12">
             <span className="text-primary text-xs font-bold uppercase tracking-widest">Quy trình</span>
@@ -229,7 +229,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── Commitments ── */}
-      <section className="py-16 bg-primary-light">
+      <section className="py-10 bg-primary-light">
         <div className="max-w-6xl mx-auto px-4">
           <div className="text-center mb-12">
             <span className="text-primary text-xs font-bold uppercase tracking-widest">Cam kết</span>
@@ -251,7 +251,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── Contact CTA ── */}
-      <section className="py-16 bg-primary">
+      <section className="py-10 bg-primary">
         <div className="max-w-3xl mx-auto px-4 text-center text-white">
           <h2 className="text-2xl md:text-3xl font-extrabold mb-4">
             Bạn cần tư vấn giải pháp điện lạnh?

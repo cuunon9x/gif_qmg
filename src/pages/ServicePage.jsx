@@ -153,7 +153,7 @@ export default function ServicePage() {
       </div>
 
       {/* -- Services grid -- */}
-      <section className="py-16 bg-white">
+      <section className="py-10 bg-white">
         <div className="max-w-6xl mx-auto px-4">
           <div ref={headRef} className={`text-center mb-12 fade-up ${headIn ? 'in-view' : ''}`}>
             <h2 className="text-2xl md:text-3xl font-bold text-gray-800 mb-3">Dịch Vụ Của QMG HVAC</h2>
@@ -196,7 +196,7 @@ export default function ServicePage() {
       </section>
 
       {/* -- Process steps -- */}
-      <section className="py-16 bg-white">
+      <section className="py-10 bg-white">
         <div className="max-w-5xl mx-auto px-4">
           <h2 className="text-2xl font-bold text-gray-800 text-center mb-3">Quy Trình Làm Việc Chuẩn HVAC</h2>
           <p className="text-gray-500 text-sm text-center mb-12">4 bước minh bạch từ tiếp nhận đến hoàn công.</p>
@@ -219,7 +219,7 @@ export default function ServicePage() {
       </section>
 
       {/* -- Contact form -- */}
-      <section id="dat-lich" className="py-16 bg-gray-50">
+      <section id="dat-lich" className="py-10 bg-gray-50">
         <div className="max-w-2xl mx-auto px-4">
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold text-gray-800 mb-2">Đặt Lịch Dịch Vụ</h2>

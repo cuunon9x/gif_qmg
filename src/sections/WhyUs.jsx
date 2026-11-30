@@ -23,7 +23,7 @@ export default function WhyUs() {
   return (
     <>
       {/* Process + standards */}
-      <section className="py-16 bg-white hidden lg:block">
+      <section className="py-10 bg-white hidden lg:block">
         <div className="max-w-7xl mx-auto px-4">
           <div ref={headRef} className={`text-center mb-12 fade-up ${headIn ? 'in-view' : ''}`}>
             <span className="text-primary font-semibold text-xs uppercase tracking-widest">Quy trình</span>
@@ -74,7 +74,7 @@ export default function WhyUs() {
       </section>
 
       {/* Design Promo Banner */}
-      <section className="py-16 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 overflow-hidden relative">
+      <section className="py-10 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 overflow-hidden relative">
         <div className="absolute inset-0 opacity-10"
           style={{ backgroundImage: 'repeating-linear-gradient(45deg, #0057A8 0, #0057A8 1px, transparent 0, transparent 50%)', backgroundSize: '20px 20px' }}
         />

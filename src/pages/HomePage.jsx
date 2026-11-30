@@ -6,7 +6,6 @@ import SaleCountdown from '../sections/SaleCountdown'
 import BestSellers from '../sections/BestSellers'
 import MobileCatalogCTA from '../sections/MobileCatalogCTA'
 import MobileFeaturedProducts from '../sections/MobileFeaturedProducts'
-import CategoryPreviews from '../sections/CategoryPreviews'
 import WhyUs from '../sections/WhyUs'
 import Partners from '../sections/Partners'
 import Testimonials from '../sections/Testimonials'
@@ -29,7 +28,6 @@ export default function HomePage() {
       </div>
       <BestSellers />
       <WhyUs />
-      <CategoryPreviews />
       <Partners />
       <Testimonials />
       <BlogPreview />

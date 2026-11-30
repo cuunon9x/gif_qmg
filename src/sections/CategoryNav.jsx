@@ -46,7 +46,7 @@ export default function CategoryNav() {
   const ordered = [...productCats, ...serviceCat]
 
   return (
-    <section className="py-12 sm:py-16 bg-primary-light">
+    <section className="py-12 sm:py-10 bg-primary-light">
       <div className="max-w-7xl mx-auto px-4">
         <div ref={ref} className="text-center mb-8 sm:mb-10">
           <span className="text-primary font-semibold text-xs uppercase tracking-widest">Danh Mục</span>

@@ -44,7 +44,7 @@ export default function CTAForm() {
   }
 
   return (
-    <section className="py-16 bg-gradient-to-br from-gray-800 to-gray-900 relative overflow-hidden">
+    <section className="py-10 bg-gradient-to-br from-gray-800 to-gray-900 relative overflow-hidden">
       <div className="absolute inset-0 opacity-5"
         style={{ backgroundImage: 'radial-gradient(circle, #0057A8 1px, transparent 1px)', backgroundSize: '28px 28px' }}
       />

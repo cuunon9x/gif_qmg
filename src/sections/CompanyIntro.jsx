@@ -6,7 +6,7 @@ export default function CompanyIntro() {
   const [expanded, setExpanded] = useState(false)
 
   return (
-    <section className="py-16 bg-gray-50 border-y border-gray-100">
+    <section className="py-10 bg-gray-50 border-y border-gray-100">
       <div ref={ref} className={`max-w-6xl mx-auto px-4 fade-up ${inView ? 'in-view' : ''}`}>
         <p className="text-primary font-semibold text-xs uppercase tracking-widest text-center mb-2">Giới thiệu công ty</p>
         <h2 className="text-2xl md:text-3xl font-bold text-center text-gray-800 mb-8">

@@ -9,7 +9,7 @@ export default function FeaturedProducts() {
   const featuredProducts = products.filter(p => p.featured)
 
   return (
-    <section className="py-16 bg-white">
+    <section className="py-10 bg-white">
       <div className="max-w-7xl mx-auto px-4">
         <div ref={headRef} className={`text-center mb-10 fade-up ${headIn ? 'in-view' : ''}`}>
           <span className="text-primary font-semibold text-xs uppercase tracking-widest">Sản phẩm nổi bật</span>

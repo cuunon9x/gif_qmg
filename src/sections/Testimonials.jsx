@@ -40,7 +40,7 @@ export default function Testimonials() {
   const [gridRef, gridIn] = useInView()
 
   return (
-    <section className="py-16 bg-primary-light">
+    <section className="py-10 bg-primary-light">
       <div className="max-w-7xl mx-auto px-4">
         <div ref={headRef} className={`text-center mb-12 fade-up ${headIn ? 'in-view' : ''}`}>
           <span className="text-primary font-semibold text-xs uppercase tracking-widest">Đánh Giá Khách Hàng</span>
