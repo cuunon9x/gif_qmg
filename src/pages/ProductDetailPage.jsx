@@ -32,7 +32,7 @@ function ProductDescription({ description }) {
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="mt-2 text-sm font-semibold text-primary hover:underline"
+            className="mt-3 w-full bg-primary text-white font-bold py-3 rounded-full text-sm shadow hover:bg-primary-dark transition-colors"
           >
             {expanded ? 'Thu gọn \u25b2' : `Xem thêm ${hiddenCount} thông số \u25bc`}
           </button>
