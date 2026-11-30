@@ -1,47 +1,11 @@
-import { useEffect, useState } from 'react'
 import ProductCard from '../components/ProductCard'
 import { useCatalog } from '../context/CatalogContext'
 import { saleInfo } from '../lib/search'
-
-// The sale ends Sunday 23:59 local time and rolls to the next week
-// automatically, so the countdown is always live without admin config.
-function endOfWeek() {
-  const now = new Date()
-  const end = new Date(now)
-  end.setDate(now.getDate() + ((7 - now.getDay()) % 7))
-  end.setHours(23, 59, 59, 999)
-  return end
-}
-
-function remainingParts(target) {
-  const diff = Math.max(0, target.getTime() - Date.now())
-  return {
-    days: Math.floor(diff / 86400000),
-    hours: Math.floor(diff / 3600000) % 24,
-    mins: Math.floor(diff / 60000) % 60,
-    secs: Math.floor(diff / 1000) % 60,
-  }
-}
-
-const pad = (n) => String(n).padStart(2, '0')
+import { useWeekCountdown, pad2 } from '../hooks/useWeekCountdown'
 
 export default function SaleCountdown() {
   const { products, loading } = useCatalog()
-  const [target, setTarget] = useState(endOfWeek)
-  const [left, setLeft] = useState(() => remainingParts(endOfWeek()))
-  // Countdown digits depend on the clock, so they render only after mount
-  // (otherwise the server value and the client value differ on hydration).
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-    const t = setInterval(() => {
-      const next = endOfWeek()
-      if (next.getTime() !== target.getTime()) setTarget(next)
-      setLeft(remainingParts(next))
-    }, 1000)
-    return () => clearInterval(t)
-  }, [target])
+  const { days, hours, mins, secs, mounted } = useWeekCountdown()
 
   const saleProducts = products
     .filter((p) => saleInfo(p).discount > 0)
@@ -50,10 +14,10 @@ export default function SaleCountdown() {
   if (loading || saleProducts.length === 0) return null
 
   const units = [
-    { value: left.days, label: 'Ngày' },
-    { value: left.hours, label: 'Giờ' },
-    { value: left.mins, label: 'Phút' },
-    { value: left.secs, label: 'Giây' },
+    { value: days, label: 'Ngày' },
+    { value: hours, label: 'Giờ' },
+    { value: mins, label: 'Phút' },
+    { value: secs, label: 'Giây' },
   ]
 
   return (
@@ -69,7 +33,7 @@ export default function SaleCountdown() {
             {units.map((u) => (
               <div key={u.label} className="text-center">
                 <div className="bg-black/30 rounded-xl px-3 py-2 text-xl md:text-2xl font-extrabold tabular-nums min-w-[52px]">
-                  {mounted ? pad(u.value) : '--'}
+                  {mounted ? pad2(u.value) : '--'}
                 </div>
                 <div className="text-[11px] mt-1 text-white/80">{u.label}</div>
               </div>

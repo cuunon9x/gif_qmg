@@ -1,7 +1,9 @@
 ﻿import { useEffect, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import ProductCard from '../components/ProductCard'
+import FlashSaleStrip from '../components/FlashSaleStrip'
+import StickyBuyBar from '../components/StickyBuyBar'
 import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
 import { parseDescription } from '../lib/description'
@@ -60,10 +62,14 @@ export default function ProductDetailPage({ onCartOpen }) {
   const [activeVid, setActiveVid] = useState(0)
   const [mediaTab, setMediaTab] = useState('images')
   const [qty, setQty] = useState(1)
-  const [variantId, setVariantId] = useState('')
+  const [variantId, setVariantId] = useState(() => {
+    const vs = Array.isArray(product?.variants) ? product.variants : []
+    return vs[0]?.id || ''
+  })
   const [addedMsg, setAddedMsg] = useState(false)
   const [relRef, relIn] = useInView()
   const { add, buildCartKey } = useCart()
+  const navigate = useNavigate()
 
   useEffect(() => { window.scrollTo(0, 0) }, [slug])
   useEffect(() => {
@@ -81,7 +87,7 @@ export default function ProductDetailPage({ onCartOpen }) {
     setVariantId(firstVariantId)
   }, [slug, product?.image, product?.images, product?.videos])
 
-  function handleAddToCart() {
+  function buildProductForCart() {
     const variants = Array.isArray(product?.variants) ? product.variants : []
     const selected = variants.find((v) => v?.id === variantId) || null
     const safeVariantId = selected?.id || ''
@@ -89,7 +95,7 @@ export default function ProductDetailPage({ onCartOpen }) {
     const variantPriceNum = Number(selected?.priceNum) || 0
     const variantPrice = typeof selected?.price === 'string' ? selected.price : null
     const variantStock = Number.isFinite(Number(selected?.stock)) ? Number(selected.stock) : null
-    if (variantStock === 0) return
+    if (variantStock === 0) return null
 
     const productForCart = {
       ...product,
@@ -104,10 +110,23 @@ export default function ProductDetailPage({ onCartOpen }) {
     const safeQty = selectedStock === null
       ? Math.max(1, Math.floor(Number(qty) || 1))
       : Math.min(Math.max(1, Math.floor(Number(qty) || 1)), Math.max(1, selectedStock))
-    add(productForCart, safeQty)
+    return { productForCart, safeQty }
+  }
+
+  function handleAddToCart() {
+    const built = buildProductForCart()
+    if (!built) return
+    add(built.productForCart, built.safeQty)
     setAddedMsg(true)
     setTimeout(() => setAddedMsg(false), 2000)
     if (onCartOpen) onCartOpen()
+  }
+
+  function handleBuyNow() {
+    const built = buildProductForCart()
+    if (!built) return
+    add(built.productForCart, built.safeQty)
+    navigate('/checkout')
   }
 
   if (loading) {
@@ -157,7 +176,7 @@ export default function ProductDetailPage({ onCartOpen }) {
   const detailSaleClaimed = Math.min(variantSaleTotal > 0 ? (Number(selectedVariant?.saleClaimed) || 0) : (Number(product?.saleClaimed) || 0), detailSaleTotal)
 
   return (
-    <main className="pt-20 min-h-screen">
+    <main className="pt-20 pb-24 min-h-screen">
 
       {/* Main detail */}
       <section className="max-w-7xl mx-auto px-4 py-10">
@@ -246,6 +265,26 @@ export default function ProductDetailPage({ onCartOpen }) {
                 ))}
               </div>
             )}
+
+            {/* QMG cam kết — dưới gallery, kiểu Điện Máy Xanh */}
+            <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+              <h3 className="font-bold text-gray-800 text-sm mb-3">QMG HVAC cam kết</h3>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span> Cung cấp máy lạnh chính hãng, đầy đủ bảo hành từ nhà sản xuất.</li>
+                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span> Thi công lắp đặt chuẩn kỹ thuật HVAC, đúng tiến độ và an toàn.</li>
+                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span> Bảo trì, vệ sinh, sửa chữa tận nơi cho nhà ở, văn phòng và công trình.</li>
+                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span> Tư vấn giải pháp điện lạnh miễn phí trong 5–15 phút.</li>
+              </ul>
+              <div className="mt-3 pt-3 border-t border-gray-100 flex flex-wrap gap-3 text-xs">
+                <Link to="/chinh-sach-mua-hang" className="text-primary hover:underline font-medium">
+                  📋 Chính sách mua hàng
+                </Link>
+                <span className="text-gray-300">|</span>
+                <Link to="/chinh-sach-bao-mat" className="text-gray-500 hover:text-primary hover:underline">
+                  Chính sách bảo mật
+                </Link>
+              </div>
+            </div>
           </div>
 
           {/* Info */}
@@ -277,6 +316,12 @@ export default function ProductDetailPage({ onCartOpen }) {
               <span className="relative flex items-center justify-center h-full text-xs font-bold text-amber-800">🔥 {detailSaleClaimed}/{detailSaleTotal} Suất</span>
             </div>
           </div>
+        )}
+        {detailDiscount > 0 && (
+          <FlashSaleStrip
+            remaining={detailSaleTotal > 0 ? Math.max(0, detailSaleTotal - detailSaleClaimed) : 0}
+            total={detailSaleTotal}
+          />
         )}
             <ProductDescription description={product.description} />
 
@@ -412,24 +457,6 @@ export default function ProductDetailPage({ onCartOpen }) {
             </div>
             <p className="text-xs text-gray-400 mt-3 text-center">✨ Thiết bị chính hãng – Bảo hành chính hãng – Hỗ trợ tận nơi</p>
 
-            <div className="mt-5 rounded-2xl border border-primary/15 bg-primary-light p-4">
-              <h3 className="text-sm font-bold text-gray-800 mb-2">QMG HVAC cam kết</h3>
-              <ul className="space-y-1.5 text-xs text-gray-600 leading-relaxed">
-                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span> Cung cấp máy lạnh chính hãng, đầy đủ bảo hành từ nhà sản xuất.</li>
-                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span> Thi công lắp đặt chuẩn kỹ thuật HVAC, đúng tiến độ và an toàn.</li>
-                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span> Bảo trì, vệ sinh, sửa chữa tận nơi cho nhà ở, văn phòng và công trình.</li>
-                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span> Tư vấn giải pháp điện lạnh miễn phí trong 5–15 phút.</li>
-              </ul>
-              <div className="mt-3 pt-3 border-t border-primary/10 flex flex-wrap gap-3 text-xs">
-                <Link to="/chinh-sach-mua-hang" className="text-primary hover:underline font-medium">
-                  📋 Chính sách mua hàng
-                </Link>
-                <span className="text-gray-300">|</span>
-                <Link to="/chinh-sach-bao-mat" className="text-gray-500 hover:text-primary hover:underline">
-                  Chính sách bảo mật
-                </Link>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -445,6 +472,17 @@ export default function ProductDetailPage({ onCartOpen }) {
           </div>
         </section>
       )}
+      <StickyBuyBar
+        image={images[0]}
+        name={product.name}
+        price={shownPrice}
+        originalPrice={detailDiscount > 0 ? formatVND(effectiveDetailOriginalPriceNum) : ''}
+        discount={detailDiscount}
+        disabled={selectedStock === 0}
+        addedMsg={addedMsg}
+        onAddToCart={handleAddToCart}
+        onBuyNow={handleBuyNow}
+      />
     </main>
   )
 }

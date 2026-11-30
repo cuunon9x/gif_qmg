@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { CartProvider } from './context/CartContext'
 import { CatalogProvider } from './context/CatalogContext'
 import Navbar from './components/Navbar'
@@ -30,6 +30,10 @@ import ProjectsPage from './pages/ProjectsPage'
 
 export function Layout() {
   const [cartOpen, setCartOpen] = useState(false)
+  const { pathname } = useLocation()
+  // On product pages the sticky buy bar sits at the bottom of the screen,
+  // so the floating contact button floats above it instead of under it.
+  const onProductPage = pathname.startsWith('/san-pham/')
 
   return (
     <div className="font-sans bg-white text-gray-800">
@@ -58,7 +62,7 @@ export function Layout() {
         <Route path="/:category" element={<CategoryOrService />} />
       </Routes>
       <Footer />
-      <FloatingContact />
+      <FloatingContact lifted={onProductPage} />
       <BackToTop />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
     </div>

@@ -26,11 +26,11 @@ const CONTACTS = [
   },
 ]
 
-export default function FloatingContact() {
+export default function FloatingContact({ lifted = false }) {
   const [open, setOpen] = useState(false)
 
   return (
-    <div className="fixed bottom-6 sm:right-[50px] right-5 z-50 flex flex-col items-center gap-2">
+    <div className={`fixed ${lifted ? 'bottom-24' : 'bottom-6'} sm:right-[50px] right-5 z-50 flex flex-col items-center gap-2`}>
       {/* Expandable buttons */}
       <div className={`flex flex-col gap-2 transition-all duration-300 ${open ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}`}>
         {[...CONTACTS].reverse().map(c => (
