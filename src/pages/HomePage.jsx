@@ -20,7 +20,7 @@ export default function HomePage() {
       <Partners />
       <CategoryNav />
       <SaleCountdown />
-      <CompanyIntro />
+      {/* <CompanyIntro /> */}
       <MobileCatalogCTA />
       <MobileFeaturedProducts />
 
