@@ -1,0 +1,123 @@
+import { useState, useEffect } from 'react'
+import { API, AdminLogin, AdminNav, adminHeaders, adminFetch, ImageUploader, useConfirm } from '../components/AdminShared'
+
+const EMPTY = { active: false, image: '', title: '', subtitle: '', ctaText: '', ctaLink: '' }
+
+/* ── Admin: Banner Sale (one campaign for the homepage sale section) ── */
+export default function AdminSaleBannerPage() {
+  const [authed, setAuthed] = useState(sessionStorage.getItem('qmg_admin') === '1')
+  const [form, setForm] = useState(EMPTY)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [toast, setToast] = useState('')
+  const [askConfirm, confirmDialog] = useConfirm()
+
+  const inp = 'w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary'
+  const label = 'block text-xs font-semibold text-gray-600 mb-1'
+
+  useEffect(() => {
+    if (!authed) return
+    adminFetch(`${API}/api/sale-banner`, { headers: adminHeaders() })
+      .then((r) => r.json())
+      .then((j) => setForm({ ...EMPTY, ...(j && typeof j === 'object' ? j : {}) }))
+      .catch(() => {})
+      .finally(() => setLoading(false))
+  }, [authed])
+
+  function set(k, v) { setForm((f) => ({ ...f, [k]: v })) }
+
+  function showToast(msg) {
+    setToast(msg)
+    setTimeout(() => setToast(''), 2500)
+  }
+
+  async function handleSave(e) {
+    e.preventDefault()
+    if (!(await askConfirm({
+      title: 'Lưu thay đổi?',
+      message: 'Lưu banner sale lên website.',
+      confirmLabel: 'Lưu',
+    }))) return
+    setSaving(true)
+    let ok = false
+    try {
+      const res = await adminFetch(`${API}/api/sale-banner`, {
+        method: 'PUT',
+        headers: adminHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(form),
+      })
+      ok = res.ok
+    } catch { /* fall through */ }
+    setSaving(false)
+    if (ok) showToast('✅ Đã lưu!')
+    else alert('Lưu thất bại – kiểm tra server đang chạy')
+  }
+
+  function handleAuth() { sessionStorage.setItem('qmg_admin', '1'); setAuthed(true) }
+
+  if (!authed) return <AdminLogin onAuth={handleAuth} />
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <AdminNav title="🎉 Banner Sale" />
+      {confirmDialog}
+      {toast && <div className="fixed top-5 right-5 bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg z-50">{toast}</div>}
+      <form onSubmit={handleSave} className="max-w-2xl mx-auto p-6 grid grid-cols-1 gap-5">
+        {/* Live preview of the banner frame */}
+        <div>
+          <label className={label}>Xem trước trên trang chủ</label>
+          <div className="relative rounded-2xl overflow-hidden min-h-[180px] flex items-end bg-gradient-to-br from-red-600 via-red-500 to-amber-500 text-white">
+            {form.image && <img src={form.image} alt="" className="absolute inset-0 w-full h-full object-cover" />}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+            <div className="relative p-5">
+              <span className="font-semibold text-xs uppercase tracking-widest text-amber-200">Khuyến mãi có hạn</span>
+              <div className="text-2xl font-bold mt-1">{form.title || 'Ưu đãi đặc biệt'}</div>
+              {form.subtitle && <div className="text-white/85 text-sm mt-1">{form.subtitle}</div>}
+            </div>
+          </div>
+        </div>
+
+        <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+          <input type="checkbox" checked={form.active} onChange={(e) => set('active', e.target.checked)} className="w-4 h-4 accent-red-600" />
+          Hiển thị banner này trên trang chủ (tắt để về mặc định “Ưu đãi cuối tuần”)
+        </label>
+
+        <div>
+          <label className={label}>Ảnh banner (khuyến nghị 1600 × 600, ảnh ngang)</label>
+          <ImageUploader value={form.image} onChange={(v) => set('image', v)} />
+        </div>
+
+        <div>
+          <label className={label}>Tiêu đề</label>
+          <input className={inp} placeholder="VD: SALE TẾT 2027 – Giảm đến 30%" value={form.title} onChange={(e) => set('title', e.target.value)} />
+        </div>
+
+        <div>
+          <label className={label}>Mô tả ngắn (không bắt buộc)</label>
+          <input className={inp} placeholder="VD: Giảm giá theo suất — hết suất là hết ưu đãi" value={form.subtitle} onChange={(e) => set('subtitle', e.target.value)} />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className={label}>Nút bấm (không bắt buộc)</label>
+            <input className={inp} placeholder="VD: Xem ngay" value={form.ctaText} onChange={(e) => set('ctaText', e.target.value)} />
+          </div>
+          <div>
+            <label className={label}>Link của nút bấm</label>
+            <input className={inp} placeholder="VD: /may-lanh" value={form.ctaLink} onChange={(e) => set('ctaLink', e.target.value)} />
+          </div>
+        </div>
+
+        <p className="text-xs text-gray-400">
+          Lưu xong, banner hiện ngay trên trang chủ (tối đa 1 phút do bộ nhớ đệm). Đổi mùa sale mới chỉ cần up ảnh + đổi tiêu đề rồi lưu lại — không cần sửa code.
+        </p>
+
+        <div>
+          <button type="submit" disabled={saving || loading} className="bg-primary text-white font-bold px-6 py-2.5 rounded-lg hover:bg-primary-dark transition-colors disabled:opacity-60">
+            {saving ? 'Đang lưu...' : '💾 Lưu thay đổi'}
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}

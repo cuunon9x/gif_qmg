@@ -135,6 +135,18 @@ export default function AdminPage() {
             </span>
           </Link>
 
+          <Link to="/admin/sale-banner"
+            className="group bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex flex-col items-center gap-4 hover:shadow-md hover:border-red-400/50 transition-all">
+            <div className="text-6xl">🎉</div>
+            <div className="text-center">
+              <div className="text-xl font-bold text-gray-800 group-hover:text-red-600 transition-colors">Banner Sale</div>
+              <div className="text-gray-400 text-sm mt-1">Ảnh + tiêu đề đợt sale theo mùa</div>
+            </div>
+            <span className="mt-auto bg-red-600 text-white font-bold px-6 py-2 rounded-lg group-hover:bg-red-700 transition-colors text-sm w-full text-center">
+              Quản lý →
+            </span>
+          </Link>
+
         </div>
       </div>
     </div>

@@ -72,7 +72,14 @@ async function loadCatalog() {
   const reels = await fetchJson(`${apiUrl}/api/reels`, headers)
   const projectPhotos = await fetchJson(`${apiUrl}/api/project-photos`, headers)
   const articles = await fetchJson(`${apiUrl}/api/articles`, headers)
-  return { products, categories, subcategories, projects, reels, projectPhotos, articles }
+  // The sale-banner endpoint may not be deployed yet — never fail the build for it.
+  let saleBanner = null
+  try {
+    saleBanner = await fetchJson(`${apiUrl}/api/sale-banner`, headers)
+  } catch {
+    console.log('  sale-banner endpoint not available yet — skipping (client fetches it live)')
+  }
+  return { products, categories, subcategories, projects, reels, projectPhotos, articles, saleBanner }
 }
 
 function escapeHtml(s) {
