@@ -66,22 +66,27 @@ export default function AdminSaleBannerPage() {
       {confirmDialog}
       {toast && <div className="fixed top-5 right-5 bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg z-50">{toast}</div>}
       <form onSubmit={handleSave} className="max-w-2xl mx-auto p-6 grid grid-cols-1 gap-5">
-        {/* Live preview of the banner frame (same split layout as the homepage) */}
+        {/* Live preview of the banner frame (same split layout as the homepage:
+            white section outside, theme color inside the frame, around the photo) */}
         <div>
           <label className={label}>Xem trước trên trang chủ</label>
-          <div className={`relative rounded-2xl overflow-hidden grid sm:grid-cols-[55%_45%] ${theme.section} text-white shadow`}>
-            <div className={`relative ${theme.panel} p-5 flex flex-col justify-center`}>
-              <span className="font-semibold text-xs uppercase tracking-widest text-amber-200">Khuyến mãi có hạn</span>
-              <div className="text-2xl font-bold mt-1">{form.title || 'Ưu đãi đặc biệt'}</div>
-              {form.subtitle && <div className="text-white/85 text-sm mt-1">{form.subtitle}</div>}
-              {form.ctaText && (
-                <div className="mt-3">
-                  <span className="cta-pulse inline-block bg-amber-400 text-red-900 font-bold px-4 py-1.5 rounded-full text-xs">{form.ctaText}</span>
+          <div className="relative rounded-2xl overflow-hidden bg-white p-3 shadow">
+            <div className="relative rounded-xl overflow-hidden grid sm:grid-cols-[55%_45%] text-white shadow">
+              <div className={`relative ${theme.panel} p-5 flex flex-col justify-center`}>
+                <span className="font-semibold text-xs uppercase tracking-widest text-amber-200">Khuyến mãi có hạn</span>
+                <div className="text-2xl font-bold mt-1">{form.title || 'Ưu đãi đặc biệt'}</div>
+                {form.subtitle && <div className="text-white/85 text-sm mt-1">{form.subtitle}</div>}
+                {form.ctaText && (
+                  <div className="mt-3">
+                    <span className="cta-pulse inline-block bg-amber-400 text-red-900 font-bold px-4 py-1.5 rounded-full text-xs">{form.ctaText}</span>
+                  </div>
+                )}
+              </div>
+              <div className={`relative ${theme.panel} p-3 flex`}>
+                <div className="relative flex-1 min-h-[120px] rounded-lg overflow-hidden">
+                  {form.image && <img src={form.image} alt="" className="absolute inset-0 w-full h-full object-cover" />}
                 </div>
-              )}
-            </div>
-            <div className="relative min-h-[120px]">
-              {form.image && <img src={form.image} alt="" className="absolute inset-0 w-full h-full object-cover" />}
+              </div>
             </div>
           </div>
         </div>
@@ -97,7 +102,7 @@ export default function AdminSaleBannerPage() {
         </div>
 
         <div>
-          <label className={label}>Màu nền banner (đổi cả nền khu vực sale lẫn khung banner)</label>
+          <label className={label}>Màu nền banner (màu bên trong khung, bao quanh cả ảnh; ngoài khung là nền trắng)</label>
           <div className="flex flex-wrap gap-2">
             {SALE_BANNER_THEME_KEYS.map((key) => (
               <button

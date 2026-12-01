@@ -43,10 +43,12 @@ export default function SaleCountdown() {
   const theme = saleBannerTheme(campaign?.theme)
 
   return (
-    <section className={`py-12 ${theme.section} text-white`}>
+    <section className="py-12 bg-white">
       <div className="max-w-7xl mx-auto px-4">
-        {/* Split banner: offer on the left, photo on the right */}
-        <div className="relative rounded-2xl overflow-hidden mb-6 shadow-lg grid lg:grid-cols-[55%_45%]">
+        {/* Split banner: offer on the left, photo on the right. The theme
+            color lives INSIDE the frame — left panel plus the color around
+            the photo; the section outside the frame stays white. */}
+        <div className="relative rounded-2xl overflow-hidden mb-6 shadow-lg grid lg:grid-cols-[55%_45%] text-white">
           <div className={`relative ${theme.panel} p-6 sm:p-8 lg:p-10 flex flex-col justify-center`}>
             <span className="font-semibold text-xs uppercase tracking-widest text-amber-200">Khuyến mãi có hạn</span>
             <h2 className="text-2xl md:text-4xl font-bold mt-2">{title}</h2>
@@ -77,10 +79,12 @@ export default function SaleCountdown() {
               </a>
             </div>
           </div>
-          <div className="relative min-h-[220px] sm:min-h-[280px] lg:min-h-full">
-            {image && (
-              <img src={image} alt={title} className="absolute inset-0 w-full h-full object-cover" />
-            )}
+          <div className={`relative ${theme.panel} p-4 sm:p-5 flex`}>
+            <div className="relative flex-1 min-h-[200px] sm:min-h-[260px] rounded-xl overflow-hidden">
+              {image && (
+                <img src={image} alt={title} className="absolute inset-0 w-full h-full object-cover" />
+              )}
+            </div>
           </div>
         </div>
         <div className="-mx-4 px-4 flex gap-3 sm:gap-5 overflow-x-auto pb-3 snap-x snap-mandatory">
