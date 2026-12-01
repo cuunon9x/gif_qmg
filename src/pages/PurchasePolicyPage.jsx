@@ -95,6 +95,8 @@ const SECTIONS = [
     content: (
       <ul className="space-y-2">
         {[
+          'Miễn phí vận chuyển cho các đơn giao trong khu vực TP. Hồ Chí Minh.',
+          'Đơn giao ngoài TP. Hồ Chí Minh: phí vận chuyển tính theo đơn vị giao hàng, nhân viên sẽ báo lại khi xác nhận đơn.',
           'Thời gian giao hàng theo thỏa thuận từng đơn.',
           'Khách hàng cần kiểm tra sản phẩm khi nhận.',
           'Mọi khiếu nại cần được phản hồi trong vòng 24–48 giờ.',

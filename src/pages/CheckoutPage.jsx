@@ -4,18 +4,20 @@ import { useCart } from '../context/CartContext'
 import useInView from '../hooks/useInView'
 import { submitCheckout } from '../lib/resend'
 import { displayPrice } from '../lib/price'
+import { PROVINCES, shippingInfo } from '../lib/shipping'
 import { trackBeginCheckout, trackPurchase } from '../lib/analytics'
 import { useTurnstile } from '../hooks/useTurnstile'
 
 export default function CheckoutPage() {
   const { items, totalQty, totalPrice, formatVND, clear } = useCart()
   const navigate = useNavigate()
-  const [form, setForm] = useState({ name: '', phone: '', email: '', company: '', address: '', note: '' })
+  const [form, setForm] = useState({ name: '', phone: '', email: '', company: '', address: '', province: '', note: '' })
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
   const [ref, inView] = useInView()
   const { containerRef: turnstileRef, ensureToken: ensureTurnstileToken, enabled: turnstileEnabled } = useTurnstile()
   const hasOutOfStock = items.some((i) => Number.isFinite(Number(i.variantStock)) && Number(i.variantStock) <= 0)
+  const ship = shippingInfo(form.province)
 
   useEffect(() => { window.scrollTo(0, 0) }, [])
 
@@ -135,8 +137,18 @@ export default function CheckoutPage() {
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">Địa chỉ giao hàng *</label>
                   <input name="address" required value={form.address} onChange={handleChange}
-                    placeholder="Số nhà, đường, phường, quận, thành phố..."
+                    placeholder="Số nhà, đường, phường, quận..."
                     className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Tỉnh / Thành phố *</label>
+                  <select name="province" required value={form.province} onChange={handleChange}
+                    className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
+                    <option value="">Chọn tỉnh / thành phố</option>
+                    {PROVINCES.map((p) => (
+                      <option key={p} value={p}>{p}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-700 mb-1">Yêu cầu thiết kế / Ghi chú</label>
@@ -200,8 +212,15 @@ export default function CheckoutPage() {
               <div className="border-t border-gray-100 pt-4 space-y-2">
                 <div className="flex justify-between text-sm text-gray-500">
                   <span>Phí vận chuyển</span>
-                  <span className="text-green-600 font-medium">Báo sau</span>
+                  {form.province ? (
+                    <span className={ship.freeShip ? 'text-green-600 font-medium' : 'text-amber-600 font-medium'}>{ship.label}</span>
+                  ) : (
+                    <span className="text-gray-400">Chọn tỉnh/thành</span>
+                  )}
                 </div>
+                {form.province && !ship.freeShip && (
+                  <p className="text-xs text-amber-600 -mt-1">{ship.note}</p>
+                )}
                 <div className="flex justify-between text-sm text-gray-500">
                   <span>Thiết kế riêng</span>
                   <span className="text-green-600 font-medium">Miễn phí</span>

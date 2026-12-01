@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { API, AdminLogin, AdminNav, adminHeaders, adminFetch, checkApiHealth, useConfirm } from '../components/AdminShared'
 import { formatVND } from '../lib/price'
+import { shippingInfo } from '../lib/shipping'
 
 const STATUS_LABELS = { new: 'Mới', confirmed: 'Đã xác nhận', shipping: 'Đang giao', delivered: 'Đã giao', cancelled: 'Đã hủy' }
 const STATUS_TABS = [
@@ -193,6 +194,15 @@ export default function AdminOrdersPage() {
                 <p><span className="text-gray-400">Email: </span><span className="font-medium">{form.email || '—'}</span></p>
                 <p><span className="text-gray-400">Công ty: </span><span className="font-medium">{form.company || '—'}</span></p>
                 <p className="sm:col-span-2"><span className="text-gray-400">Địa chỉ: </span><span className="font-medium">{form.address || '—'}</span></p>
+                {(() => {
+                  const ship = selected.shipping
+                  const province = ship?.province || form.province || ''
+                  if (!province && !ship) return null
+                  const freeShip = ship ? ship.freeShip === true : shippingInfo(province).freeShip
+                  return (
+                    <p><span className="text-gray-400">Vận chuyển: </span><span className="font-medium">{freeShip ? 'Miễn phí (TP.HCM)' : 'Báo sau – phí theo đơn vị giao hàng'}{province ? ` • ${province}` : ''}</span></p>
+                  )
+                })()}
                 {form.note ? <p className="sm:col-span-2"><span className="text-gray-400">Ghi chú: </span><span className="font-medium">{form.note}</span></p> : null}
               </div>
             </div>
