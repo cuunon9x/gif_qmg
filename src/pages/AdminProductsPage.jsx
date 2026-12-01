@@ -7,6 +7,8 @@ import {
   VideosUploader,
   slugify,
   adminHeaders,
+  adminFetch,
+  useConfirm,
   checkApiHealth,
 } from "../components/AdminShared";
 import { displayPrice, formatVND } from "../lib/price";
@@ -631,6 +633,7 @@ export default function AdminProductsPage() {
   const [authed, setAuthed] = useState(
     sessionStorage.getItem("qmg_admin") === "1",
   );
+  const [askConfirm, confirmDialog] = useConfirm();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
@@ -674,7 +677,7 @@ export default function AdminProductsPage() {
   }
 
   async function fetchAllProductsRaw() {
-    const res = await fetch(`${API}/api/products`, {
+    const res = await adminFetch(`${API}/api/products`, {
       headers: adminHeaders(),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -685,8 +688,8 @@ export default function AdminProductsPage() {
   async function loadCategories() {
     try {
       const [catRes, subRes] = await Promise.all([
-        fetch(`${API}/api/categories`, { headers: adminHeaders() }),
-        fetch(`${API}/api/subcategories`, { headers: adminHeaders() }),
+        adminFetch(`${API}/api/categories`, { headers: adminHeaders() }),
+        adminFetch(`${API}/api/subcategories`, { headers: adminHeaders() }),
       ]);
       if (catRes.ok) setCategories(await catRes.json());
       if (subRes.ok) setSubcategories(await subRes.json());
@@ -736,6 +739,14 @@ export default function AdminProductsPage() {
   }, [products, search, filterCat, categories, subcategories]);
 
   async function handleSave(product) {
+    if (
+      !(await askConfirm({
+        title: "Lưu thay đổi?",
+        message: `Lưu sản phẩm "${product.name}" lên website.`,
+        confirmLabel: "Lưu",
+      }))
+    )
+      return;
     let fullList = [];
     try {
       fullList = await fetchAllProductsRaw();
@@ -753,7 +764,7 @@ export default function AdminProductsPage() {
       normalized.id && fullList.some((p) => p.id === normalized.id)
         ? fullList.map((p) => (p.id === normalized.id ? normalized : p))
         : [...fullList, normalized];
-    const res = await fetch(`${API}/api/products`, {
+    const res = await adminFetch(`${API}/api/products`, {
       method: "PUT",
       headers: adminHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify(updated),
@@ -773,9 +784,17 @@ export default function AdminProductsPage() {
       return;
     }
     const p = fullList.find((pr) => pr.id === id);
-    if (!confirm(`Xóa sản phẩm "${p?.name}"?`)) return;
+    if (
+      !(await askConfirm({
+        title: "Xóa sản phẩm?",
+        message: `"${p?.name}" sẽ bị xóa khỏi website.`,
+        confirmLabel: "Xóa",
+        danger: true,
+      }))
+    )
+      return;
     const updated = fullList.filter((pr) => pr.id !== id);
-    const res = await fetch(`${API}/api/products`, {
+    const res = await adminFetch(`${API}/api/products`, {
       method: "PUT",
       headers: adminHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify(updated),
@@ -793,18 +812,22 @@ export default function AdminProductsPage() {
 
   if (editing !== null)
     return (
-      <ProductForm
+      <>
+        {confirmDialog}
+        <ProductForm
         product={editing}
         categories={categories}
         subcategories={subcategories}
         onSave={handleSave}
         onCancel={() => setEditing(null)}
       />
+      </>
     );
 
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNav title="📦 Sản Phẩm" />
+      {confirmDialog}
       <ProductList
         products={filtered}
         total={filtered.length}

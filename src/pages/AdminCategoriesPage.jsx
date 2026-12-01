@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { API, AdminLogin, AdminNav, ImageUploader, slugify, adminHeaders, checkApiHealth } from '../components/AdminShared'
+import { API, AdminLogin, AdminNav, ImageUploader, slugify, adminHeaders, adminFetch, checkApiHealth, useConfirm } from '../components/AdminShared'
 
 const COLOR_PRESETS = [
   { label: 'Đỏ Tết',     value: 'from-red-700 to-red-500' },
@@ -421,6 +421,7 @@ function SubcategoryForm({ subcategory, categories, onSave, onCancel }) {
 /* ── Main ── */
 export default function AdminCategoriesPage() {
   const [authed,        setAuthed]        = useState(sessionStorage.getItem('qmg_admin') === '1')
+  const [askConfirm, confirmDialog] = useConfirm()
   const [categories,    setCategories]    = useState([])
   const [subcategories, setSubcategories] = useState([])
   const [tab,           setTab]           = useState('parent')   // 'parent' | 'sub'
@@ -435,8 +436,8 @@ export default function AdminCategoriesPage() {
     try {
       await checkApiHealth()
       const [catRes, subRes] = await Promise.all([
-        fetch(`${API}/api/categories`, { headers: adminHeaders() }),
-        fetch(`${API}/api/subcategories`, { headers: adminHeaders() }),
+        adminFetch(`${API}/api/categories`, { headers: adminHeaders() }),
+        adminFetch(`${API}/api/subcategories`, { headers: adminHeaders() }),
       ])
       if (!catRes.ok) throw new Error(`HTTP ${catRes.status}`)
       setCategories(await catRes.json())
@@ -449,7 +450,7 @@ export default function AdminCategoriesPage() {
 
   /* ─ Parent category CRUD ─ */
   async function persistCats(updated) {
-    const res = await fetch(`${API}/api/categories`, {
+    const res = await adminFetch(`${API}/api/categories`, {
       method: 'PUT',
       headers: adminHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(updated),
@@ -459,6 +460,11 @@ export default function AdminCategoriesPage() {
   }
 
   async function handleSaveCat(cat, originalSlug) {
+    if (!(await askConfirm({
+      title: 'Lưu thay đổi?',
+      message: `Lưu danh mục "${cat.label}" lên website.`,
+      confirmLabel: 'Lưu',
+    }))) return
     const key = originalSlug ?? cat.slug
     const updated = categories.some(c => c.slug === key)
       ? categories.map(c => c.slug === key ? cat : c)
@@ -468,18 +474,28 @@ export default function AdminCategoriesPage() {
 
   async function handleDeleteCat(slug) {
     const c = categories.find(c => c.slug === slug)
-    if (!confirm(`Xóa danh mục "${c?.label}"?\nCác sản phẩm trong danh mục này sẽ không bị xóa.`)) return
+    if (!(await askConfirm({
+      title: 'Xóa danh mục?',
+      message: `"${c?.label}" sẽ bị xóa.\nCác sản phẩm trong danh mục này sẽ không bị xóa.`,
+      confirmLabel: 'Xóa',
+      danger: true,
+    }))) return
     await persistCats(categories.filter(c => c.slug !== slug))
   }
 
   /* ─ Subcategory CRUD ─ */
   async function handleSaveSub(sub, originalSlug) {
+    if (!(await askConfirm({
+      title: 'Lưu thay đổi?',
+      message: `Lưu thương hiệu "${sub.label}" lên website.`,
+      confirmLabel: 'Lưu',
+    }))) return
     const key = originalSlug ?? sub.slug
     const method = key && subcategories.some(s => s.slug === key) ? 'PUT' : 'POST'
     const url = method === 'PUT'
       ? `${API}/api/subcategories/${key}`
       : `${API}/api/subcategories`
-    const res = await fetch(url, {
+    const res = await adminFetch(url, {
       method,
       headers: adminHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(sub),
@@ -499,8 +515,13 @@ export default function AdminCategoriesPage() {
 
   async function handleDeleteSub(slug) {
     const s = subcategories.find(s => s.slug === slug)
-    if (!confirm(`Xóa thương hiệu "${s?.label}"?`)) return
-    const res = await fetch(`${API}/api/subcategories/${slug}`, {
+    if (!(await askConfirm({
+      title: 'Xóa thương hiệu?',
+      message: `"${s?.label}" sẽ bị xóa khỏi website.`,
+      confirmLabel: 'Xóa',
+      danger: true,
+    }))) return
+    const res = await adminFetch(`${API}/api/subcategories/${slug}`, {
       method: 'DELETE',
       headers: adminHeaders(),
     })
@@ -513,16 +534,17 @@ export default function AdminCategoriesPage() {
   if (!authed) return <AdminLogin onAuth={handleAuth} />
 
   if (editing !== null) return (
-    <CategoryForm category={editing} onSave={handleSaveCat} onCancel={() => setEditing(null)} />
+    <>{confirmDialog}<CategoryForm category={editing} onSave={handleSaveCat} onCancel={() => setEditing(null)} /></>
   )
 
   if (editingSub !== null) return (
-    <SubcategoryForm subcategory={editingSub} categories={categories} onSave={handleSaveSub} onCancel={() => setEditingSub(null)} />
+    <>{confirmDialog}<SubcategoryForm subcategory={editingSub} categories={categories} onSave={handleSaveSub} onCancel={() => setEditingSub(null)} /></>
   )
 
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNav title="📂 Danh Mục" />
+      {confirmDialog}
 
       {/* Tab switcher */}
       <div className="max-w-6xl mx-auto px-6 pt-4 flex gap-2">
