@@ -112,6 +112,18 @@
 .stat-pop.delay-4 { animation-delay: 0.4s; }
 
 /* ═══════════════════════════════════════════════════
+   SALE BANNER CTA — pulse (thu phóng như nút Mua ngay ĐMX)
+═══════════════════════════════════════════════════ */
+@keyframes cta-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+.cta-pulse { animation: cta-pulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cta-pulse { animation: none; }
+}
+
+/* ═══════════════════════════════════════════════════
    PRODUCT CARD — shimmer on hover
 ═══════════════════════════════════════════════════ */
 @keyframes shimmer {

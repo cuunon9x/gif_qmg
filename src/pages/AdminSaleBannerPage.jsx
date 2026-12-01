@@ -76,7 +76,7 @@ export default function AdminSaleBannerPage() {
               {form.subtitle && <div className="text-white/85 text-sm mt-1">{form.subtitle}</div>}
               {form.ctaText && (
                 <div className="mt-3">
-                  <span className="inline-block bg-amber-400 text-red-900 font-bold px-4 py-1.5 rounded-full text-xs">{form.ctaText}</span>
+                  <span className="cta-pulse inline-block bg-amber-400 text-red-900 font-bold px-4 py-1.5 rounded-full text-xs">{form.ctaText}</span>
                 </div>
               )}
             </div>

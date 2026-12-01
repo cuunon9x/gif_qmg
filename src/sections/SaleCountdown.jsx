@@ -28,7 +28,7 @@ export default function SaleCountdown() {
 
   const title = campaign?.title || 'Ưu đãi cuối tuần'
   const subtitle = campaign?.subtitle || 'Giảm giá theo suất — hết suất là hết ưu đãi.'
-  const ctaText = campaign?.ctaText || 'Xem máy đang giảm giá'
+  const ctaText = campaign?.ctaText || 'Xem sản phẩm đang giảm giá'
   const ctaLink = campaign?.ctaLink || '/may-lanh'
   // Campaign photo first; otherwise the featured product's own photo
   // (same images[0] || image fallback as ProductCard).
@@ -71,7 +71,7 @@ export default function SaleCountdown() {
             <div className="mt-6">
               <a
                 href={ctaLink}
-                className="inline-block bg-amber-400 text-red-900 font-bold px-6 py-2.5 rounded-full text-sm hover:bg-amber-300 transition-colors"
+                className="cta-pulse inline-block bg-amber-400 text-red-900 font-bold px-6 py-2.5 rounded-full text-sm hover:bg-amber-300 transition-colors"
               >
                 {ctaText}
               </a>
