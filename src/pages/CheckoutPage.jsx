@@ -221,10 +221,6 @@ export default function CheckoutPage() {
                 {form.province && !ship.freeShip && (
                   <p className="text-xs text-amber-600 -mt-1">{ship.note}</p>
                 )}
-                <div className="flex justify-between text-sm text-gray-500">
-                  <span>Thiết kế riêng</span>
-                  <span className="text-green-600 font-medium">Miễn phí</span>
-                </div>
                 <div className="flex justify-between font-bold text-gray-800 pt-2 border-t border-gray-100">
                   <span>Tổng cộng</span>
                   <span className="text-primary text-lg">
@@ -233,9 +229,6 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              <div className="mt-5 p-3 bg-primary-light rounded-xl text-xs text-gray-600">
-                <strong>Ưu đãi:</strong> Thiết kế hộp quà theo thương hiệu doanh nghiệp – hoàn toàn miễn phí.
-              </div>
 
               <Link to="/"
                 className="block text-center text-sm text-primary font-medium mt-4 hover:underline">
