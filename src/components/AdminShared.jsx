@@ -1,19 +1,92 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 
-export const API = import.meta.env.VITE_API_URL || 'https://admin-qmg.onrender.com'
-export const ADMIN_PASS = import.meta.env.VITE_ADMIN_PASSWORD || 'qmg2026'
-export const API_KEY = import.meta.env.VITE_API_KEY || ''
+export const API = import.meta.env.VITE_API_URL || 'https://admin-qmg-781411027770.asia-southeast1.run.app'
+
+// Admin requests go through adminFetch so the session cookie is sent
+// (cross-origin: admin UI on dienmayqmg.com, API on *.run.app). A 401 means
+// the server session is gone (e.g. after a backend redeploy) - clear the
+// local login flag and reload so the login form shows again.
+let reloadingForAuth = false
+
+export function adminFetch(url, options = {}) {
+  return fetch(url, { ...options, credentials: 'include' }).then((res) => {
+    if (res.status === 401 && !reloadingForAuth) {
+      reloadingForAuth = true
+      sessionStorage.removeItem('qmg_admin')
+      window.location.reload()
+    }
+    return res
+  })
+}
+
+/* ── Confirm dialog (Xóa / Lưu trong admin) ── */
+export function ConfirmDialog({ title, message, confirmLabel, danger, onConfirm, onCancel }) {
+  useEffect(() => {
+    function onKey(e) { if (e.key === 'Escape') onCancel() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onCancel])
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+      <div className="absolute inset-0 bg-black/50" onClick={onCancel} />
+      <div className="relative bg-white rounded-2xl shadow-xl max-w-sm w-full p-6">
+        <h3 className="text-lg font-bold text-gray-800">{title}</h3>
+        {message && <p className="text-sm text-gray-600 mt-2 whitespace-pre-line">{message}</p>}
+        <div className="flex justify-end gap-2 mt-6">
+          <button onClick={onCancel} className="px-4 py-2 rounded-lg border border-gray-300 text-sm font-bold text-gray-600 hover:bg-gray-50">
+            Hủy
+          </button>
+          <button
+            onClick={onConfirm}
+            autoFocus
+            className={`px-4 py-2 rounded-lg text-sm font-bold text-white ${danger ? 'bg-red-600 hover:bg-red-700' : 'bg-primary hover:bg-primary-dark'}`}
+          >
+            {confirmLabel || 'Xác nhận'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// useConfirm: const [askConfirm, confirmDialog] = useConfirm()
+// await askConfirm({ title, message, confirmLabel, danger }) -> true/false.
+// Render {confirmDialog} in every return path of the page.
+export function useConfirm() {
+  const [state, setState] = useState(null)
+  const resolveRef = useRef(null)
+  const ask = useCallback((opts) => new Promise((resolve) => {
+    resolveRef.current = resolve
+    setState(opts)
+  }), [])
+  const close = useCallback((result) => {
+    const resolve = resolveRef.current
+    resolveRef.current = null
+    setState(null)
+    if (resolve) resolve(result)
+  }, [])
+  const dialog = state ? (
+    <ConfirmDialog
+      title={state.title}
+      message={state.message}
+      confirmLabel={state.confirmLabel}
+      danger={state.danger}
+      onConfirm={() => close(true)}
+      onCancel={() => close(false)}
+    />
+  ) : null
+  return [ask, dialog]
+}
 
 export function adminHeaders(extra = {}) {
   return {
-    ...(API_KEY ? { 'x-admin-api-key': API_KEY } : {}),
     ...extra,
   }
 }
 
 export async function checkApiHealth() {
-  const res = await fetch(`${API}/api/health`)
+  const res = await adminFetch(`${API}/api/health`)
   if (!res.ok) throw new Error(`Health check failed: HTTP ${res.status}`)
   const json = await res.json()
   if (!json?.ok) throw new Error('Health check response is not ok')
@@ -31,7 +104,30 @@ export function slugify(str) {
 export function AdminLogin({ onAuth }) {
   const [pw, setPw] = useState('')
   const [err, setErr] = useState(false)
-  function submit(e) { e.preventDefault(); pw === ADMIN_PASS ? onAuth() : (setErr(true), setPw('')) }
+  const [loading, setLoading] = useState(false)
+  async function submit(e) {
+    e.preventDefault()
+    if (loading) return
+    setLoading(true)
+    setErr(false)
+    try {
+      const res = await fetch(`${API}/api/admin/login`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw }),
+      })
+      if (res.ok) onAuth()
+      else {
+        setErr(true)
+        setPw('')
+      }
+    } catch {
+      setErr(true)
+    } finally {
+      setLoading(false)
+    }
+  }
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center">
       <form onSubmit={submit} className="bg-white rounded-2xl shadow-lg p-10 w-80">
@@ -44,8 +140,8 @@ export function AdminLogin({ onAuth }) {
           placeholder="Mật khẩu" autoFocus
           className={`w-full border rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary mb-3 ${err ? 'border-red-400' : 'border-gray-300'}`} />
         {err && <p className="text-red-500 text-xs mb-3">Mật khẩu không đúng</p>}
-        <button type="submit" className="w-full bg-primary text-white font-bold py-2.5 rounded-lg hover:bg-primary-dark transition-colors">
-          Đăng Nhập
+        <button type="submit" disabled={loading} className="w-full bg-primary text-white font-bold py-2.5 rounded-lg hover:bg-primary-dark transition-colors disabled:opacity-60">
+          {loading ? 'Đang đăng nhập...' : 'Đăng Nhập'}
         </button>
       </form>
     </div>
@@ -80,7 +176,7 @@ export function ImageUploader({ value, onChange }) {
     const fd = new FormData()
     fd.append('image', file)
     try {
-      const res = await fetch(`${API}/api/upload`, { method: 'POST', headers: adminHeaders(), body: fd })
+      const res = await adminFetch(`${API}/api/upload`, { method: 'POST', headers: adminHeaders(), body: fd })
       const json = await res.json()
       if (json.url) onChange(json.url)
       else throw new Error(json.error)
@@ -126,7 +222,7 @@ export function ImagesUploader({ value = [], onChange }) {
   async function uploadOne(file) {
     const fd = new FormData()
     fd.append('image', file)
-    const res = await fetch(`${API}/api/upload`, { method: 'POST', headers: adminHeaders(), body: fd })
+    const res = await adminFetch(`${API}/api/upload`, { method: 'POST', headers: adminHeaders(), body: fd })
     const json = await res.json()
     if (!json.url) throw new Error(json.error || 'Upload failed')
     return json.url
@@ -299,7 +395,7 @@ export function VideosUploader({ value = [], onChange }) {
   async function uploadOne(file) {
     const fd = new FormData()
     fd.append('video', file)
-    const res = await fetch(`${API}/api/upload-video`, { method: 'POST', headers: adminHeaders(), body: fd })
+    const res = await adminFetch(`${API}/api/upload-video`, { method: 'POST', headers: adminHeaders(), body: fd })
     const json = await res.json()
     if (!json.url) throw new Error(json.error || 'Upload failed')
     return json.url

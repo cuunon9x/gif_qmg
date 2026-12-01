@@ -1,11 +1,9 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
-const API_BASE = import.meta.env.VITE_API_URL || 'https://admin-qmg.onrender.com'
-const API_KEY = import.meta.env.VITE_API_KEY || ''
+const API_BASE = import.meta.env.VITE_API_URL || 'https://admin-qmg-781411027770.asia-southeast1.run.app'
 
 function apiHeaders(extra = {}) {
   return {
-    ...(API_KEY ? { 'x-admin-api-key': API_KEY } : {}),
     ...extra,
   }
 }

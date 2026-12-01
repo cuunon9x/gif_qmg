@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { API, AdminLogin, adminHeaders } from '../components/AdminShared'
+import { API, AdminLogin, adminHeaders, adminFetch } from '../components/AdminShared'
 
 /* ── Dashboard ── */
 export default function AdminPage() {
@@ -10,13 +10,13 @@ export default function AdminPage() {
   useEffect(() => {
     if (!authed) return
     Promise.all([
-      fetch(`${API}/api/products`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
-      fetch(`${API}/api/categories`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
-      fetch(`${API}/api/subcategories`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
-      fetch(`${API}/api/orders?status=new`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
-      fetch(`${API}/api/projects`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
-      fetch(`${API}/api/reels`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
-      fetch(`${API}/api/articles`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
+      adminFetch(`${API}/api/products`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
+      adminFetch(`${API}/api/categories`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
+      adminFetch(`${API}/api/subcategories`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
+      adminFetch(`${API}/api/orders?status=new`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
+      adminFetch(`${API}/api/projects`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
+      adminFetch(`${API}/api/reels`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
+      adminFetch(`${API}/api/articles`, { headers: adminHeaders() }).then(r => r.json()).catch(() => []),
     ]).then(([p, c, s, o, pr, re, ar]) => setStats({ products: Array.isArray(p) ? p.length : p.total ?? 0, categories: c.length, subcategories: s.length, ordersNew: Array.isArray(o) ? o.length : 0, projects: Array.isArray(pr) ? pr.length : 0, reels: Array.isArray(re) ? re.length : 0, articles: Array.isArray(ar) ? ar.length : 0 }))
   }, [authed])
 
