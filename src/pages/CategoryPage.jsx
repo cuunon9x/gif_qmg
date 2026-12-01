@@ -96,27 +96,38 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
   return (
     <main className="pt-20 min-h-screen">
 
-      {/* Hero */}
+      {/* Hero — kiểu FPT Shop: chữ bên trái, ảnh danh mục bên phải (ảnh
+          lấy từ trường `image` của danh mục cha; chỉ hiện ở trang danh mục
+          cha, danh mục nào chưa có ảnh thì hero chỉ có chữ như cũ). */}
       <div className="bg-gradient-to-r from-primary to-primary-dark text-white py-12 px-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-3 mb-2 text-sm text-white/70">
-            <Link to="/" className="hover:text-white transition-colors">Trang chủ</Link>
-            <span>›</span>
-            {subCat && (
-              <>
-                <Link to={`/${subCat.parentSlug}`} className="hover:text-white transition-colors capitalize">
-                  {subCat.parentSlug.replace(/-/g, ' ')}
-                </Link>
-                <span>›</span>
-              </>
+        <div className="max-w-7xl mx-auto flex items-center gap-4 sm:gap-8">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-3 mb-2 text-sm text-white/70">
+              <Link to="/" className="hover:text-white transition-colors">Trang chủ</Link>
+              <span>›</span>
+              {subCat && (
+                <>
+                  <Link to={`/${subCat.parentSlug}`} className="hover:text-white transition-colors capitalize">
+                    {subCat.parentSlug.replace(/-/g, ' ')}
+                  </Link>
+                  <span>›</span>
+                </>
+              )}
+              <span className="text-white font-medium">{catInfo.label || category}</span>
+            </div>
+            <h1 className="text-2xl md:text-4xl font-extrabold">
+              {isParent ? `${catInfo.label} – Tất cả thương hiệu` : `Máy lạnh ${catInfo.label || category}`}
+            </h1>
+            {catInfo.description && (
+              <p className="text-white/80 text-sm mt-2 max-w-xl">{catInfo.description}</p>
             )}
-            <span className="text-white font-medium">{catInfo.label || category}</span>
           </div>
-          <h1 className="text-2xl md:text-4xl font-extrabold">
-            {isParent ? `${catInfo.label} – Tất cả thương hiệu` : `Máy lạnh ${catInfo.label || category}`}
-          </h1>
-          {catInfo.description && (
-            <p className="text-white/80 text-sm mt-2 max-w-xl">{catInfo.description}</p>
+          {isParent && parentCat?.image && (
+            <img
+              src={parentCat.image}
+              alt={catInfo.label || category}
+              className="h-28 w-28 shrink-0 rounded-2xl object-cover sm:h-40 sm:w-40 lg:h-48 lg:w-48"
+            />
           )}
         </div>
       </div>
@@ -130,7 +141,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
             {brands.map((b) => (
               <Link
                 key={b.id}
-                to={`/${category}/${b.id}`}
+                to={`/${b.id}`}
                 aria-label={b.label}
                 className="flex h-7 w-[calc(20%-6.4px)] items-center justify-center rounded-md border border-gray-200 bg-white transition-colors hover:border-primary sm:h-[50px] sm:w-[130px] sm:rounded-lg"
               >
