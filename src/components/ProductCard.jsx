@@ -52,7 +52,7 @@ function handleAdd(e) {
   return (
     <div className={`card-shimmer group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg border border-gray-100 hover:-translate-y-1 transition-all duration-300 ${className}`}>
       {/* Image */}
-      <Link to={`/san-pham/${slug}`} className="block relative overflow-hidden aspect-[4/3] bg-gray-50">
+      <Link to={`/san-pham/${slug}`} className="block relative overflow-hidden aspect-[3/2] sm:aspect-[4/3] bg-gray-50">
         <img
           src={primaryImage}
           alt={name}
@@ -60,7 +60,7 @@ function handleAdd(e) {
           loading="lazy"
         />
         {badge && (
-          <span className="absolute top-2 left-2 bg-primary text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow">
+          <span className="absolute top-2 left-2 bg-primary text-white text-[11px] font-bold px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full shadow">
             {badge}
           </span>
         )}
@@ -70,7 +70,7 @@ function handleAdd(e) {
           </span>
         )}
         {specChips.length > 0 && (
-          <span className="absolute bottom-2 left-2 flex flex-wrap gap-1.5">
+          <span className="absolute bottom-2 left-2 hidden sm:flex flex-wrap gap-1.5">
             {specChips.map((c) => (
               <span key={c} className="bg-white/90 text-gray-700 text-[10px] font-bold px-2 py-0.5 rounded-full shadow">
                 {c}
@@ -81,28 +81,28 @@ function handleAdd(e) {
       </Link>
 
       {/* Info */}
-      <div className="p-3">
+      <div className="p-2 sm:p-3">
         <Link to={`/san-pham/${slug}`}>
-          <h3 className="font-semibold text-gray-800 text-[13px] leading-snug mb-1 hover:text-primary transition-colors line-clamp-2">
+          <h3 className="font-semibold text-gray-800 text-xs sm:text-[13px] leading-snug mb-1 hover:text-primary transition-colors line-clamp-2">
             {name}
           </h3>
         </Link>
-        <p className="text-primary font-bold text-[15px] mb-1">{shownPrice}</p>
+        <p className="text-primary font-bold text-sm sm:text-[15px] mb-1">{shownPrice}</p>
       {discount > 0 && (
-        <p className="text-xs mb-1.5">
+        <p className="text-xs mb-1 sm:mb-1.5">
           <span className="text-gray-400 line-through mr-1">{formatVND(effectiveOriginalPriceNum)}</span>
           <span className="text-red-500 font-bold">-{discount}%</span>
         </p>
       )}
       {(ratingNum > 0 || soldText) && (
-        <p className="text-xs text-gray-500 mb-1.5">
+        <p className="text-xs text-gray-500 mb-1 sm:mb-1.5">
           {ratingNum > 0 && <span className="text-amber-500 font-semibold">★ {ratingNum.toFixed(1)}</span>}
           {ratingNum > 0 && soldText && ' • '}
           {soldText && <span>Đã bán {soldText}</span>}
         </p>
       )}
       {saleTotal > 0 && (
-        <div className="mb-2">
+        <div className="mb-1.5 sm:mb-2">
           <div className="relative h-4 rounded-full bg-amber-100 overflow-hidden">
             <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-amber-300 to-amber-500" style={{ width: `${Math.round((saleClaimed / saleTotal) * 100)}%` }} />
             <span className="relative flex items-center justify-center h-full text-[10px] font-bold text-amber-800">🔥 {saleClaimed}/{saleTotal} Suất</span>
@@ -112,14 +112,14 @@ function handleAdd(e) {
         {hasVariants ? (
           <Link
             to={`/san-pham/${slug}`}
-            className="block w-full text-center text-xs font-bold py-1.5 rounded-full transition-all bg-primary text-white hover:bg-primary-dark"
+            className="block w-full text-center text-xs font-bold py-1 sm:py-1.5 rounded-full transition-all bg-primary text-white hover:bg-primary-dark"
           >
             Xem chi tiết
           </Link>
         ) : (
           <button
             onClick={handleAdd}
-            className={`w-full text-center text-xs font-bold py-1.5 rounded-full transition-all ${
+            className={`w-full text-center text-xs font-bold py-1 sm:py-1.5 rounded-full transition-all ${
               added
                 ? 'bg-green-500 text-white'
                 : 'bg-primary text-white hover:bg-primary-dark'

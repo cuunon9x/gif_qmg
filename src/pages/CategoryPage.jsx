@@ -203,7 +203,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
           )}
 
           {/* Products grid */}
-          <div ref={ref} className={`grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 fade-up ${inView ? 'in-view' : ''}`}>
+          <div ref={ref} className={`grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 fade-up ${inView ? 'in-view' : ''}`}>
             {displayed.map(p => <ProductCard key={p.id} product={p} />)}
           </div>
           {displayed.length === 0 && (

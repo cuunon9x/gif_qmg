@@ -19,7 +19,7 @@ export default function FeaturedProducts() {
           </p>
         </div>
 
-        <div ref={gridRef} className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 fade-up ${gridIn ? 'in-view' : ''}`}>
+        <div ref={gridRef} className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 fade-up ${gridIn ? 'in-view' : ''}`}>
           {!loading && featuredProducts.map((p, i) => (
             <ProductCard
               key={p.id}

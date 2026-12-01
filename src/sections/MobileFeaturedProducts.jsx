@@ -22,9 +22,9 @@ export default function MobileFeaturedProducts() {
         {loading ? (
           <div className="text-center text-sm text-gray-500 py-10">Đang tải sản phẩm...</div>
         ) : (
-          <div className="-mx-4 px-4 flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory">
+          <div className="-mx-4 px-4 flex gap-3 overflow-x-auto pb-3 snap-x snap-mandatory">
             {featured.map(p => (
-              <div key={p.id} className="snap-start shrink-0 w-[64%]">
+              <div key={p.id} className="snap-start shrink-0 w-[46%]">
                 <ProductCard product={p} className="shadow-sm" />
               </div>
             ))}
