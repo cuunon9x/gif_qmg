@@ -24,6 +24,7 @@ import AdminProjectsPage from './pages/AdminProjectsPage'
 import AdminReelsPage from './pages/AdminReelsPage'
 import AdminArticlesPage from './pages/AdminArticlesPage'
 import AdminSaleBannerPage from './pages/AdminSaleBannerPage'
+import GlobalLoading from './components/GlobalLoading'
 import NewsPage from './pages/NewsPage'
 import ArticlePage from './pages/ArticlePage'
 import SearchPage from './pages/SearchPage'
@@ -71,6 +72,7 @@ export function Layout() {
       <FloatingContact lifted={onProductPage} />
       <BackToTop />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <GlobalLoading />
     </div>
   )
 }

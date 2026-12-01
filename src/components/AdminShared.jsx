@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
+import { showGlobalLoading, hideGlobalLoading } from './GlobalLoading'
 
 export const API = import.meta.env.VITE_API_URL || 'https://api.dienmayqmg.com'
 
@@ -9,15 +10,31 @@ export const API = import.meta.env.VITE_API_URL || 'https://api.dienmayqmg.com'
 // local login flag and reload so the login form shows again.
 let reloadingForAuth = false
 
-export function adminFetch(url, options = {}) {
-  return fetch(url, { ...options, credentials: 'include' }).then((res) => {
+// Message for the global loading overlay, by operation.
+function loadingMessage(method, url) {
+  if (url.includes('/api/upload')) return 'Đang tải ảnh lên...'
+  if (method === 'PUT' || method === 'PATCH') return 'Đang lưu thay đổi...'
+  if (method === 'POST') return url.includes('/admin/login') ? 'Đang đăng nhập...' : 'Đang xử lý...'
+  if (method === 'DELETE') return 'Đang xóa...'
+  return 'Đang tải dữ liệu...'
+}
+
+export async function adminFetch(url, options = {}) {
+  // Every admin read/write/edit shows the full-screen loading overlay
+  // (GlobalLoading) while the request is in flight.
+  const method = (options.method || 'GET').toUpperCase()
+  showGlobalLoading(loadingMessage(method, url))
+  try {
+    const res = await fetch(url, { ...options, credentials: 'include' })
     if (res.status === 401 && !reloadingForAuth) {
       reloadingForAuth = true
       sessionStorage.removeItem('qmg_admin')
       window.location.reload()
     }
     return res
-  })
+  } finally {
+    hideGlobalLoading()
+  }
 }
 
 /* ── Confirm dialog (Xóa / Lưu trong admin) ── */
