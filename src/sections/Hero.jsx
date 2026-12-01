@@ -1,11 +1,34 @@
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-// Ảnh hero: phòng khách thật với máy lạnh treo tường, không chữ trong ảnh.
-// Hotlink từ CDN Photon (WordPress) — đã kiểm chứng tải được với referer
-// dienmayqmg.com; sau này có ảnh thi công thật của shop thì thay bằng ảnh
-// đó (up lên Cloudinary cho bền).
-const HERO_IMAGE =
-  'https://i0.wp.com/optimpro.co.uk/wp-content/uploads/2026/07/mitsubishi-electric-aircon-review-featured.webp?w=1536&ssl=1'
+const bannerModules = import.meta.glob('../assets/banner/*.{png,jpg,jpeg,webp}', {
+  eager: true,
+  import: 'default',
+})
+
+const BANNER_URLS = Object.keys(bannerModules)
+  .sort((a, b) => a.localeCompare(b))
+  .map((path) => bannerModules[path])
+
+const SLIDE_META = [
+  {
+    tag: 'Điện Lạnh • Máy Lạnh • HVAC',
+    title: 'Giải Pháp Điện Lạnh\nToàn Diện',
+    sub: 'Chuyên cung cấp, tư vấn, thiết kế, thi công và bảo trì hệ thống điều hòa không khí, thông gió (HVAC) cho nhà ở, văn phòng, nhà xưởng, khách sạn và công trình thương mại.',
+    cta: { label: 'Nhận Báo Giá Miễn Phí', to: '/checkout' },
+  },
+  {
+    tag: 'Đại Lý Phân Phối Chính Hãng',
+    title: 'Uy Tín – Chất Lượng\nGiá Tốt',
+    sub: 'Phân phối chính hãng Daikin, Mitsubishi, Panasonic, Toshiba, Midea và nhiều thương hiệu lớn. Bảo hành chính hãng – Hỗ trợ nhanh chóng.',
+    cta: { label: 'Xem Sản Phẩm', to: '/may-lanh' },
+  },
+]
+
+const SLIDES = SLIDE_META.map((meta, i) => ({
+  ...meta,
+  image: BANNER_URLS.length ? BANNER_URLS[i % BANNER_URLS.length] : '',
+}))
 
 const STATS = [
   { value: '10+', label: 'Năm kinh nghiệm' },
@@ -15,69 +38,96 @@ const STATS = [
 ]
 
 export default function Hero() {
+  const [current, setCurrent] = useState(0)
+  const [userInteracted, setUserInteracted] = useState(false)
+
+  const reducedMotion = useMemo(() => {
+    if (typeof window === 'undefined') return false
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || false
+  }, [])
+
+  useEffect(() => {
+    if (reducedMotion) return
+    if (userInteracted) return
+    const timer = setInterval(() => setCurrent(i => (i + 1) % SLIDES.length), 9000)
+    return () => clearInterval(timer)
+  }, [reducedMotion, userInteracted])
+
+  const slide = SLIDES[current]
+
   return (
-    <>
-      <section className="relative w-full overflow-hidden bg-[#071E33] pt-[72px]">
-        <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[45%_55%]">
-          {/* Trái: chữ trên nền xanh đậm */}
-          <div className="relative flex flex-col justify-center px-4 py-10 sm:px-6 sm:py-14 md:px-8 lg:px-10">
-            <span className="hero-badge mb-4 inline-block w-fit rounded-full bg-amber-400/15 px-3 py-1.5 text-xs font-bold tracking-wide text-amber-300">
-              Ưu đãi tháng 12
+    <section className="relative isolate w-full overflow-hidden bg-gray-900 pt-[72px]">
+      {/* Full-bleed banner: width = viewport; height follows content block below */}
+      <div className="relative w-full min-h-[84vh]">
+        <div className="absolute inset-0 overflow-hidden">
+          {SLIDES.map((s, i) => (
+            <div key={i} className={`slide ${i === current ? 'active' : ''}`}>
+              <img src={s.image} alt={s.tag} className="h-full w-full object-cover object-center" />
+            </div>
+          ))}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/25" />
+        </div>
+
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col justify-center px-4 py-10 sm:px-6 sm:py-12 md:px-8 md:py-14 lg:px-10">
+          <div key={current} className="max-w-xl">
+            <span className="hero-badge inline-block bg-primary/90 text-white text-xs font-semibold px-3 py-1.5 rounded-full mb-4 tracking-wide">
+              {slide.tag}
             </span>
-            <h1 className="hero-title mb-4 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-[2.75rem]">
-              Máy Lạnh Inverter
-              <br />
-              <span className="text-amber-400">Giảm Đến 11%</span>
+            <h1 className="hero-title text-3xl font-extrabold leading-tight text-white sm:text-4xl md:text-5xl lg:text-5xl mb-4 sm:mb-5 whitespace-pre-line">
+              {slide.title}
             </h1>
-            <p className="hero-sub mb-6 max-w-md text-sm leading-relaxed text-gray-300 sm:text-base">
-              Chính hãng Daikin, Mitsubishi, Panasonic, Toshiba, Midea — giá từ 6.050.000đ.
-              Miễn phí vận chuyển tại TP.HCM, bảo hành chính hãng, khảo sát và lắp đặt chuyên nghiệp.
+            <p className="hero-sub max-w-md text-sm leading-relaxed text-gray-200 sm:text-base md:text-lg mb-6 sm:mb-8">
+              {slide.sub}
             </p>
             <div className="hero-cta flex flex-wrap gap-3">
               <Link
-                to="/may-lanh"
-                className="rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-lg transition-colors hover:bg-primary-dark sm:px-7 sm:py-3"
+                to={slide.cta.to}
+                onClick={() => setUserInteracted(true)}
+                className="btn-glow rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-lg transition-colors hover:bg-primary-dark sm:px-7 sm:py-3"
               >
-                Xem Máy Lạnh
+                {slide.cta.label}
               </Link>
               <a
-                href="#lien-he"
-                className="rounded-full border border-white/30 bg-white/10 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 sm:px-7 sm:py-3"
+                href="tel:0938777888"
+                onClick={() => setUserInteracted(true)}
+                className="rounded-full border border-white/30 bg-white/15 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/25 sm:px-7 sm:py-3"
               >
-                Nhận Báo Giá Miễn Phí
+                Liên Hệ Tư Vấn
               </a>
             </div>
-            <p className="mt-6 text-[11px] leading-relaxed text-gray-400 sm:text-xs">
-              <span className="font-semibold text-white">MST:</span> 3703185328
-              <span className="mx-2 text-white/30">•</span>
-              Bình Dương
-              <span className="mx-2 text-white/30">•</span>
-              Phản hồi 5–15 phút (7h30–20h)
-            </p>
+
+            <div className="mt-4 max-w-lg text-[11px] leading-relaxed text-gray-200/90 sm:mt-6 sm:text-[12px]">
+              <span className="font-semibold text-white">MST:</span> 3703185328 <span className="mx-2 text-white/30">•</span>
+              Bình Dương <span className="mx-2 text-white/30">•</span>
+              Phản hồi 5–15 phút (7h30–20h) <span className="mx-2 text-white/30">•</span>
+              Thiết bị chính hãng 100%
+            </div>
           </div>
 
-          {/* Phải: ảnh thật, không chữ trong ảnh */}
-          <div className="relative min-h-[240px] sm:min-h-[320px] lg:min-h-full">
-            <img
-              src={HERO_IMAGE}
-              alt="Máy lạnh treo tường trong phòng khách"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
+          <div className="mt-6 flex gap-2 sm:mt-8">
+            {SLIDES.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => { setCurrent(i); setUserInteracted(true) }}
+                className={`rounded-full transition-all ${i === current ? 'h-2 w-8 bg-primary' : 'h-2 w-2 bg-white/50'}`}
+                aria-label={`Slide ${i + 1}`}
+              />
+            ))}
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* Dải số liệu — tách khỏi hero thành strip trắng */}
-      <div className="w-full border-b border-gray-100 bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-5 sm:px-6 md:grid-cols-4 md:px-8 lg:px-10">
-          {STATS.map((s, i) => (
-            <div key={s.label} className={`stat-pop delay-${i + 1} text-center`}>
+      <div className="relative z-20 w-full border-t border-white/10 bg-black/50 backdrop-blur-sm">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5 md:grid-cols-4 md:px-8 lg:px-10">
+          {STATS.map(s => (
+            <div key={s.label} className="stat-pop text-center">
               <div className="text-xl font-extrabold text-primary sm:text-2xl">{s.value}</div>
-              <div className="mt-0.5 text-[11px] text-gray-500 sm:text-xs">{s.label}</div>
+              <div className="mt-0.5 text-[11px] text-gray-300 sm:text-xs">{s.label}</div>
             </div>
           ))}
         </div>
       </div>
-    </>
+    </section>
   )
 }
