@@ -12,47 +12,50 @@ import { displayPrice, formatVND, discountPercent, formatSoldCount } from '../li
 
 const DESCRIPTION_VISIBLE_ITEMS = 5
 
-function ProductDescription({ description }) {
+function ProductDescription({ description, variantLabel }) {
   const [expanded, setExpanded] = useState(false)
   const parsed = parseDescription(description)
   if (!parsed) return null
-  if (parsed.mode === 'list') {
-    const hiddenCount = parsed.items.length - DESCRIPTION_VISIBLE_ITEMS
-    const collapsible = hiddenCount > 0
-    return (
-      <div className="mb-6">
-        {parsed.heading && (
-          <h3 className="font-bold text-gray-800 text-sm mb-2">{parsed.heading}</h3>
-        )}
-        <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
-          {parsed.items.map((item, i) => (
-            <li key={i} className={collapsible && !expanded && i >= DESCRIPTION_VISIBLE_ITEMS ? 'hidden' : ''}>
-              {item}
-            </li>
+  const hiddenCount = parsed.mode === 'list' ? parsed.items.length - DESCRIPTION_VISIBLE_ITEMS : 0
+  const collapsible = hiddenCount > 0
+  return (
+    <div className="mb-6">
+      {variantLabel && (
+        <p className="text-xs font-semibold text-primary mb-2">Thông số kỹ thuật của loại {variantLabel}</p>
+      )}
+      {parsed.mode === 'list' ? (
+        <>
+          {parsed.heading && (
+            <h3 className="font-bold text-gray-800 text-sm mb-2">{parsed.heading}</h3>
+          )}
+          <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-600">
+            {parsed.items.map((item, i) => (
+              <li key={i} className={collapsible && !expanded && i >= DESCRIPTION_VISIBLE_ITEMS ? 'hidden' : ''}>
+                {item}
+              </li>
+            ))}
+          </ul>
+          {collapsible && (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="mt-3 w-full bg-primary text-white font-bold py-3 rounded-full text-sm shadow hover:bg-primary-dark transition-colors"
+            >
+              {expanded ? 'Thu gọn \u25b2' : `Xem thêm ${hiddenCount} thông số \u25bc`}
+            </button>
+          )}
+        </>
+      ) : parsed.mode === 'paragraphs' ? (
+        <div className="space-y-2">
+          {parsed.paragraphs.map((p, i) => (
+            <p key={i} className="text-gray-600 text-sm leading-relaxed">{p}</p>
           ))}
-        </ul>
-        {collapsible && (
-          <button
-            type="button"
-            onClick={() => setExpanded((v) => !v)}
-            className="mt-3 w-full bg-primary text-white font-bold py-3 rounded-full text-sm shadow hover:bg-primary-dark transition-colors"
-          >
-            {expanded ? 'Thu gọn \u25b2' : `Xem thêm ${hiddenCount} thông số \u25bc`}
-          </button>
-        )}
-      </div>
-    )
-  }
-  if (parsed.mode === 'paragraphs') {
-    return (
-      <div className="mb-6 space-y-2">
-        {parsed.paragraphs.map((p, i) => (
-          <p key={i} className="text-gray-600 text-sm leading-relaxed">{p}</p>
-        ))}
-      </div>
-    )
-  }
-  return <p className="text-gray-600 text-sm leading-relaxed mb-6">{parsed.text}</p>
+        </div>
+      ) : (
+        <p className="text-gray-600 text-sm leading-relaxed">{parsed.text}</p>
+      )}
+    </div>
+  )
 }
 
 export default function ProductDetailPage({ onCartOpen }) {
@@ -337,7 +340,11 @@ export default function ProductDetailPage({ onCartOpen }) {
             total={detailSaleTotal}
           />
         )}
-            <ProductDescription description={product.description} />
+            <ProductDescription
+              key={selectedVariant?.id || "all"}
+              description={(selectedVariant?.specs || "").trim() || product.description}
+              variantLabel={(selectedVariant?.specs || "").trim() ? selectedVariant.label : null}
+            />
 
             {/* Feature list */}
             {Array.isArray(product.contents) && product.contents.length > 0 && (

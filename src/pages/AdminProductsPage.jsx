@@ -36,6 +36,7 @@ const EMPTY_PRODUCT = {
   badge: "",
   description: "",
   variants: "",
+  variantSpecs: {},
   tags: "",
 };
 
@@ -84,6 +85,14 @@ function toProductForm(p) {
           .filter(Boolean)
           .join("\n")
       : "",
+    variantSpecs: Array.isArray(p.variants)
+      ? p.variants.reduce((acc, v) => {
+          const label = String(v?.label || "").trim();
+          const specs = String(v?.specs || "").trim();
+          if (label && specs) acc[label] = specs;
+          return acc;
+        }, {})
+      : {},
     tags: Array.isArray(p.tags) ? p.tags.join(", ") : "",
     badge: p.badge ?? "",
     images: merged,
@@ -108,7 +117,7 @@ function fromProductForm(f) {
   const saleTotal = Math.max(0, Math.floor(Number(f.saleTotal) || 0))
   const saleClaimed = Math.max(0, Math.min(Math.floor(Number(f.saleClaimed) || 0), saleTotal))
   // strip internal helper fields
-  const { _parentSlug: _p, contents: _c, minOrder: _m, lead: _l, ...rest } = f;
+  const { _parentSlug: _p, contents: _c, minOrder: _m, lead: _l, variantSpecs: _vs, ...rest } = f;
   const variantLines = String(f.variants || '')
     .split("\n")
     .map((s) => s.trim())
@@ -131,6 +140,8 @@ function fromProductForm(f) {
     if (originalPriceNum > 0) variant.originalPriceNum = originalPriceNum;
     if (saleTotal > 0) variant.saleTotal = saleTotal;
     if (saleClaimed > 0) variant.saleClaimed = saleClaimed;
+    const specs = String((f.variantSpecs || {})[label] || "").trim();
+    if (specs) variant.specs = specs;
     return variant;
   })
   return {
@@ -367,6 +378,20 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
   );
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState("");
+  const [specVariant, setSpecVariant] = useState("");
+  // Labels parsed from the variants textarea (first column of each line)
+  const variantLabels = useMemo(() => {
+    const labels = String(form.variants || "")
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((line) => line.split("|")[0].trim())
+      .filter(Boolean);
+    return [...new Set(labels)];
+  }, [form.variants]);
+  const specVariantLabel = variantLabels.includes(specVariant)
+    ? specVariant
+    : (variantLabels[0] || "");
   const inp =
     "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary";
   const label = "block text-xs font-semibold text-gray-600 mb-1";
@@ -596,6 +621,35 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
               onChange={(e) => set("variants", e.target.value)}
             />
             <p className="text-[11px] text-gray-400 mt-1">Mỗi dòng: tên | giá | tồn kho | giá gốc | tổng suất sale | đã lấy. Ví dụ: 1 HP | 7900000 | 20 | 8900000 | 5 | 2. Các cột sale cuối có thể bỏ trống; nếu biến thể không có sale riêng thì dùng sale chung của sản phẩm (mục Khuyến mãi / Sale).</p>
+          </div>
+          <div className="sm:col-span-2">
+            <label className={label}>Thông số kỹ thuật theo loại (tùy chọn)</label>
+            {variantLabels.length === 0 ? (
+              <p className="text-xs text-gray-400">Nhập biến thể ở trên trước, rồi chọn từng loại để nhập thông số riêng.</p>
+            ) : (
+              <>
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {variantLabels.map((lb) => (
+                    <button
+                      key={lb}
+                      type="button"
+                      onClick={() => setSpecVariant(lb)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${lb === specVariantLabel ? "bg-primary text-white border-primary" : "bg-white text-gray-700 border-gray-200 hover:border-primary"}`}
+                    >
+                      {lb}
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  rows={6}
+                  className={inp}
+                  placeholder={"Thông tin kỹ thuật nổi bật\n- Công suất làm lạnh: 9.040 BTU\n- Diện tích phòng: dưới 15 m²\n..."}
+                  value={(form.variantSpecs || {})[specVariantLabel] || ""}
+                  onChange={(e) => set("variantSpecs", { ...(form.variantSpecs || {}), [specVariantLabel]: e.target.value })}
+                />
+                <p className="text-[11px] text-gray-400 mt-1">Thông số riêng của loại {specVariantLabel || "…"} — cùng định dạng như mô tả: mỗi thông số một dòng, bắt đầu bằng "- ". Khi khách chọn loại này trên trang chi tiết, web hiện đúng thông số này thay cho mô tả chung. Để trống thì loại đó vẫn hiển thị mô tả chung của sản phẩm.</p>
+              </>
+            )}
           </div>
           <div className="sm:col-span-2">
             <label className={label}>Tags (phân cách bằng dấu phẩy)</label>
