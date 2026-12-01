@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { API, AdminLogin, AdminNav, adminHeaders, adminFetch, ImageUploader, useConfirm } from '../components/AdminShared'
+import { SALE_BANNER_THEMES, SALE_BANNER_THEME_KEYS, saleBannerTheme } from '../lib/saleBannerThemes'
 
-const EMPTY = { active: false, image: '', title: '', subtitle: '', ctaText: '', ctaLink: '' }
+const EMPTY = { active: false, image: '', title: '', subtitle: '', ctaText: '', ctaLink: '', theme: 'red' }
 
 /* ── Admin: Banner Sale (one campaign for the homepage sale section) ── */
 export default function AdminSaleBannerPage() {
@@ -55,6 +56,8 @@ export default function AdminSaleBannerPage() {
 
   function handleAuth() { sessionStorage.setItem('qmg_admin', '1'); setAuthed(true) }
 
+  const theme = saleBannerTheme(form.theme)
+
   if (!authed) return <AdminLogin onAuth={handleAuth} />
 
   return (
@@ -63,16 +66,22 @@ export default function AdminSaleBannerPage() {
       {confirmDialog}
       {toast && <div className="fixed top-5 right-5 bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg z-50">{toast}</div>}
       <form onSubmit={handleSave} className="max-w-2xl mx-auto p-6 grid grid-cols-1 gap-5">
-        {/* Live preview of the banner frame */}
+        {/* Live preview of the banner frame (same split layout as the homepage) */}
         <div>
           <label className={label}>Xem trước trên trang chủ</label>
-          <div className="relative rounded-2xl overflow-hidden min-h-[180px] flex items-end bg-gradient-to-br from-red-600 via-red-500 to-amber-500 text-white">
-            {form.image && <img src={form.image} alt="" className="absolute inset-0 w-full h-full object-cover" />}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
-            <div className="relative p-5">
+          <div className={`relative rounded-2xl overflow-hidden grid sm:grid-cols-[55%_45%] ${theme.section} text-white shadow`}>
+            <div className={`relative ${theme.panel} p-5 flex flex-col justify-center`}>
               <span className="font-semibold text-xs uppercase tracking-widest text-amber-200">Khuyến mãi có hạn</span>
               <div className="text-2xl font-bold mt-1">{form.title || 'Ưu đãi đặc biệt'}</div>
               {form.subtitle && <div className="text-white/85 text-sm mt-1">{form.subtitle}</div>}
+              {form.ctaText && (
+                <div className="mt-3">
+                  <span className="inline-block bg-amber-400 text-red-900 font-bold px-4 py-1.5 rounded-full text-xs">{form.ctaText}</span>
+                </div>
+              )}
+            </div>
+            <div className="relative min-h-[120px]">
+              {form.image && <img src={form.image} alt="" className="absolute inset-0 w-full h-full object-cover" />}
             </div>
           </div>
         </div>
@@ -85,6 +94,23 @@ export default function AdminSaleBannerPage() {
         <div>
           <label className={label}>Ảnh banner (khuyến nghị 1600 × 600, ảnh ngang)</label>
           <ImageUploader value={form.image} onChange={(v) => set('image', v)} />
+        </div>
+
+        <div>
+          <label className={label}>Màu nền banner (đổi cả nền khu vực sale lẫn khung banner)</label>
+          <div className="flex flex-wrap gap-2">
+            {SALE_BANNER_THEME_KEYS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => set('theme', key)}
+                className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${form.theme === key ? 'border-primary ring-2 ring-primary/40 bg-white text-gray-800' : 'border-gray-300 bg-white text-gray-600'}`}
+              >
+                <span className={`h-4 w-4 rounded-full ${SALE_BANNER_THEMES[key].swatch}`} />
+                {SALE_BANNER_THEMES[key].label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div>

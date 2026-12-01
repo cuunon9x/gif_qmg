@@ -1,6 +1,7 @@
 import ProductCard from '../components/ProductCard'
 import { useCatalog } from '../context/CatalogContext'
 import { saleInfo } from '../lib/search'
+import { saleBannerTheme } from '../lib/saleBannerThemes'
 
 export default function SaleCountdown() {
   const { products, loading, saleBanner } = useCatalog()
@@ -37,12 +38,16 @@ export default function SaleCountdown() {
     top.image ||
     ''
 
+  // Background theme: admin picks it in /admin/sale-banner; unknown or
+  // missing theme falls back to red (the original look).
+  const theme = saleBannerTheme(campaign?.theme)
+
   return (
-    <section className="py-12 bg-gradient-to-br from-red-600 via-red-500 to-amber-500 text-white">
+    <section className={`py-12 ${theme.section} text-white`}>
       <div className="max-w-7xl mx-auto px-4">
         {/* Split banner: offer on the left, photo on the right */}
         <div className="relative rounded-2xl overflow-hidden mb-6 shadow-lg grid lg:grid-cols-[55%_45%]">
-          <div className="relative bg-gradient-to-br from-red-800 via-red-700 to-red-600 p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
+          <div className={`relative ${theme.panel} p-6 sm:p-8 lg:p-10 flex flex-col justify-center`}>
             <span className="font-semibold text-xs uppercase tracking-widest text-amber-200">Khuyến mãi có hạn</span>
             <h2 className="text-2xl md:text-4xl font-bold mt-2">{title}</h2>
             <p className="mt-2 text-4xl md:text-5xl font-extrabold text-amber-300">
