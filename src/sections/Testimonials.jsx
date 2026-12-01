@@ -5,7 +5,7 @@ const REVIEWS = [
     name: 'Anh Minh Tuấn',
     company: 'Công Ty TNHH Xây Dựng Hưng Phát',
     avatar: 'T',
-    text: 'QMG HVAC tư vấn rất tận tâm, lắp đặt nhanh gọn và đúng kỹ thuẫt. Máy lạnh Daikin vận hành êm và mát tốt hơn mông đợi. Rất hài lòng!',
+    text: 'QMG HVAC tư vấn rất tận tâm, lắp đặt nhanh gọn và đúng kỹ thuật. Máy lạnh Daikin vận hành êm và mát tốt hơn mông đợi. Rất hài lòng!',
     stars: 5,
   },
   {
@@ -19,7 +19,7 @@ const REVIEWS = [
     name: 'Anh Văn Khoa',
     company: 'Khách Sạn Sunrise',
     avatar: 'K',
-    text: 'QMG HVAC xử lý toàn bộ hệ thống điều hòa cho khách sạn chúng tôi rất chuyên nghiệp. Bảo trì định kỳ đúng giờ, kỹ thuẫt viên nhiệt tình.',
+    text: 'QMG HVAC xử lý toàn bộ hệ thống điều hòa cho khách sạn chúng tôi rất chuyên nghiệp. Bảo trì định kỳ đúng giờ, kỹ thuật viên nhiệt tình.',
     stars: 5,
   },
   {
