@@ -160,9 +160,9 @@ function CategoryForm({ category, onSave, onCancel }) {
   async function handleSubmit(e) {
     e.preventDefault()
     setSaving(true)
-    await onSave(fromCatForm(form), originalSlug)
+    const saved = await onSave(fromCatForm(form), originalSlug)
     setSaving(false)
-    showToast(isNew ? '✅ Đã thêm danh mục!' : '✅ Đã lưu!')
+    if (saved) showToast(isNew ? '✅ Đã thêm danh mục!' : '✅ Đã lưu!')
   }
 
   return (
@@ -351,9 +351,9 @@ function SubcategoryForm({ subcategory, categories, onSave, onCancel }) {
   async function handleSubmit(e) {
     e.preventDefault()
     setSaving(true)
-    await onSave(fromSubForm(form), originalSlug)
+    const saved = await onSave(fromSubForm(form), originalSlug)
     setSaving(false)
-    showToast(isNew ? '✅ Đã thêm thương hiệu!' : '✅ Đã lưu!')
+    if (saved) showToast(isNew ? '✅ Đã thêm thương hiệu!' : '✅ Đã lưu!')
   }
 
   return (
@@ -455,8 +455,9 @@ export default function AdminCategoriesPage() {
       headers: adminHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(updated),
     })
-    if (res.ok) { setCategories(updated); setEditing(null) }
-    else alert('Lưu thất bại – kiểm tra server')
+    if (res.ok) { setCategories(updated); setEditing(null); return true }
+    alert('Lưu thất bại – kiểm tra server')
+    return false
   }
 
   async function handleSaveCat(cat, originalSlug) {
@@ -464,12 +465,12 @@ export default function AdminCategoriesPage() {
       title: 'Lưu thay đổi?',
       message: `Lưu danh mục "${cat.label}" lên website.`,
       confirmLabel: 'Lưu',
-    }))) return
+    }))) return false
     const key = originalSlug ?? cat.slug
     const updated = categories.some(c => c.slug === key)
       ? categories.map(c => c.slug === key ? cat : c)
       : [...categories, cat]
-    await persistCats(updated)
+    return persistCats(updated)
   }
 
   async function handleDeleteCat(slug) {
@@ -489,7 +490,7 @@ export default function AdminCategoriesPage() {
       title: 'Lưu thay đổi?',
       message: `Lưu thương hiệu "${sub.label}" lên website.`,
       confirmLabel: 'Lưu',
-    }))) return
+    }))) return false
     const key = originalSlug ?? sub.slug
     const method = key && subcategories.some(s => s.slug === key) ? 'PUT' : 'POST'
     const url = method === 'PUT'
@@ -508,9 +509,10 @@ export default function AdminCategoriesPage() {
         setSubcategories(prev => [...prev, saved])
       }
       setEditingSub(null)
-    } else {
-      alert('Lưu thất bại – kiểm tra server')
+      return true
     }
+    alert('Lưu thất bại – kiểm tra server')
+    return false
   }
 
   async function handleDeleteSub(slug) {

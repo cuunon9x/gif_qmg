@@ -390,9 +390,9 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
-    await onSave(fromProductForm(form));
+    const saved = await onSave(fromProductForm(form));
     setSaving(false);
-    showToast("✅ Đã lưu!");
+    if (saved) showToast("✅ Đã lưu!");
   }
   return (
     <div className="min-h-screen bg-gray-50">
@@ -746,13 +746,13 @@ export default function AdminProductsPage() {
         confirmLabel: "Lưu",
       }))
     )
-      return;
+      return false;
     let fullList = [];
     try {
       fullList = await fetchAllProductsRaw();
     } catch {
       alert("Không tải được danh sách sản phẩm hiện tại để lưu.");
-      return;
+      return false;
     }
     const normalized = product.id
       ? product
@@ -772,7 +772,10 @@ export default function AdminProductsPage() {
     if (res.ok) {
       await loadProducts();
       setEditing(null);
-    } else alert("Lưu thất bại – kiểm tra server");
+      return true;
+    }
+    alert("Lưu thất bại – kiểm tra server");
+    return false;
   }
 
   async function handleDelete(id) {
