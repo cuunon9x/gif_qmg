@@ -126,19 +126,19 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
           danh mục cha (ở trang hãng thì ẩn, giống FPT). */}
       {isParent && brands.length > 0 && (
         <div className="max-w-7xl mx-auto px-4 pt-6 lg:pt-8">
-          <div className="flex flex-wrap gap-3 sm:gap-4">
+          <div className="flex flex-wrap gap-2 sm:gap-4">
             {brands.map((b) => (
               <Link
                 key={b.id}
                 to={`/${category}/${b.id}`}
                 aria-label={b.label}
-                className="flex h-[50px] w-[130px] items-center justify-center rounded-lg border border-gray-200 bg-white transition-colors hover:border-primary"
+                className="flex h-7 w-[calc(20%-6.4px)] items-center justify-center rounded-md border border-gray-200 bg-white transition-colors hover:border-primary sm:h-[50px] sm:w-[130px] sm:rounded-lg"
               >
                 <img
                   src={b.image}
                   alt={b.label}
                   loading="lazy"
-                  className="max-h-7 max-w-[76px] object-contain"
+                  className="max-h-5 max-w-[85%] object-contain sm:max-h-7 sm:max-w-[76px]"
                 />
               </Link>
             ))}
