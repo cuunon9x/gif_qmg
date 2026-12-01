@@ -24,7 +24,7 @@ export default function MobileFeaturedProducts() {
         ) : (
           <div className="-mx-4 px-4 flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory">
             {featured.map(p => (
-              <div key={p.id} className="snap-start shrink-0 w-[78%]">
+              <div key={p.id} className="snap-start shrink-0 w-[64%]">
                 <ProductCard product={p} className="shadow-sm" />
               </div>
             ))}

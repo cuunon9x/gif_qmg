@@ -519,7 +519,7 @@ export default function ProductDetailPage({ onCartOpen }) {
         <section className="py-10 bg-gray-50">
           <div className="max-w-7xl mx-auto px-4">
             <h2 className="text-xl font-bold text-gray-800 mb-6">Sản phẩm liên quan</h2>
-            <div ref={relRef} className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 fade-up ${relIn ? 'in-view' : ''}`}>
+            <div ref={relRef} className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 fade-up ${relIn ? 'in-view' : ''}`}>
               {related.map(p => <ProductCard key={p.id} product={p} />)}
             </div>
           </div>
