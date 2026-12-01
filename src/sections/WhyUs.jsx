@@ -4,14 +4,14 @@ import postImg from '../assets/post/post.png'
 
 const PROCESS = [
   { step: '01', title: 'Tiếp nhận yêu cầu', desc: 'Tiếp nhận thông tin từ khách hàng, tư vấn nhu cầu sử dụng, loại công trình, diện tích và ngân sách để đưa ra giải pháp phù hợp.' },
-  { step: '02', title: 'Khảo sát & Báo giá', desc: 'Kỹ thuẫt viên khảo sát thực tế (nếu cần), tư vấn phương án lắp đặt tối ưu và gửi báo giá chi tiết, minh bạch, không phát sinh chi phí.' },
-  { step: '03', title: 'Thi công & Lắp đặt', desc: 'Tiến hành thi công theo đúng tiêu chuẩn HVAC, đảm bảo kỹ thuẫt, an toàn, tính thẩm mỹ và đúng tiến độ đã cam kết.' },
+  { step: '02', title: 'Khảo sát & Báo giá', desc: 'Kỹ thuật viên khảo sát thực tế (nếu cần), tư vấn phương án lắp đặt tối ưu và gửi báo giá chi tiết, minh bạch, không phát sinh chi phí.' },
+  { step: '03', title: 'Thi công & Lắp đặt', desc: 'Tiến hành thi công theo đúng tiêu chuẩn HVAC, đảm bảo kỹ thuật, an toàn, tính thẩm mỹ và đúng tiến độ đã cam kết.' },
   { step: '04', title: 'Nghiệm thu & Bảo hành', desc: 'Kiểm tra vận hành toàn bộ hệ thống, bàn giao cho khách hàng, hướng dẫn sử dụng và kích hoạt bảo hành, bảo trì định kỳ.' },
 ]
 
 const STANDARDS = [
   { icon: '📝', title: 'Báo giá minh bạch', desc: 'Báo giá chi tiết theo từng hạng mục, thiết bị và vẫt tư. Cam kết không phát sinh chi phí ngoài thỏa thuận.' },
-  { icon: '✅', title: 'Thi công đúng kỹ thuẫt', desc: 'Đội ngũ kỹ thuẫt viên giàu kinh nghiệm, thi công theo tiêu chuẩn HVAC, đảm bảo an toàn và thẩm mỹ.' },
+  { icon: '✅', title: 'Thi công đúng kỹ thuật', desc: 'Đội ngũ kỹ thuật viên giàu kinh nghiệm, thi công theo tiêu chuẩn HVAC, đảm bảo an toàn và thẩm mỹ.' },
   { icon: '🚚', title: 'Đúng tiến độ', desc: 'Cung cấp thiết bị và hoàn thành lắp đặt đúng thời gian cam kết, đáp ứng tiến độ cho mọi công trình.' },
 ]
 
