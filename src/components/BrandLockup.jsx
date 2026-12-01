@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import logo from '../assets/logo.png'
+// Logo trên Cloudinary (cache 30 ngày) — cùng file với public/logo.png và src/assets/logo.png
+const logo = 'https://res.cloudinary.com/dflar7nvn/image/upload/v1796114220/qmg/products/cblohh9dbhyizmbd0u1b.png'
 
 /**
  * Logo khách hàng + dòng phụ (dùng Navbar / Footer).

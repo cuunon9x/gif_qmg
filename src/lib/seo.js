@@ -5,7 +5,7 @@ import { getArticle } from './articles.js'
 // Shared SEO metadata for one route. Pure functions (no React, no DOM) so
 // both the client SeoHead and the Node prerender script can use them.
 export const SITE = 'https://dienmayqmg.com'
-export const OG_IMAGE_DEFAULT = `${SITE}/og-banner.jpg`
+export const OG_IMAGE_DEFAULT = 'https://res.cloudinary.com/dflar7nvn/image/upload/v1796114282/qmg/products/gaxyeanhsbkfy9eju5dp.jpg' // Cloudinary (cache 30 ngày), thay cho /og-banner.jpg trên GitHub Pages (10 phút)
 export const INDEX_ROBOTS =
   'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
 export const NOINDEX_ROBOTS = 'noindex,nofollow'

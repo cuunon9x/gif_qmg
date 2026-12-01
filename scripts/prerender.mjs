@@ -107,7 +107,7 @@ function removeMeta(html, key) {
   return html.replace(new RegExp(`<meta[^>]*${key}[^>]*>\\s*`, 'gi'), '')
 }
 
-function injectPage(template, rendered, meta, catalog) {
+function injectPage(template, rendered, meta, catalog, defaultOgImage) {
   let out = template
 
   // Rendered app HTML.
@@ -129,7 +129,7 @@ function injectPage(template, rendered, meta, catalog) {
   out = setMetaContent(out, 'name="twitter:description"', meta.description)
   out = setMetaContent(out, 'name="twitter:image"', meta.ogImage)
   // og:image:width/height only describe the 1200x630 banner, not product photos.
-  if (!meta.ogImage.includes('og-banner.jpg')) {
+  if (meta.ogImage !== defaultOgImage) {
     out = removeMeta(out, 'property="og:image:width"')
     out = removeMeta(out, 'property="og:image:height"')
   }
@@ -237,7 +237,7 @@ async function main() {
   for (const route of routes) {
     const meta = metaForRoute(route.path, catalog)
     const rendered = render(route.path, catalog)
-    const page = injectPage(template, rendered, meta, catalog)
+    const page = injectPage(template, rendered, meta, catalog, OG_IMAGE_DEFAULT)
     const outPath =
       route.path === '/'
         ? path.join(DIST, 'index.html')
@@ -255,8 +255,8 @@ async function main() {
   // Sanity: the default og image must be the banner, and no page may still
   // contain the client loading placeholder as its only content.
   const home = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8')
-  if (!home.includes('og-banner.jpg')) {
-    throw new Error('Homepage is missing the og-banner image')
+  if (!home.includes(OG_IMAGE_DEFAULT)) {
+    throw new Error('Homepage is missing the default og image')
   }
   console.log('Done.')
 }
