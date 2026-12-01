@@ -181,7 +181,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
       {/* Main detail */}
       <section className="max-w-7xl mx-auto px-4 py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10">
           {/* Gallery */}
           <div>
             {(videos.length > 0 || images.length > 0) && (
@@ -310,6 +310,19 @@ export default function ProductDetailPage({ onCartOpen }) {
             {detailSoldText && <span>Đã bán {detailSoldText}</span>}
           </p>
         )}
+            {/* Quick info chips */}
+            <div className="flex flex-wrap gap-2 mb-4">
+              {product.subcatLabel && (
+                <span className="bg-primary-light text-primary text-xs font-semibold px-3 py-1.5 rounded-full">
+                  {product.subcatLabel}
+                </span>
+              )}
+              {typeof product.tags === 'string' && product.tags.split(',').map((t) => t.trim()).filter(Boolean).map((tag) => (
+                <span key={tag} className="bg-gray-100 text-gray-600 text-xs px-3 py-1.5 rounded-full capitalize">
+                  {tag}
+                </span>
+              ))}
+            </div>
         {detailSaleTotal > 0 && (
           <div className="mb-4 max-w-xs">
             <div className="relative h-6 rounded-full bg-amber-100 overflow-hidden">
@@ -340,23 +353,12 @@ export default function ProductDetailPage({ onCartOpen }) {
               </div>
             )}
 
-            {/* Quick info chips */}
-            <div className="flex flex-wrap gap-2 mb-6">
-              {product.subcatLabel && (
-                <span className="bg-primary-light text-primary text-xs font-semibold px-3 py-1.5 rounded-full">
-                  {product.subcatLabel}
-                </span>
-              )}
-              {typeof product.tags === 'string' && product.tags.split(',').map((t) => t.trim()).filter(Boolean).map((tag) => (
-                <span key={tag} className="bg-gray-100 text-gray-600 text-xs px-3 py-1.5 rounded-full capitalize">
-                  {tag}
-                </span>
-              ))}
-            </div>
 
+            {/* Khung mua hàng — gom chọn loại, số lượng, ship, nút mua thành một khối */}
+            <div className="rounded-2xl border border-gray-200 bg-white p-4 space-y-4">
             {/* Variants */}
             {variants.length > 0 && (
-              <div className="mb-5">
+              <div>
                 <label className="text-sm font-medium text-gray-700 block mb-2">Chọn loại:</label>
                 <div className="flex flex-wrap gap-2">
                   {variants.map((v) => (
@@ -391,7 +393,7 @@ export default function ProductDetailPage({ onCartOpen }) {
             )}
 
             {/* Qty + Add to cart */}
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3">
               <label className="text-sm font-medium text-gray-700">Số lượng:</label>
               <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden">
                 <button
@@ -433,6 +435,10 @@ export default function ProductDetailPage({ onCartOpen }) {
               </div>
             </div>
 
+            {/* Note vận chuyển */}
+            <div className="bg-primary-light rounded-xl p-3 text-xs text-gray-600 leading-relaxed">
+              🚚 <strong>Vận chuyển:</strong> Miễn phí trong khu vực TP.HCM. Khu vực khác: phí theo đơn vị giao hàng, báo lại khi xác nhận đơn. <Link to="/chinh-sach-mua-hang" className="text-primary font-medium hover:underline">Xem chính sách</Link>
+            </div>
             <div className="flex flex-col gap-3">
               <button
                 onClick={handleAddToCart}
@@ -456,7 +462,8 @@ export default function ProductDetailPage({ onCartOpen }) {
                 </a>
               </div>
             </div>
-            <p className="text-xs text-gray-400 mt-3 text-center">✨ Thiết bị chính hãng – Bảo hành chính hãng – Hỗ trợ tận nơi</p>
+            <p className="text-xs text-gray-400 text-center border-t border-gray-100 pt-3">✨ Thiết bị chính hãng – Bảo hành chính hãng – Hỗ trợ tận nơi</p>
+            </div>
 
           </div>
         </div>
