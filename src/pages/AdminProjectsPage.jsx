@@ -5,6 +5,8 @@ import {
   AdminNav,
   ImagesUploader,
   adminHeaders,
+  adminFetch,
+  useConfirm,
 } from '../components/AdminShared'
 import { reelIdFromUrl, newContentId } from '../lib/siteContent'
 
@@ -12,7 +14,7 @@ const EMPTY_VIDEO = { id: '', title: '', date: '', reelUrl: '', desc: '' }
 const EMPTY_PHOTO = { id: '', src: '', caption: '', date: '' }
 
 async function loadList(endpoint) {
-  const res = await fetch(`${API}${endpoint}`, { headers: adminHeaders() })
+  const res = await adminFetch(`${API}${endpoint}`, { headers: adminHeaders() })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const json = await res.json()
   return Array.isArray(json) ? json : []
@@ -20,7 +22,7 @@ async function loadList(endpoint) {
 
 async function saveList(endpoint, items) {
   const body = items.map((it, i) => ({ ...it, order: i + 1 }))
-  const res = await fetch(`${API}${endpoint}`, {
+  const res = await adminFetch(`${API}${endpoint}`, {
     method: 'PUT',
     headers: adminHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(body),
@@ -39,6 +41,7 @@ function moveItem(list, idx, dir) {
 
 export default function AdminProjectsPage() {
   const [authed, setAuthed] = useState(sessionStorage.getItem('qmg_admin') === '1')
+  const [askConfirm, confirmDialog] = useConfirm()
   const [videos, setVideos] = useState([])
   const [photos, setPhotos] = useState([])
   const [loading, setLoading] = useState(true)
@@ -91,7 +94,7 @@ export default function AdminProjectsPage() {
     }
   }
 
-  function saveVideo(form) {
+  async function saveVideo(form) {
     const title = String(form.title || '').trim()
     const reelUrl = String(form.reelUrl || '').trim()
     if (!title) return alert('Nhập tiêu đề công trình')
@@ -108,18 +111,28 @@ export default function AdminProjectsPage() {
     const next = form.id
       ? videos.map((v) => (v.id === form.id ? item : v))
       : [...videos, item]
+    if (!(await askConfirm({
+      title: 'Lưu thay đổi?',
+      message: `Lưu công trình "${title}" lên website.`,
+      confirmLabel: 'Lưu',
+    }))) return
     setEditingVideo(null)
     persistVideos(next)
   }
 
-  function deleteVideo(id) {
+  async function deleteVideo(id) {
     const item = videos.find((v) => v.id === id)
     if (!item) return
-    if (!window.confirm(`Xóa công trình "${item.title}"?`)) return
+    if (!(await askConfirm({
+      title: 'Xóa công trình?',
+      message: `"${item.title}" sẽ bị xóa khỏi website.`,
+      confirmLabel: 'Xóa',
+      danger: true,
+    }))) return
     persistVideos(videos.filter((v) => v.id !== id))
   }
 
-  function savePhoto(form) {
+  async function savePhoto(form) {
     const src = String(form.src || '').trim()
     const caption = String(form.caption || '').trim()
     if (!src) return alert('Chọn hoặc dán ảnh trước')
@@ -134,14 +147,24 @@ export default function AdminProjectsPage() {
     const next = form.id
       ? photos.map((p) => (p.id === form.id ? item : p))
       : [...photos, item]
+    if (!(await askConfirm({
+      title: 'Lưu thay đổi?',
+      message: `Lưu ảnh "${caption}" lên website.`,
+      confirmLabel: 'Lưu',
+    }))) return
     setEditingPhoto(null)
     persistPhotos(next)
   }
 
-  function deletePhoto(id) {
+  async function deletePhoto(id) {
     const item = photos.find((p) => p.id === id)
     if (!item) return
-    if (!window.confirm(`Xóa ảnh "${item.caption}"?`)) return
+    if (!(await askConfirm({
+      title: 'Xóa ảnh?',
+      message: `"${item.caption}" sẽ bị xóa khỏi website.`,
+      confirmLabel: 'Xóa',
+      danger: true,
+    }))) return
     persistPhotos(photos.filter((p) => p.id !== id))
   }
 
@@ -150,6 +173,7 @@ export default function AdminProjectsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNav title="Quản lý công trình" />
+      {confirmDialog}
       <div className="max-w-4xl mx-auto p-4 md:p-6">
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3 mb-4">{error}</div>

@@ -4,13 +4,15 @@ import {
   AdminLogin,
   AdminNav,
   adminHeaders,
+  adminFetch,
+  useConfirm,
 } from '../components/AdminShared'
 import { reelIdFromUrl, newContentId } from '../lib/siteContent'
 
 const EMPTY_REEL = { id: '', title: '', views: '', reelUrl: '' }
 
 async function loadList(endpoint) {
-  const res = await fetch(`${API}${endpoint}`, { headers: adminHeaders() })
+  const res = await adminFetch(`${API}${endpoint}`, { headers: adminHeaders() })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const json = await res.json()
   return Array.isArray(json) ? json : []
@@ -18,7 +20,7 @@ async function loadList(endpoint) {
 
 async function saveList(endpoint, items) {
   const body = items.map((it, i) => ({ ...it, order: i + 1 }))
-  const res = await fetch(`${API}${endpoint}`, {
+  const res = await adminFetch(`${API}${endpoint}`, {
     method: 'PUT',
     headers: adminHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify(body),
@@ -37,6 +39,7 @@ function moveItem(list, idx, dir) {
 
 export default function AdminReelsPage() {
   const [authed, setAuthed] = useState(sessionStorage.getItem('qmg_admin') === '1')
+  const [askConfirm, confirmDialog] = useConfirm()
   const [reels, setReels] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -73,7 +76,7 @@ export default function AdminReelsPage() {
     }
   }
 
-  function saveReel(form) {
+  async function saveReel(form) {
     const title = String(form.title || '').trim()
     const reelUrl = String(form.reelUrl || '').trim()
     if (!title) return alert('Nhập tiêu đề reel')
@@ -89,14 +92,24 @@ export default function AdminReelsPage() {
     const next = form.id
       ? reels.map((r) => (r.id === form.id ? item : r))
       : [...reels, item]
+    if (!(await askConfirm({
+      title: 'Lưu thay đổi?',
+      message: `Lưu reel "${title}" lên website.`,
+      confirmLabel: 'Lưu',
+    }))) return
     setEditing(null)
     persist(next)
   }
 
-  function deleteReel(id) {
+  async function deleteReel(id) {
     const item = reels.find((r) => r.id === id)
     if (!item) return
-    if (!window.confirm(`Xóa reel "${item.title}"?`)) return
+    if (!(await askConfirm({
+      title: 'Xóa reel?',
+      message: `"${item.title}" sẽ bị xóa khỏi website.`,
+      confirmLabel: 'Xóa',
+      danger: true,
+    }))) return
     persist(reels.filter((r) => r.id !== id))
   }
 
@@ -105,6 +118,7 @@ export default function AdminReelsPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNav title="Quản lý Reels trang chủ" />
+      {confirmDialog}
       <div className="max-w-4xl mx-auto p-4 md:p-6">
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3 mb-4">{error}</div>

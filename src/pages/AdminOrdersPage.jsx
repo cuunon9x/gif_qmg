@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { API, AdminLogin, AdminNav, adminHeaders, checkApiHealth } from '../components/AdminShared'
+import { API, AdminLogin, AdminNav, adminHeaders, adminFetch, checkApiHealth, useConfirm } from '../components/AdminShared'
 import { formatVND } from '../lib/price'
 
 const STATUS_LABELS = { new: 'Mới', confirmed: 'Đã xác nhận', shipping: 'Đang giao', delivered: 'Đã giao', cancelled: 'Đã hủy' }
@@ -33,6 +33,7 @@ function formatDate(value) {
 
 export default function AdminOrdersPage() {
   const [authed, setAuthed] = useState(sessionStorage.getItem('qmg_admin') === '1')
+  const [askConfirm, confirmDialog] = useConfirm()
   const [orders, setOrders] = useState([])
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(false)
@@ -56,7 +57,7 @@ export default function AdminOrdersPage() {
     setError('')
     try {
       await checkApiHealth()
-      const res = await fetch(`${API}/api/orders`, { headers: adminHeaders() })
+      const res = await adminFetch(`${API}/api/orders`, { headers: adminHeaders() })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data = await res.json()
       setOrders(Array.isArray(data) ? data : [])
@@ -68,7 +69,7 @@ export default function AdminOrdersPage() {
 
   async function loadProducts() {
     try {
-      const res = await fetch(`${API}/api/products`, { headers: adminHeaders() })
+      const res = await adminFetch(`${API}/api/products`, { headers: adminHeaders() })
       if (!res.ok) return
       const data = await res.json()
       setProducts(Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []))
@@ -134,11 +135,16 @@ export default function AdminOrdersPage() {
   async function handleStatus(order, nextStatus) {
     if (!order) return
     if (nextStatus === 'cancelled') {
-      if (!confirm('Hủy đơn hàng này? Hủy đơn sẽ khôi phục tồn kho của các sản phẩm trong đơn.')) return
+      if (!(await askConfirm({
+        title: 'Hủy đơn hàng?',
+        message: 'Hủy đơn sẽ khôi phục tồn kho của các sản phẩm trong đơn.',
+        confirmLabel: 'Hủy đơn',
+        danger: true,
+      }))) return
     }
     setUpdating(true)
     try {
-      const res = await fetch(`${API}/api/orders/${order.id}`, {
+      const res = await adminFetch(`${API}/api/orders/${order.id}`, {
         method: 'PATCH',
         headers: adminHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ status: nextStatus }),
@@ -165,6 +171,7 @@ export default function AdminOrdersPage() {
     return (
       <div className="min-h-screen bg-gray-50">
         <AdminNav title="📋 Đơn Hàng" />
+        {confirmDialog}
         <div className="max-w-4xl mx-auto p-6 mt-3">
           <button onClick={() => setSelected(null)} className="text-sm text-primary font-semibold hover:underline mb-4">← Quay lại danh sách</button>
           <div className="bg-white rounded-2xl shadow-sm p-6 space-y-6">
@@ -243,6 +250,7 @@ export default function AdminOrdersPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <AdminNav title="📋 Đơn Hàng" />
+      {confirmDialog}
       <div className="max-w-6xl mx-auto p-6 mt-3">
         <div className="flex items-center justify-between mb-5 mt-3 flex-wrap gap-3">
           <div className="flex gap-2 flex-wrap">
