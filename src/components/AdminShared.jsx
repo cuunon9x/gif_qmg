@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 
-export const API = import.meta.env.VITE_API_URL || 'https://admin-qmg-781411027770.asia-southeast1.run.app'
+export const API = import.meta.env.VITE_API_URL || 'https://api.dienmayqmg.com'
 
 // Admin requests go through adminFetch so the session cookie is sent
 // (cross-origin: admin UI on dienmayqmg.com, API on *.run.app). A 401 means

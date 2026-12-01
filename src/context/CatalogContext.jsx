@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
-const API_BASE = import.meta.env.VITE_API_URL || 'https://admin-qmg-781411027770.asia-southeast1.run.app'
+const API_BASE = import.meta.env.VITE_API_URL || 'https://api.dienmayqmg.com'
 
 function apiHeaders(extra = {}) {
   return {
