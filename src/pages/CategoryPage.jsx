@@ -67,6 +67,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
       .map((b) => ({
         id: b.slug,
         label: b.label,
+        image: b.image,
         count: allProducts.filter((p) => p.category === b.slug).length,
       }))
   }, [isParent, subcategories, category, allProducts])

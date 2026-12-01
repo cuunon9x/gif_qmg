@@ -89,12 +89,38 @@ function OptionList({ name, options, value, onChange }) {
             onChange={() => onChange(o.id)}
             className="h-5 w-5 shrink-0 accent-primary"
           />
-          <span className="min-w-0">
-            {o.label}
-            {o.count !== undefined && <span className="text-gray-400"> ({o.count})</span>}
-          </span>
+          <OptionContent option={o} />
         </label>
       ))}
     </div>
+  )
+}
+
+/**
+ * One filter option's label: a brand logo image when the option has one
+ * (subcategory `image`, uploaded in /admin/categories), the text label
+ * otherwise. A broken logo falls back to text so the row never goes blank.
+ */
+function OptionContent({ option: o }) {
+  const [imgError, setImgError] = useState(false)
+  if (o.image && !imgError) {
+    return (
+      <span className="flex min-w-0 items-center">
+        <img
+          src={o.image}
+          alt={o.label}
+          loading="lazy"
+          onError={() => setImgError(true)}
+          className="h-6 max-w-[140px] object-contain"
+        />
+        {o.count !== undefined && <span className="ml-1.5 shrink-0 text-gray-400">({o.count})</span>}
+      </span>
+    )
+  }
+  return (
+    <span className="min-w-0">
+      {o.label}
+      {o.count !== undefined && <span className="text-gray-400"> ({o.count})</span>}
+    </span>
   )
 }
