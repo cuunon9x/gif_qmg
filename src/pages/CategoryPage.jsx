@@ -29,11 +29,10 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
   // defaults are omitted, so a clean category URL stays clean and every
   // filtered view is shareable and Back-button friendly.
   const sort = searchParams.get('sort') || 'featured'
-  const brand = isParent ? (searchParams.get('brand') || 'all') : 'all'
   const band = searchParams.get('price') || 'all'
   const hp = searchParams.get('hp') || 'all'
   const inverter = searchParams.get('inverter') === '1'
-  const values = { sort, brand, band, hp, inverter }
+  const values = { sort, band, hp, inverter }
 
   const update = (patch) => {
     const next = new URLSearchParams(searchParams)
@@ -51,41 +50,39 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
   // Clear all filters, keep the sort (Festivo's clearAll).
   const clearAll = () => {
     const next = new URLSearchParams(searchParams)
-    next.delete('brand')
     next.delete('price')
     next.delete('hp')
     next.delete('inverter')
     setSearchParams(next)
   }
 
-  // Brands of this parent category, with product counts (0 included, so an
-  // empty brand shows as "Daikin (0)" instead of silently disappearing).
+  // Brands of this parent category, for the top logo row (kiểu FPT Shop):
+  // only brands with a logo image are shown; a brand without a logo is
+  // simply not in the row. On a brand (sub) page the row is hidden.
   const brands = useMemo(() => {
     if (!isParent) return []
     return subcategories
-      .filter((s) => s.parentSlug === category)
+      .filter((s) => s.parentSlug === category && s.image)
       .map((b) => ({
         id: b.slug,
         label: b.label,
         image: b.image,
-        count: allProducts.filter((p) => p.category === b.slug).length,
       }))
-  }, [isParent, subcategories, category, allProducts])
+  }, [isParent, subcategories, category])
 
   const hpOpts = useMemo(() => hpOptions(allProducts), [allProducts])
   const showInverter = useMemo(() => allProducts.some(hasInverter), [allProducts])
 
   const filtered = useMemo(
-    () => filterProducts(allProducts, { brand, band, hp, inverter }),
-    [allProducts, brand, band, hp, inverter],
+    () => filterProducts(allProducts, { band, hp, inverter }),
+    [allProducts, band, hp, inverter],
   )
   const displayed = useMemo(() => applySort(filtered, sort), [filtered, sort])
 
-  const activeCount = (brand !== 'all' ? 1 : 0) + (band !== 'all' ? 1 : 0) + (hp !== 'all' ? 1 : 0) + (inverter ? 1 : 0)
+  const activeCount = (band !== 'all' ? 1 : 0) + (hp !== 'all' ? 1 : 0) + (inverter ? 1 : 0)
   const hasActiveFilter = activeCount > 0
 
   const activeChips = [
-    ...(brand !== 'all' ? [{ label: brands.find((b) => b.id === brand)?.label || brand, remove: () => update({ brand: 'all' }) }] : []),
     ...(band !== 'all' ? [{ label: BANDS.find((b) => b.id === band)?.label || band, remove: () => update({ band: 'all' }) }] : []),
     ...(hp !== 'all' ? [{ label: hpOpts.find((h) => h.id === hp)?.label || `${hp} HP`, remove: () => update({ hp: 'all' }) }] : []),
     ...(inverter ? [{ label: 'Inverter', remove: () => update({ inverter: false }) }] : []),
@@ -124,6 +121,31 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
         </div>
       </div>
 
+      {/* Brand logo row — kiểu FPT Shop: hàng logo trên đầu trang danh mục,
+          mỗi logo là một link tới trang riêng của hãng đó. Chỉ hiện ở trang
+          danh mục cha (ở trang hãng thì ẩn, giống FPT). */}
+      {isParent && brands.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 pt-6 lg:pt-8">
+          <div className="flex flex-wrap gap-3 sm:gap-4">
+            {brands.map((b) => (
+              <Link
+                key={b.id}
+                to={`/${category}/${b.id}`}
+                aria-label={b.label}
+                className="flex h-[50px] w-[130px] items-center justify-center rounded-lg border border-gray-200 bg-white transition-colors hover:border-primary"
+              >
+                <img
+                  src={b.image}
+                  alt={b.label}
+                  loading="lazy"
+                  className="max-h-7 max-w-[76px] object-contain"
+                />
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="max-w-7xl mx-auto px-4 py-6 lg:py-10 flex items-start gap-6">
         {/* Filter sidebar — desktop only (Festivo: sticky card, own scroll) */}
         <aside aria-label="Bộ lọc" className="hidden lg:block w-60 shrink-0 sticky top-[92px] max-h-[calc(100vh-108px)] overflow-y-auto rounded-2xl border border-gray-100 bg-white p-5">
@@ -131,9 +153,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
           <CategoryFilterGroups
             values={values}
             update={update}
-            brands={brands}
             hpOptions={hpOpts}
-            showBrand={isParent}
             showInverter={showInverter}
             idPrefix="d"
           />
@@ -265,9 +285,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
         values={values}
         update={update}
         clearAll={clearAll}
-        brands={brands}
         hpOptions={hpOpts}
-        showBrand={isParent}
         showInverter={showInverter}
         resultCount={displayed.length}
       />

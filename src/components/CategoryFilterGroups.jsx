@@ -3,25 +3,17 @@ import { BANDS } from '../lib/categoryFilters'
 
 /**
  * Filter groups shared by the desktop sidebar and the mobile sheet
- * (Festivo's FilterControls pattern): Hãng · Mức giá · Công suất · Inverter.
+ * (Festivo's FilterControls pattern): Mức giá · Công suất · Inverter.
+ * (The Hãng group was removed 2026-12-01: brands moved to a top logo row
+ * on the category page, kiểu FPT Shop, instead of a filter group.)
  * Each group is a collapsible accordion, open by default. `values` is the
- * URL-derived filter state ({ sort, brand, band, hp, inverter }) and
- * `update` writes a patch of it. `idPrefix` ("d" / "m") keeps the radio
- * groups distinct when sidebar and sheet are mounted at once.
+ * URL-derived filter state ({ sort, band, hp, inverter }) and `update`
+ * writes a patch of it. `idPrefix` ("d" / "m") keeps the radio groups
+ * distinct when sidebar and sheet are mounted at once.
  */
-export default function CategoryFilterGroups({ values, update, brands, hpOptions, showBrand, showInverter, idPrefix }) {
+export default function CategoryFilterGroups({ values, update, hpOptions, showInverter, idPrefix }) {
   return (
     <div className="flex flex-col">
-      {showBrand && brands.length > 0 && (
-        <Group title="Hãng">
-          <OptionList
-            name={`${idPrefix}-brand`}
-            options={[{ id: 'all', label: 'Tất cả hãng' }, ...brands]}
-            value={values.brand}
-            onChange={(v) => update({ brand: v })}
-          />
-        </Group>
-      )}
       <Group title="Mức giá">
         <OptionList
           name={`${idPrefix}-price`}
@@ -89,38 +81,9 @@ function OptionList({ name, options, value, onChange }) {
             onChange={() => onChange(o.id)}
             className="h-5 w-5 shrink-0 accent-primary"
           />
-          <OptionContent option={o} />
+          <span className="min-w-0">{o.label}</span>
         </label>
       ))}
     </div>
-  )
-}
-
-/**
- * One filter option's label: a brand logo image when the option has one
- * (subcategory `image`, uploaded in /admin/categories), the text label
- * otherwise. A broken logo falls back to text so the row never goes blank.
- */
-function OptionContent({ option: o }) {
-  const [imgError, setImgError] = useState(false)
-  if (o.image && !imgError) {
-    return (
-      <span className="flex min-w-0 items-center">
-        <img
-          src={o.image}
-          alt={o.label}
-          loading="lazy"
-          onError={() => setImgError(true)}
-          className="h-8 w-32 object-contain"
-        />
-        {o.count !== undefined && <span className="ml-1.5 shrink-0 text-gray-400">({o.count})</span>}
-      </span>
-    )
-  }
-  return (
-    <span className="min-w-0">
-      {o.label}
-      {o.count !== undefined && <span className="text-gray-400"> ({o.count})</span>}
-    </span>
   )
 }

@@ -17,9 +17,7 @@ export default function CategoryFilterSheet({
   values,
   update,
   clearAll,
-  brands,
   hpOptions,
-  showBrand,
   showInverter,
   resultCount,
 }) {
@@ -105,9 +103,7 @@ export default function CategoryFilterSheet({
           <CategoryFilterGroups
             values={values}
             update={update}
-            brands={brands}
             hpOptions={hpOptions}
-            showBrand={showBrand}
             showInverter={showInverter}
             idPrefix="m"
           />
