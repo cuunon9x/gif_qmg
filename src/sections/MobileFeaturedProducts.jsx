@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { useCatalog } from '../context/CatalogContext'
 import ProductCard from '../components/ProductCard'
+import { saleInfo } from '../lib/search'
 
 export default function MobileFeaturedProducts() {
   const { products, loading } = useCatalog()
-  const featured = products.filter(p => p.featured).slice(0, 3)
+  const featured = products.filter(p => p.featured && saleInfo(p).discount <= 0).slice(0, 3)
 
   return (
     <section className="sm:hidden py-10 bg-white border-b border-gray-100">

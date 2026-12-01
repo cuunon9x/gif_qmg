@@ -52,7 +52,7 @@ function handleAdd(e) {
   return (
     <div className={`card-shimmer group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg border border-gray-100 hover:-translate-y-1 transition-all duration-300 ${className}`}>
       {/* Image */}
-      <Link to={`/san-pham/${slug}`} className="block relative overflow-hidden aspect-[3/2] sm:aspect-[4/3] bg-gray-50">
+      <Link to={`/san-pham/${slug}`} className="block relative overflow-hidden aspect-[4/3] bg-gray-50">
         <img
           src={primaryImage}
           alt={name}
