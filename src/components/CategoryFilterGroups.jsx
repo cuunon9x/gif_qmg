@@ -111,7 +111,7 @@ function OptionContent({ option: o }) {
           alt={o.label}
           loading="lazy"
           onError={() => setImgError(true)}
-          className="h-6 max-w-[140px] object-contain"
+          className="h-8 w-32 object-contain"
         />
         {o.count !== undefined && <span className="ml-1.5 shrink-0 text-gray-400">({o.count})</span>}
       </span>
