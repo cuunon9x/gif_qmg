@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import ProductCard from '../components/ProductCard'
@@ -71,6 +71,33 @@ export default function ProductDetailPage({ onCartOpen }) {
     return vs[0]?.id || ''
   })
   const [addedMsg, setAddedMsg] = useState(false)
+  const [lightboxIndex, setLightboxIndex] = useState(null)
+  const lightboxTouchX = useRef(null)
+
+  function lightboxGo(delta) {
+    const imgs = Array.isArray(product?.images)
+      ? product.images.filter(Boolean)
+      : (product?.image ? [product.image] : [])
+    if (!imgs.length || lightboxIndex === null) return
+    const next = (lightboxIndex + delta + imgs.length) % imgs.length
+    setLightboxIndex(next)
+    setActiveImg(next)
+  }
+
+  useEffect(() => {
+    if (lightboxIndex === null) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setLightboxIndex(null)
+      else if (e.key === 'ArrowLeft') lightboxGo(-1)
+      else if (e.key === 'ArrowRight') lightboxGo(1)
+    }
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [lightboxIndex])
   const [relRef, relIn] = useInView()
   const { add, buildCartKey } = useCart()
   const navigate = useNavigate()
@@ -218,7 +245,7 @@ export default function ProductDetailPage({ onCartOpen }) {
               </div>
             )}
 
-            <div className="rounded-2xl overflow-hidden aspect-square bg-gray-50 mb-3">
+            <div className="relative rounded-2xl overflow-hidden aspect-square bg-gray-50 mb-3">
               {mediaTab === 'video' && videos[activeVid] ? (
                 <video
                   key={`video-${activeVid}`}
@@ -230,8 +257,19 @@ export default function ProductDetailPage({ onCartOpen }) {
                 <img
                   src={images[activeImg]}
                   alt={product.name}
-                  className="w-full h-full object-cover"
+                  onClick={() => setLightboxIndex(activeImg)}
+                  className="w-full h-full object-cover cursor-zoom-in"
                 />
+              )}
+              {mediaTab === 'images' && images.length > 0 && (
+                <button
+                  type="button"
+                  aria-label="Xem toàn màn hình"
+                  onClick={() => setLightboxIndex(activeImg)}
+                  className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/50 text-white text-base flex items-center justify-center hover:bg-black/70 transition-colors"
+                >
+                  ⛶
+                </button>
               )}
             </div>
 
@@ -499,6 +537,58 @@ export default function ProductDetailPage({ onCartOpen }) {
         onAddToCart={handleAddToCart}
         onBuyNow={handleBuyNow}
       />
+      {lightboxIndex !== null && images.length > 0 && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/95 flex items-center justify-center"
+          onClick={() => setLightboxIndex(null)}
+          onTouchStart={(e) => { lightboxTouchX.current = e.touches[0].clientX }}
+          onTouchEnd={(e) => {
+            if (lightboxTouchX.current === null) return
+            const dx = e.changedTouches[0].clientX - lightboxTouchX.current
+            lightboxTouchX.current = null
+            if (dx > 50) lightboxGo(-1)
+            else if (dx < -50) lightboxGo(1)
+          }}
+        >
+          <button
+            type="button"
+            aria-label="Đóng"
+            onClick={() => setLightboxIndex(null)}
+            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 text-white text-lg flex items-center justify-center hover:bg-white/20 transition-colors"
+          >
+            ✕
+          </button>
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Ảnh trước"
+                onClick={(e) => { e.stopPropagation(); lightboxGo(-1) }}
+                className="absolute left-2 sm:left-4 w-10 h-10 rounded-full bg-white/10 text-white text-2xl flex items-center justify-center hover:bg-white/20 transition-colors"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                aria-label="Ảnh sau"
+                onClick={(e) => { e.stopPropagation(); lightboxGo(1) }}
+                className="absolute right-2 sm:right-4 w-10 h-10 rounded-full bg-white/10 text-white text-2xl flex items-center justify-center hover:bg-white/20 transition-colors"
+              >
+                ›
+              </button>
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/10 text-white text-xs font-semibold px-3 py-1.5 rounded-full">
+                {lightboxIndex + 1} / {images.length}
+              </div>
+            </>
+          )}
+          <img
+            src={images[lightboxIndex]}
+            alt={product.name}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[85vh] max-w-[94vw] object-contain"
+          />
+        </div>
+      )}
     </main>
   )
 }
