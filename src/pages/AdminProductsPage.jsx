@@ -12,7 +12,7 @@ import {
   checkApiHealth,
 } from "../components/AdminShared";
 import { displayPrice, formatVND } from "../lib/price";
-import { SHARED_SPEC_FIELDS, VARIANT_SPEC_FIELDS, cleanSpecValues } from "../lib/compareSpecs";
+import { SHARED_SPEC_FIELDS, VARIANT_SPEC_FIELDS, cleanSpecValues, getSpecFields } from "../lib/compareSpecs";
 
 // Removed hardcoded PRODUCT_CATS — now uses dynamic subcategories from API
 
@@ -407,6 +407,10 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
   const specVariantLabel = variantLabels.includes(specVariant)
     ? specVariant
     : (variantLabels[0] || "");
+  // Structured-spec fields depend on the product type (parent category):
+  // only may-lanh has a field set so far; other categories show no
+  // structured-spec section until their own set is defined.
+  const specFields = getSpecFields(form._parentSlug);
   const inp =
     "w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary";
   const label = "block text-xs font-semibold text-gray-600 mb-1";
@@ -637,10 +641,11 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
             />
             <p className="text-[11px] text-gray-400 mt-1">Mỗi dòng: tên | giá | giá gốc | tổng suất sale | đã lấy. Ví dụ: 1 HP | 7900000 | 8900000 | 5 | 2. Các cột sale cuối có thể bỏ trống; nếu biến thể không có sale riêng thì dùng sale chung của sản phẩm (mục Khuyến mãi / Sale).</p>
           </div>
+          {specFields.shared.length > 0 && (
           <div className="sm:col-span-2">
             <label className={label}>Thông số chung (dùng cho so sánh)</label>
             <div className="grid grid-cols-2 gap-3">
-              {SHARED_SPEC_FIELDS.map((f) => (
+              {specFields.shared.map((f) => (
                 <div key={f.key}>
                   <label className="block text-[11px] font-semibold text-gray-500 mb-1">{f.label}</label>
                   <input
@@ -654,6 +659,7 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
             </div>
             <p className="text-[11px] text-gray-400 mt-1">Thông số chung cho mọi loại của sản phẩm này (cùng gas, cùng bảo hành...). Để trống ô nào chưa có số liệu — bảng so sánh sẽ để trống ô đó. Nhập số thật từ catalogue / tem máy, không ước lượng.</p>
           </div>
+          )}
           <div className="sm:col-span-2">
             <label className={label}>Thông số kỹ thuật theo loại (tùy chọn)</label>
             {variantLabels.length === 0 ? (
@@ -680,9 +686,11 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
                   onChange={(e) => set("variantSpecs", { ...(form.variantSpecs || {}), [specVariantLabel]: e.target.value })}
                 />
                 <p className="text-[11px] text-gray-400 mt-1">Thông số riêng của loại {specVariantLabel || "…"} — cùng định dạng như mô tả: mỗi thông số một dòng, bắt đầu bằng "- ". Khi khách chọn loại này trên trang chi tiết, web hiện đúng thông số này thay cho mô tả chung. Để trống thì loại đó vẫn hiển thị mô tả chung của sản phẩm.</p>
+                {specFields.variant.length > 0 && (
+                <>
                 <p className="text-xs font-semibold text-gray-600 mt-3 mb-2">Thông số có cấu trúc của loại {specVariantLabel || "…"} (dùng cho bảng so sánh)</p>
                 <div className="grid grid-cols-2 gap-3">
-                  {VARIANT_SPEC_FIELDS.map((f) => (
+                  {specFields.variant.map((f) => (
                     <div key={f.key}>
                       <label className="block text-[11px] font-semibold text-gray-500 mb-1">{f.label}</label>
                       <input
@@ -694,6 +702,8 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
                     </div>
                   ))}
                 </div>
+                </>
+                )}
               </>
             )}
           </div>

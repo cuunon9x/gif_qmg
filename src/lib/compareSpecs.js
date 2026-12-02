@@ -14,6 +14,14 @@
 // This is the single source of truth for the field set: the admin form
 // (AdminProductsPage) renders inputs from it, and the comparison page
 // will render its table rows from it.
+//
+// IMPORTANT (02/12/2026): these fields are AIR-CONDITIONER specific.
+// Other product types (TV, fridge, washer, home appliances) MUST get
+// their own field set — never reuse the AC fields for them. Field sets
+// are registered per parent category in SPEC_FIELD_SETS below; the admin
+// form looks the set up by the product's parent category
+// (getSpecFields), so a TV product simply shows no structured-spec
+// section until its own set is defined.
 
 export const SHARED_SPEC_FIELDS = [
   { key: 'type', label: 'Loại máy', placeholder: 'Máy lạnh Inverter 1 chiều' },
@@ -32,6 +40,21 @@ export const VARIANT_SPEC_FIELDS = [
   { key: 'sizeIndoor', label: 'Kích thước dàn lạnh', placeholder: '779 × 290 × 209 mm' },
   { key: 'sizeOutdoor', label: 'Kích thước dàn nóng', placeholder: '780 × 542 × 290 mm' },
 ]
+
+// Field sets by parent-category slug. Add one entry per product type
+// when that type gets structured specs (e.g. 'tivi', 'tu-lanh',
+// 'may-giat', 'gia-dung'); a category with no entry gets no
+// structured-spec fields in the admin form and no spec rows in the
+// comparison table.
+export const SPEC_FIELD_SETS = {
+  'may-lanh': { shared: SHARED_SPEC_FIELDS, variant: VARIANT_SPEC_FIELDS },
+}
+
+// Field set for a product's parent category ('may-lanh', 'tivi', ...).
+// Returns { shared: [], variant: [] } for categories without a set.
+export function getSpecFields(parentSlug) {
+  return SPEC_FIELD_SETS[parentSlug] || { shared: [], variant: [] }
+}
 
 // Keep only non-empty trimmed strings, limited to the known fields,
 // so Firestore stores exactly what was entered and nothing else.
