@@ -5,7 +5,6 @@ import { CatalogProvider } from './context/CatalogContext'
 import { CompareProvider, useCompare } from './context/CompareContext'
 import CompareTray from './components/CompareTray'
 import ComparePage from './pages/ComparePage'
-import AdminApplyStructuredSpecsPage from './pages/AdminApplyStructuredSpecs'
 import Navbar from './components/Navbar'
 import SeoHead from './components/SeoHead'
 import Footer from './components/Footer'
@@ -67,7 +66,6 @@ export function Layout() {
         <Route path="/admin/sale-banner" element={<AdminSaleBannerPage />} />
         <Route path="/tim-kiem" element={<SearchPage />} />
         <Route path="/so-sanh" element={<ComparePage />} />
-        <Route path="/admin/apply-structured-specs" element={<AdminApplyStructuredSpecsPage />} />
         <Route path="/cong-trinh-da-thi-cong" element={<ProjectsPage />} />
         <Route path="/tin-tuc" element={<NewsPage />} />
         <Route path="/tin-tuc/:slug" element={<ArticlePage />} />
