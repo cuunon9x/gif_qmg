@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCatalog } from '../context/CatalogContext'
 import { useCart } from '../context/CartContext'
@@ -19,6 +19,14 @@ import { displayPrice, discountPercent, formatSoldCount, formatVND } from '../li
 // "—" (no data entered yet — never invented).
 // Max 3 products, min 2 (enforced by the tray); same parent category
 // only — a column from another category is dropped.
+//
+// Mobile (< md) follows FPT Shop's mobile compare page, NOT a scrolling
+// table: product cards sit side by side (2–3 columns, no horizontal
+// scroll), spec rows are stacked — label on its own line with a dashed
+// rule, values in columns below — the two spec groups switch via tabs
+// ("Thông số nổi bật" / "Thông tin chi tiết"), and once the product
+// cards scroll under the fixed navbar a compact bar (prices + checkbox
+// + tabs) sticks to the top. Desktop (md+) keeps the table.
 
 function fieldLabel(fields, key) {
   return fields.find((f) => f.key === key)?.label || key
@@ -37,6 +45,32 @@ function capacityText(col) {
   return btu ? `${label} – ${btu} BTU` : label
 }
 
+// One spec row on mobile: label on its own line (bold + dashed rule),
+// values in a grid below — FPT mobile style.
+function MobileSpecRow({ label, columns, get }) {
+  return (
+    <div className="py-3 border-b border-gray-100 last:border-b-0">
+      <div className="flex items-baseline gap-2">
+        <span className="font-bold text-gray-800 text-sm shrink-0">{label}</span>
+        <span className="flex-1 border-b border-dashed border-gray-300" />
+      </div>
+      <div
+        className="grid gap-2 mt-1.5"
+        style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}
+      >
+        {columns.map((col) => {
+          const v = get(col)
+          return (
+            <div key={col.product.slug} className="text-sm text-gray-800 break-words">
+              {v || <span className="text-gray-300">—</span>}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 export default function ComparePage() {
   const { products, subcategories, loading } = useCatalog()
   const { items: trayItems, setItems } = useCompare()
@@ -46,6 +80,11 @@ export default function ComparePage() {
   const sp = searchParams.get('sp') || ''
   const [diffOnly, setDiffOnly] = useState(false)
   const [addedSlug, setAddedSlug] = useState('')
+  // Mobile (FPT style): active spec tab + compact sticky header.
+  const [activeTab, setActiveTab] = useState('highlight')
+  const [showSticky, setShowSticky] = useState(false)
+  const [openGroups, setOpenGroups] = useState({ goods: true, specs: true })
+  const cardsRef = useRef(null)
 
   const bySlug = useMemo(() => new Map((products || []).map((p) => [p.slug, p])), [products])
   const parentOf = useMemo(() => {
@@ -92,6 +131,22 @@ export default function ComparePage() {
     if (canonical !== sp) navigate(`/so-sanh?sp=${canonical}`, { replace: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp, columns.length])
+
+  // Mobile: show the compact sticky header (prices + checkbox + tabs)
+  // once the product cards have scrolled under the fixed navbar
+  // (navbar is h-16). The bar itself is md:hidden, so this is a no-op
+  // on desktop.
+  useEffect(() => {
+    if (!columns.length) return
+    const onScroll = () => {
+      const el = cardsRef.current
+      if (!el) return
+      setShowSticky(el.getBoundingClientRect().bottom <= 64)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [columns.length])
 
   const changeVariant = (colIndex, nextVariantId) => {
     const next = columns.map((col, i) => ({
@@ -148,6 +203,19 @@ export default function ComparePage() {
     { key: 'rating', label: 'Đánh giá', get: (c) => (Number(c.product?.rating) > 0 ? `★ ${Number(c.product.rating).toFixed(1)}` : '') },
     { key: 'sold', label: 'Đã bán', get: (c) => formatSoldCount(c.product?.soldCount) },
   ]
+  // Mobile detail tab groups (FPT: collapsible grey section headers).
+  const detailGroups = [
+    {
+      key: 'goods',
+      title: 'Thông tin hàng hóa',
+      rows: detailRows.filter((r) => ['model', 'gas', 'origin', 'warranty', 'brand', 'rating', 'sold'].includes(r.key)),
+    },
+    {
+      key: 'specs',
+      title: 'Thông số vận hành',
+      rows: detailRows.filter((r) => ['power', 'noise', 'sizeIndoor', 'sizeOutdoor'].includes(r.key)),
+    },
+  ]
 
   const visibleRows = (rows) => {
     if (!diffOnly) return rows
@@ -156,6 +224,36 @@ export default function ComparePage() {
       return new Set(values).size > 1
     })
   }
+
+  // Shared controls, rendered twice on mobile (in-flow + sticky bar).
+  const diffCheckbox = (
+    <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer select-none">
+      <input type="checkbox" checked={diffOnly} onChange={(e) => setDiffOnly(e.target.checked)} className="w-4 h-4 accent-primary" />
+      Chỉ xem điểm khác biệt
+    </label>
+  )
+  const specTabs = (
+    <>
+      <button
+        type="button"
+        onClick={() => setActiveTab('highlight')}
+        className={`flex-1 py-2.5 text-center text-sm font-bold border-b-2 ${
+          activeTab === 'highlight' ? 'text-red-600 border-red-600' : 'text-gray-500 border-transparent'
+        }`}
+      >
+        Thông số nổi bật
+      </button>
+      <button
+        type="button"
+        onClick={() => setActiveTab('detail')}
+        className={`flex-1 py-2.5 text-center text-sm font-bold border-b-2 ${
+          activeTab === 'detail' ? 'text-red-600 border-red-600' : 'text-gray-500 border-transparent'
+        }`}
+      >
+        Thông tin chi tiết
+      </button>
+    </>
+  )
 
   if (!columns.length) {
     if (loading && !products.length) {
@@ -182,18 +280,165 @@ export default function ComparePage() {
 
   return (
     <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-24 pb-6">
-      <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
+      {/* Desktop header: title + add link + diff checkbox on one row */}
+      <div className="hidden md:flex items-center justify-between flex-wrap gap-3 mb-4">
         <h1 className="text-xl sm:text-2xl font-bold text-gray-800">So sánh sản phẩm ({columns.length})</h1>
         <div className="flex items-center gap-4">
           <Link to="/may-lanh" className="text-sm font-semibold text-primary hover:underline whitespace-nowrap">＋ Thêm sản phẩm</Link>
-          <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer select-none">
-            <input type="checkbox" checked={diffOnly} onChange={(e) => setDiffOnly(e.target.checked)} className="w-4 h-4 accent-primary" />
-            Chỉ xem điểm khác biệt
-          </label>
+          {diffCheckbox}
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200">
+      {/* Mobile header (FPT): title + add link; checkbox moves below the cards */}
+      <div className="md:hidden flex items-center justify-between gap-3 mb-3">
+        <h1 className="text-xl font-bold text-gray-800">So sánh sản phẩm ({columns.length})</h1>
+        <Link to="/may-lanh" className="text-sm font-semibold text-primary hover:underline whitespace-nowrap">＋ Thêm sản phẩm</Link>
+      </div>
+
+      {/* ---- Mobile layout (FPT style) ---- */}
+      <div className="md:hidden">
+        {/* Product cards side by side, no horizontal scroll */}
+        <div
+          ref={cardsRef}
+          className="grid gap-3"
+          style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}
+        >
+          {columns.map((col, i) => {
+            const { product, variant } = col
+            const priceNum = Number(variant?.priceNum) || Number(product?.priceNum) || 0
+            const originalNum = Number(variant?.originalPriceNum) || Number(product?.originalPriceNum) || 0
+            const variants = Array.isArray(product.variants) ? product.variants : []
+            return (
+              <div key={product.slug} className="relative bg-white rounded-xl border border-gray-200 p-2.5">
+                <button
+                  type="button"
+                  aria-label={`Xóa ${product.name} khỏi so sánh`}
+                  onClick={() => removeColumn(i)}
+                  className="absolute top-2 right-2 z-10 text-gray-400 hover:text-red-600 font-bold px-1 bg-white/80 rounded"
+                >
+                  ✕
+                </button>
+                <Link to={`/san-pham/${product.slug}`}>
+                  <img src={product.image} alt={product.name} className="w-full aspect-square object-cover rounded-lg bg-gray-50" />
+                  <span className="block font-semibold text-gray-800 text-sm leading-snug mt-2 line-clamp-2">{product.name}</span>
+                </Link>
+                <div className="mt-1.5">
+                  <div className="text-gray-900 font-bold">{displayPrice({ ...product, priceNum })}</div>
+                  {originalNum > priceNum && (
+                    <div className="text-xs text-gray-400 line-through">{formatVND(originalNum)}</div>
+                  )}
+                </div>
+                {variants.length > 1 && (
+                  <select
+                    value={col.variantId}
+                    onChange={(e) => changeVariant(i, e.target.value)}
+                    className="mt-2 w-full border border-gray-300 rounded-lg px-2 py-1.5 text-xs outline-none focus:ring-2 focus:ring-primary/30 bg-white"
+                    aria-label={`Chọn loại cho ${product.name}`}
+                  >
+                    {variants.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.label} — {displayPrice({ ...product, priceNum: Number(v.priceNum) || 0 })}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  type="button"
+                  onClick={() => addColumnToCart(col)}
+                  className={`mt-2 w-full font-bold py-2 rounded-lg text-sm transition-colors ${
+                    addedSlug === product.slug ? 'bg-green-500 text-white' : 'bg-red-600 text-white hover:bg-red-700'
+                  }`}
+                >
+                  {addedSlug === product.slug ? '✓ Đã thêm vào giỏ' : 'Thêm vào giỏ'}
+                </button>
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="flex justify-center mt-3 mb-1">{diffCheckbox}</div>
+        <div className="flex border-b border-gray-200">{specTabs}</div>
+
+        {activeTab === 'highlight' ? (
+          <>
+            <div className="bg-red-600 text-white font-bold px-3 py-2.5 flex items-center gap-2 mt-3 rounded-t-lg">
+              <span>✦</span> Thông số nổi bật
+            </div>
+            <div className="px-1">
+              {visibleRows(highlightRows).map((row) => (
+                <MobileSpecRow key={row.key} label={row.label} columns={columns} get={row.get} />
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="mt-3">
+            {detailGroups.map((group) => {
+              const rows = visibleRows(group.rows)
+              if (!rows.length) return null
+              const open = openGroups[group.key]
+              return (
+                <div key={group.key} className="mb-3">
+                  <button
+                    type="button"
+                    onClick={() => setOpenGroups((o) => ({ ...o, [group.key]: !o[group.key] }))}
+                    className="w-full flex items-center justify-between bg-gray-100 px-3 py-3 font-bold text-gray-800 text-base rounded-t-lg"
+                  >
+                    {group.title}
+                    <span className={`inline-block transition-transform ${open ? 'rotate-180' : ''}`}>⌄</span>
+                  </button>
+                  {open && (
+                    <div className="px-1">
+                      {rows.map((row) => (
+                        <MobileSpecRow key={row.key} label={row.label} columns={columns} get={row.get} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Mobile compact sticky bar: prices + checkbox + tabs, shown once
+          the product cards scroll under the navbar (FPT mobile). */}
+      {showSticky && (
+        <div className="md:hidden fixed top-16 inset-x-0 z-40 bg-white shadow-md border-b border-gray-200">
+          <div
+            className="grid gap-2 px-3 pt-2"
+            style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}
+          >
+            {columns.map((col, i) => {
+              const { product, variant } = col
+              const priceNum = Number(variant?.priceNum) || Number(product?.priceNum) || 0
+              const originalNum = Number(variant?.originalPriceNum) || Number(product?.originalPriceNum) || 0
+              return (
+                <div key={product.slug} className="flex items-start justify-between gap-1 min-w-0">
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-gray-900 truncate">{displayPrice({ ...product, priceNum })}</div>
+                    {originalNum > priceNum && (
+                      <div className="text-[11px] text-gray-400 line-through truncate">{formatVND(originalNum)}</div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Xóa ${product.name} khỏi so sánh`}
+                    onClick={() => removeColumn(i)}
+                    className="text-gray-400 hover:text-red-600 font-bold px-1 shrink-0"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+          <div className="flex justify-center py-1.5">{diffCheckbox}</div>
+          <div className="flex border-t border-gray-100 px-3">{specTabs}</div>
+        </div>
+      )}
+
+      {/* ---- Desktop table (unchanged) ---- */}
+      <div className="hidden md:block overflow-x-auto rounded-xl border border-gray-200">
         <table className="w-full min-w-[680px] border-collapse bg-white text-sm">
           <thead>
             <tr className="align-top">
