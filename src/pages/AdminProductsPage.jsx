@@ -12,6 +12,7 @@ import {
   checkApiHealth,
 } from "../components/AdminShared";
 import { displayPrice, formatVND } from "../lib/price";
+import { SHARED_SPEC_FIELDS, VARIANT_SPEC_FIELDS, cleanSpecValues } from "../lib/compareSpecs";
 
 // Removed hardcoded PRODUCT_CATS — now uses dynamic subcategories from API
 
@@ -37,8 +38,9 @@ const EMPTY_PRODUCT = {
   description: "",
   variants: "",
   variantSpecs: {},
-  tags: "",
-};
+  sharedSpecs: {},
+  variantStructuredSpecs: {},
+  tags: "", };
 
 function toProductForm(p) {
   const imgs = Array.isArray(p.images) ? p.images.filter(Boolean) : []
@@ -91,6 +93,17 @@ function toProductForm(p) {
           return acc;
         }, {})
       : {},
+    // Structured specs for comparison (Mục 3.15 doc): shared fields live
+    // on the product, capacity-dependent fields on each variant.
+    sharedSpecs: cleanSpecValues(p.sharedSpecs, SHARED_SPEC_FIELDS),
+    variantStructuredSpecs: Array.isArray(p.variants)
+      ? p.variants.reduce((acc, v) => {
+          const label = String(v?.label || "").trim();
+          const cleaned = cleanSpecValues(v?.structuredSpecs, VARIANT_SPEC_FIELDS);
+          if (label && Object.keys(cleaned).length) acc[label] = cleaned;
+          return acc;
+        }, {})
+      : {},
     tags: Array.isArray(p.tags) ? p.tags.join(", ") : "",
     badge: p.badge ?? "",
     images: merged,
@@ -114,8 +127,9 @@ function fromProductForm(f) {
   const soldCount = Math.max(0, Math.floor(Number(f.soldCount) || 0))
   const saleTotal = Math.max(0, Math.floor(Number(f.saleTotal) || 0))
   const saleClaimed = Math.max(0, Math.min(Math.floor(Number(f.saleClaimed) || 0), saleTotal))
+  const sharedSpecs = cleanSpecValues(f.sharedSpecs, SHARED_SPEC_FIELDS);
   // strip internal helper fields
-  const { _parentSlug: _p, contents: _c, minOrder: _m, lead: _l, variantSpecs: _vs, ...rest } = f;
+  const { _parentSlug: _p, contents: _c, minOrder: _m, lead: _l, variantSpecs: _vs, sharedSpecs: _ss, variantStructuredSpecs: _vss, ...rest } = f;
   const variantLines = String(f.variants || '')
     .split("\n")
     .map((s) => s.trim())
@@ -140,6 +154,8 @@ function fromProductForm(f) {
     if (saleClaimed > 0) variant.saleClaimed = saleClaimed;
     const specs = String((f.variantSpecs || {})[label] || "").trim();
     if (specs) variant.specs = specs;
+    const structured = cleanSpecValues((f.variantStructuredSpecs || {})[label], VARIANT_SPEC_FIELDS);
+    if (Object.keys(structured).length) variant.structuredSpecs = structured;
     return variant;
   })
   return {
@@ -154,6 +170,7 @@ function fromProductForm(f) {
     soldCount,
     saleTotal,
     saleClaimed,
+    ...(Object.keys(sharedSpecs).length ? { sharedSpecs } : {}),
     variants,
     tags: f.tags
       .split(",")
@@ -621,6 +638,23 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
             <p className="text-[11px] text-gray-400 mt-1">Mỗi dòng: tên | giá | giá gốc | tổng suất sale | đã lấy. Ví dụ: 1 HP | 7900000 | 8900000 | 5 | 2. Các cột sale cuối có thể bỏ trống; nếu biến thể không có sale riêng thì dùng sale chung của sản phẩm (mục Khuyến mãi / Sale).</p>
           </div>
           <div className="sm:col-span-2">
+            <label className={label}>Thông số chung (dùng cho so sánh)</label>
+            <div className="grid grid-cols-2 gap-3">
+              {SHARED_SPEC_FIELDS.map((f) => (
+                <div key={f.key}>
+                  <label className="block text-[11px] font-semibold text-gray-500 mb-1">{f.label}</label>
+                  <input
+                    className={inp}
+                    placeholder={f.placeholder}
+                    value={(form.sharedSpecs || {})[f.key] || ""}
+                    onChange={(e) => set("sharedSpecs", { ...(form.sharedSpecs || {}), [f.key]: e.target.value })}
+                  />
+                </div>
+              ))}
+            </div>
+            <p className="text-[11px] text-gray-400 mt-1">Thông số chung cho mọi loại của sản phẩm này (cùng gas, cùng bảo hành...). Để trống ô nào chưa có số liệu — bảng so sánh sẽ để trống ô đó. Nhập số thật từ catalogue / tem máy, không ước lượng.</p>
+          </div>
+          <div className="sm:col-span-2">
             <label className={label}>Thông số kỹ thuật theo loại (tùy chọn)</label>
             {variantLabels.length === 0 ? (
               <p className="text-xs text-gray-400">Nhập biến thể ở trên trước, rồi chọn từng loại để nhập thông số riêng.</p>
@@ -646,6 +680,20 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
                   onChange={(e) => set("variantSpecs", { ...(form.variantSpecs || {}), [specVariantLabel]: e.target.value })}
                 />
                 <p className="text-[11px] text-gray-400 mt-1">Thông số riêng của loại {specVariantLabel || "…"} — cùng định dạng như mô tả: mỗi thông số một dòng, bắt đầu bằng "- ". Khi khách chọn loại này trên trang chi tiết, web hiện đúng thông số này thay cho mô tả chung. Để trống thì loại đó vẫn hiển thị mô tả chung của sản phẩm.</p>
+                <p className="text-xs font-semibold text-gray-600 mt-3 mb-2">Thông số có cấu trúc của loại {specVariantLabel || "…"} (dùng cho bảng so sánh)</p>
+                <div className="grid grid-cols-2 gap-3">
+                  {VARIANT_SPEC_FIELDS.map((f) => (
+                    <div key={f.key}>
+                      <label className="block text-[11px] font-semibold text-gray-500 mb-1">{f.label}</label>
+                      <input
+                        className={inp}
+                        placeholder={f.placeholder}
+                        value={((form.variantStructuredSpecs || {})[specVariantLabel] || {})[f.key] || ""}
+                        onChange={(e) => set("variantStructuredSpecs", { ...(form.variantStructuredSpecs || {}), [specVariantLabel]: { ...((form.variantStructuredSpecs || {})[specVariantLabel] || {}), [f.key]: e.target.value } })}
+                      />
+                    </div>
+                  ))}
+                </div>
               </>
             )}
           </div>
