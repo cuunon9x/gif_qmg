@@ -2,6 +2,10 @@ import { useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { CartProvider } from './context/CartContext'
 import { CatalogProvider } from './context/CatalogContext'
+import { CompareProvider, useCompare } from './context/CompareContext'
+import CompareTray from './components/CompareTray'
+import ComparePage from './pages/ComparePage'
+import AdminApplyStructuredSpecsPage from './pages/AdminApplyStructuredSpecs'
 import Navbar from './components/Navbar'
 import SeoHead from './components/SeoHead'
 import Footer from './components/Footer'
@@ -33,6 +37,7 @@ import ProjectsPage from './pages/ProjectsPage'
 export function Layout() {
   const [cartOpen, setCartOpen] = useState(false)
   const { pathname } = useLocation()
+  const { items: compareItems } = useCompare()
   // On product pages the sticky buy bar sits at the bottom of the screen,
   // so the floating contact button floats above it instead of under it,
   // and the footer gets bottom padding so its copyright strip is not
@@ -61,17 +66,20 @@ export function Layout() {
         <Route path="/admin/articles" element={<AdminArticlesPage />} />
         <Route path="/admin/sale-banner" element={<AdminSaleBannerPage />} />
         <Route path="/tim-kiem" element={<SearchPage />} />
+        <Route path="/so-sanh" element={<ComparePage />} />
+        <Route path="/admin/apply-structured-specs" element={<AdminApplyStructuredSpecsPage />} />
         <Route path="/cong-trinh-da-thi-cong" element={<ProjectsPage />} />
         <Route path="/tin-tuc" element={<NewsPage />} />
         <Route path="/tin-tuc/:slug" element={<ArticlePage />} />
         <Route path="/:category" element={<CategoryOrService />} />
       </Routes>
-      <div className={onProductPage ? 'pb-20' : ''}>
+      <div className={onProductPage || compareItems.length > 0 ? 'pb-20' : ''}>
         <Footer />
       </div>
       <FloatingContact lifted={onProductPage} />
       <BackToTop />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <CompareTray />
       <GlobalLoading />
     </div>
   )
@@ -83,7 +91,9 @@ export function AppShell({ router, catalogData }) {
   return (
     <CartProvider>
       <CatalogProvider initialData={catalogData}>
-        {router}
+        <CompareProvider>
+          {router}
+        </CompareProvider>
       </CatalogProvider>
     </CartProvider>
   )

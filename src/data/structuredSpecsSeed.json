@@ -1,0 +1,477 @@
+{
+  "generated": "2026-12-02",
+  "source": "QMG_Checklist_Thong_So_Co_Cau_Truc_2026-12-02.xlsx — drafts extracted from existing description / specs text (never invented)",
+  "note": "Apply with /admin/apply-structured-specs (one click, uses the admin session). Flagged values come from the existing text but look inconsistent — check against catalogue/nameplate after applying.",
+  "products": [
+    {
+      "id": 1,
+      "name": "Máy lạnh Panasonic 1HP-2HP CU/CS N09AKH-8",
+      "variants": [
+        {
+          "label": "1HP",
+          "structuredSpecs": {
+            "model": "CU/CS-N09AKH-8",
+            "btu": "9.040",
+            "roomArea": "Dưới 30m²",
+            "power": "0.82 kW",
+            "sizeIndoor": "779 × 290 × 209 mm"
+          },
+          "flags": [
+            "Diện tích Dưới 30m² có vẻ lớn cho máy 1HP — kiểm tra lại catalogue"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Máy lạnh Panasonic inveretr 1HP-2HP CU/CS-RU9CKH-8D",
+      "sharedSpecs": {
+        "type": "Máy lạnh Inverter 1 chiều",
+        "gas": "R32",
+        "origin": "Malaysia",
+        "warranty": "12 tháng",
+        "inverterTech": "Inverter + ECO A.I"
+      },
+      "variants": [
+        {
+          "label": "1HP",
+          "structuredSpecs": {
+            "model": "CU/CS-RU9CKH-8D"
+          }
+        },
+        {
+          "label": "1.5HP",
+          "structuredSpecs": {
+            "model": "CU/CS-RU12CKH-8D",
+            "btu": "12.000",
+            "roomArea": "15 – 20m²"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Máy lạnh Panasonic inverter 1HP-2HP CU/CS U9BKH-8",
+      "sharedSpecs": {
+        "origin": "Malaysia",
+        "warranty": "12 tháng",
+        "inverterTech": "Inverter"
+      },
+      "variants": [
+        {
+          "label": "1HP",
+          "structuredSpecs": {
+            "model": "CU/CS-U9BKH-8",
+            "roomArea": "15 m²",
+            "power": "700 W",
+            "sizeIndoor": "890 × 244 × 295 mm"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Máy lạnh Panasonic inverter 1HP-2HP CU/CS XU9BKH-8",
+      "sharedSpecs": {
+        "type": "Máy lạnh Inverter 1 chiều",
+        "gas": "R32",
+        "inverterTech": "Inverter + ECO A.I"
+      },
+      "variants": [
+        {
+          "label": "1HP",
+          "structuredSpecs": {
+            "model": "CU/CS-XU9BKH-8",
+            "btu": "9.550",
+            "roomArea": "10 – 15m²"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Máy lạnh Mitsubishi Electric inverter 1HP - 2HP MSY-JA25VF",
+      "sharedSpecs": {
+        "type": "Máy lạnh Inverter 1 chiều",
+        "gas": "R32",
+        "inverterTech": "PAM Inverter"
+      },
+      "variants": [
+        {
+          "label": "1HP",
+          "structuredSpecs": {
+            "model": "MSY-JA25VF",
+            "btu": "9.000",
+            "roomArea": "10 – 15m²",
+            "noise": "18 – 38 dB"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Máy lạnh Funiki inverter 1HP - HPIC 09TMU",
+      "sharedSpecs": {
+        "type": "Máy lạnh 1 chiều",
+        "inverterTech": "Inverter"
+      },
+      "variants": [
+        {
+          "label": "1 HP",
+          "structuredSpecs": {
+            "model": "HPIC 09TMU",
+            "roomArea": "13m² - 20m²"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Máy lạnh Funiki inverter 1HP - 2.5HP HIC 09TMU - 24TMU",
+      "sharedSpecs": {
+        "type": "Máy lạnh 1 chiều",
+        "gas": "R32",
+        "inverterTech": "Inverter"
+      },
+      "variants": [
+        {
+          "label": "1 HP",
+          "structuredSpecs": {
+            "model": "HIC 09TMU",
+            "roomArea": "dưới 15m²"
+          }
+        },
+        {
+          "label": "1.5 HP",
+          "structuredSpecs": {
+            "roomArea": "15 - 20m²"
+          }
+        },
+        {
+          "label": "2.0 HP",
+          "structuredSpecs": {
+            "btu": "18.000",
+            "roomArea": "20–30m²"
+          }
+        },
+        {
+          "label": "2.5 HP",
+          "structuredSpecs": {
+            "btu": "24.000",
+            "roomArea": "30–40m²"
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Máy lạnh Funiki 1HP - 2.5HP HSC 09TMU - 24TMU",
+      "sharedSpecs": {
+        "type": "Máy lạnh 1 chiều",
+        "gas": "R32"
+      },
+      "variants": [
+        {
+          "label": "1 HP",
+          "structuredSpecs": {
+            "model": "HSC 09TMU",
+            "roomArea": "dưới 15m²"
+          }
+        },
+        {
+          "label": "1.5 HP",
+          "structuredSpecs": {
+            "btu": "12.000",
+            "roomArea": "15–20m²"
+          }
+        },
+        {
+          "label": "2 HP",
+          "structuredSpecs": {
+            "btu": "18.000",
+            "roomArea": "20–30m²"
+          }
+        },
+        {
+          "label": "2.5 HP",
+          "structuredSpecs": {
+            "btu": "24.000",
+            "roomArea": "30–40m²"
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Máy lạnh TOSHIBA 1HP - 2.5HP RAS-H10P2KCVG-V _ NEW 2026",
+      "sharedSpecs": {
+        "gas": "R32"
+      },
+      "variants": [
+        {
+          "label": "1 HP",
+          "structuredSpecs": {
+            "model": "RAS-H10P2KCVG-V",
+            "btu": "9.080",
+            "roomArea": "dưới 15m²"
+          }
+        },
+        {
+          "label": "1.5 HP",
+          "structuredSpecs": {
+            "btu": "12.200",
+            "roomArea": "15–20m²"
+          }
+        },
+        {
+          "label": "2 HP",
+          "structuredSpecs": {
+            "btu": "12.200",
+            "roomArea": "20-30m²"
+          },
+          "flags": [
+            "BTU 12.200 không khớp công suất 2HP — kiểm tra lại catalogue"
+          ]
+        },
+        {
+          "label": "2.5 HP",
+          "structuredSpecs": {
+            "btu": "12.200",
+            "roomArea": "30-40m²"
+          },
+          "flags": [
+            "BTU 12.200 không khớp công suất 2.5HP — kiểm tra lại catalogue"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Máy lạnh TOSHIBA 1HP - 2.5HP RAS-H10S5KCVG-V",
+      "sharedSpecs": {
+        "gas": "R32"
+      },
+      "variants": [
+        {
+          "label": "1 HP",
+          "structuredSpecs": {
+            "model": "RAS-H10S5KCVG-V",
+            "btu": "9.000",
+            "roomArea": "12–18m²"
+          }
+        },
+        {
+          "label": "1.5 HP",
+          "structuredSpecs": {
+            "btu": "12.000",
+            "roomArea": "16–23m²"
+          }
+        },
+        {
+          "label": "2.5 HP",
+          "structuredSpecs": {
+            "btu": "20.400",
+            "roomArea": "29-43m²"
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Máy lạnh TOSHIBA 1HP - 1.5HP RAS-H10Z2KCVG-V/ H10S5KCV",
+      "variants": [
+        {
+          "label": "1 HP",
+          "structuredSpecs": {
+            "model": "RAS-H10Z2KCVG-V",
+            "btu": "9.080",
+            "roomArea": "12–18m²"
+          }
+        },
+        {
+          "label": "1.5 HP",
+          "structuredSpecs": {
+            "btu": "12.200",
+            "roomArea": "15–20m²"
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Máy lạnh TOSHIBA 1HP - 2.5HP RAS-H10F2KCVG-V _ NEW 2026",
+      "variants": [
+        {
+          "label": "1 HP",
+          "structuredSpecs": {
+            "model": "RAS-H10F2KCVG-V",
+            "btu": "9.200",
+            "roomArea": "dưới 15m²"
+          }
+        },
+        {
+          "label": "1.5 HP",
+          "structuredSpecs": {
+            "btu": "12.200",
+            "roomArea": "15-20m²"
+          }
+        },
+        {
+          "label": "2 HP",
+          "structuredSpecs": {
+            "btu": "18.000",
+            "roomArea": "20–30m²"
+          }
+        },
+        {
+          "label": "2.5 HP",
+          "structuredSpecs": {
+            "btu": "20.400",
+            "roomArea": "29–43m²"
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Máy lạnh NAGAKAWA 1HP - 2HP NS-C09R2U86/ T30",
+      "sharedSpecs": {
+        "type": "Máy lạnh 1 chiều",
+        "gas": "R32"
+      },
+      "variants": [
+        {
+          "label": "1 HP",
+          "structuredSpecs": {
+            "model": "NS-C09R2U86",
+            "btu": "9.000",
+            "roomArea": "dưới 15m²"
+          }
+        },
+        {
+          "label": "1.5 HP",
+          "structuredSpecs": {
+            "btu": "12.000",
+            "roomArea": "15 - 20 m²"
+          }
+        },
+        {
+          "label": "2 HP",
+          "structuredSpecs": {
+            "btu": "18.000",
+            "roomArea": "20–30m²"
+          }
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Máy lạnh NAGAKAWA Inverter 1HP - 2.5HP NIS - C09R2T62",
+      "sharedSpecs": {
+        "inverterTech": "Inverter"
+      },
+      "variants": [
+        {
+          "label": "1 HP",
+          "structuredSpecs": {
+            "model": "NIS-C09R2T62",
+            "roomArea": "dưới 15m²"
+          }
+        },
+        {
+          "label": "1.5 HP",
+          "structuredSpecs": {
+            "btu": "12.000",
+            "roomArea": "15 - 20m²"
+          }
+        },
+        {
+          "label": "2 HP",
+          "structuredSpecs": {
+            "btu": "12.000",
+            "roomArea": "15 - 20m²"
+          },
+          "flags": [
+            "BTU 12.000 không khớp công suất 2HP — kiểm tra lại catalogue"
+          ]
+        },
+        {
+          "label": "2.5 HP",
+          "structuredSpecs": {
+            "btu": "23.900",
+            "roomArea": "30 - 40m²"
+          }
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Máy lạnh CASPER inverter 1HP - 2HP JC-09IU36-NEW",
+      "sharedSpecs": {
+        "inverterTech": "Inverter"
+      },
+      "variants": [
+        {
+          "label": "1 HP",
+          "structuredSpecs": {
+            "model": "JC-09IU36",
+            "btu": "9.250",
+            "roomArea": "dưới 15 m²"
+          }
+        },
+        {
+          "label": "1.5 HP",
+          "structuredSpecs": {
+            "btu": "12.000",
+            "roomArea": "15 - 20m²"
+          }
+        },
+        {
+          "label": "2 HP",
+          "structuredSpecs": {
+            "btu": "18.800",
+            "roomArea": "20–30m²"
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Máy lạnh CASPER inverter 1HP - 2.5HP QC09IU36A",
+      "sharedSpecs": {
+        "type": "Máy lạnh 1 chiều",
+        "gas": "R32",
+        "inverterTech": "Inverter"
+      },
+      "variants": [
+        {
+          "label": "1 HP",
+          "structuredSpecs": {
+            "model": "QC09IU36A",
+            "roomArea": "dưới 15m²"
+          }
+        },
+        {
+          "label": "1.5 HP",
+          "structuredSpecs": {
+            "roomArea": "15 - 20m²"
+          }
+        },
+        {
+          "label": "2 HP",
+          "structuredSpecs": {
+            "btu": "18.100",
+            "roomArea": "20–30m²"
+          }
+        },
+        {
+          "label": "2.5 HP",
+          "structuredSpecs": {
+            "btu": "21.500",
+            "roomArea": "30–40m²"
+          }
+        }
+      ]
+    }
+  ]
+}

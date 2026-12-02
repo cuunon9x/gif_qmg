@@ -232,6 +232,9 @@ async function main() {
     sitemap.push({ path: `/tin-tuc/${a.slug}`, changefreq: 'monthly', priority: '0.7' })
   }
   routes.push({ path: '/checkout', changefreq: 'monthly', priority: '0.4' })
+  // Compare page (tool page, not in the sitemap — same as /checkout).
+  // Prerenders the empty state; the table is URL-driven (?sp=...).
+  routes.push({ path: '/so-sanh', changefreq: 'monthly', priority: '0.4' })
 
   let count = 0
   for (const route of routes) {

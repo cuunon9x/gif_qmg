@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { useCompare } from '../context/CompareContext'
 import ProductCard from '../components/ProductCard'
 import FlashSaleStrip from '../components/FlashSaleStrip'
 import StickyBuyBar from '../components/StickyBuyBar'
@@ -100,6 +101,8 @@ export default function ProductDetailPage({ onCartOpen }) {
   }, [lightboxIndex])
   const [relRef, relIn] = useInView()
   const { add, buildCartKey } = useCart()
+  const { toggle, has } = useCompare()
+  const inCompare = has(product?.slug)
   const navigate = useNavigate()
 
   useEffect(() => { window.scrollTo(0, 0) }, [slug])
@@ -465,6 +468,17 @@ export default function ProductDetailPage({ onCartOpen }) {
                 }`}
               >
                 {addedMsg ? '✓ Đã thêm vào giỏ hàng!' : '🛒 Thêm vào giỏ hàng'}
+              </button>
+              <button
+                type="button"
+                onClick={() => toggle(product, variantId)}
+                className={`w-full font-bold py-2.5 rounded-full transition-all text-sm border-2 ${
+                  inCompare
+                    ? 'bg-green-50 text-green-700 border-green-400'
+                    : 'bg-white text-primary border-primary hover:bg-primary-light'
+                }`}
+              >
+                {inCompare ? '✓ Đã thêm vào so sánh' : '⚖️ Thêm vào so sánh'}
               </button>
               <div className="flex gap-3">
                 <a href="https://zalo.me/0397507766" target="_blank" rel="noreferrer"

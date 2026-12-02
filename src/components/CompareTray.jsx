@@ -1,0 +1,110 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useCatalog } from '../context/CatalogContext'
+import { COMPARE_MIN, compareUrl, useCompare } from '../context/CompareContext'
+
+// Fixed bottom compare tray (FPT Shop style): after the first product
+// is added, a dark bar appears with a mini card per product
+// (thumbnail + name), "Xóa tất cả" and a red "So sánh ngay" button.
+// The bar collapses to a "So sánh (n)" pill. "So sánh ngay" is
+// disabled until at least 2 products are selected.
+export default function CompareTray() {
+  const { items, remove, clear, notice } = useCompare()
+  const { products } = useCatalog()
+  const navigate = useNavigate()
+  const [collapsed, setCollapsed] = useState(false)
+
+  const bySlug = new Map((products || []).map((p) => [p.slug, p]))
+  const shown = items.filter((it) => bySlug.has(it.slug))
+
+  if (!shown.length && !notice) return null
+
+  const goCompare = () => {
+    if (shown.length < COMPARE_MIN) return
+    navigate(compareUrl(shown))
+  }
+
+  return (
+    <>
+      {/* Toast (max 3 / different category) */}
+      {notice && (
+        <div className="fixed left-1/2 -translate-x-1/2 bottom-24 z-[70] bg-gray-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg max-w-[92vw] text-center">
+          {notice.text}
+        </div>
+      )}
+      {shown.length > 0 && (
+        collapsed ? (
+          <button
+            type="button"
+            onClick={() => setCollapsed(false)}
+            className="fixed bottom-4 right-4 z-[60] bg-gray-900 text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-lg hover:bg-gray-800"
+          >
+            ⚖️ So sánh ({shown.length})
+          </button>
+        ) : (
+          <div className="fixed bottom-0 inset-x-0 z-[60] bg-gray-900/95 backdrop-blur text-white shadow-[0_-4px_16px_rgba(0,0,0,0.25)]">
+            <div className="max-w-6xl mx-auto px-3 py-2.5 flex items-center gap-2 sm:gap-3">
+              <span className="hidden sm:block text-sm font-bold whitespace-nowrap">⚖️ So sánh</span>
+              <div className="flex-1 flex items-center gap-2 overflow-x-auto min-w-0">
+                {shown.map((it) => {
+                  const p = bySlug.get(it.slug)
+                  const variant = (p?.variants || []).find((v) => v?.id === it.variantId)
+                  return (
+                    <div key={it.slug} className="flex items-center gap-2 bg-white/10 rounded-lg pl-1.5 pr-1 py-1 shrink-0 max-w-[220px]">
+                      <img src={p?.image} alt="" className="w-9 h-9 rounded object-cover bg-white shrink-0" />
+                      <span className="text-xs leading-tight line-clamp-2 min-w-0">
+                        {p?.name}
+                        {variant?.label ? ` (${variant.label})` : ''}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`Xóa ${p?.name}`}
+                        onClick={() => remove(it.slug)}
+                        className="text-white/70 hover:text-white font-bold px-1 shrink-0"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  )
+                })}
+                {shown.length < 3 && (
+                  <Link to="/may-lanh" className="shrink-0 text-xs text-white/80 border border-dashed border-white/40 rounded-lg px-3 py-2.5 hover:text-white hover:border-white">
+                    + Thêm sản phẩm
+                  </Link>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={clear}
+                className="shrink-0 text-xs font-semibold text-white/80 hover:text-white px-2 py-2"
+              >
+                Xóa tất cả
+              </button>
+              <button
+                type="button"
+                onClick={goCompare}
+                disabled={shown.length < COMPARE_MIN}
+                className={`shrink-0 text-xs sm:text-sm font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors ${
+                  shown.length >= COMPARE_MIN
+                    ? 'bg-red-600 text-white hover:bg-red-700'
+                    : 'bg-white/20 text-white/60 cursor-not-allowed'
+                }`}
+                title={shown.length < COMPARE_MIN ? 'Chọn thêm sản phẩm để so sánh (tối thiểu 2)' : 'Mở bảng so sánh'}
+              >
+                So sánh ngay
+              </button>
+              <button
+                type="button"
+                aria-label="Thu gọn khay so sánh"
+                onClick={() => setCollapsed(true)}
+                className="shrink-0 text-white/70 hover:text-white px-1"
+              >
+                ⌄
+              </button>
+            </div>
+          </div>
+        )
+      )}
+    </>
+  )
+}

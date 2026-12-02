@@ -53,6 +53,11 @@ const STATIC_ROUTES = {
     description:
       'Gửi yêu cầu nhận báo giá miễn phí tư vấn và lắp đặt hệ thống điện lạnh HVAC.',
   },
+  '/so-sanh': {
+    title: 'So Sánh Máy Lạnh | QMG HVAC',
+    description:
+      'So sánh máy lạnh theo công suất, gas, diện tích sử dụng, độ ồn và giá — tối đa 3 sản phẩm cùng loại.',
+  },
   '/chinh-sach-bao-mat': {
     title: 'Chính Sách Bảo Mật | QMG HVAC',
     description:

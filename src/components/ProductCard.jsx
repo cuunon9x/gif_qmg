@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { defaultCompareVariantId, useCompare } from '../context/CompareContext'
 import { displayPrice, formatVND, discountPercent, formatSoldCount } from '../lib/price'
 
 export default function ProductCard({ product, className = '' }) {
   const { slug, name, image, images, badge } = product
   const primaryImage = (Array.isArray(images) && images.length ? images[0] : null) || image
   const { add, items } = useCart()
+  const { toggle, has } = useCompare()
+  const inCompare = has(slug)
   const [added, setAdded] = useState(false)
   const inCart = items.some(i => i.slug === slug)
   const hasVariants = Array.isArray(product?.variants) && product.variants.length > 0
@@ -128,6 +131,17 @@ function handleAdd(e) {
             {added ? '✓ Đã Thêm' : '🛒 Thêm Vào Giỏ'}
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => toggle(product, defaultCompareVariantId(product))}
+          className={`mt-1.5 w-full text-center text-xs font-bold py-1 sm:py-1.5 rounded-full transition-all border ${
+            inCompare
+              ? 'bg-green-50 text-green-700 border-green-300'
+              : 'bg-white text-primary border-primary/40 hover:bg-primary-light'
+          }`}
+        >
+          {inCompare ? '✓ Đã thêm vào so sánh' : '⊕ Thêm vào so sánh'}
+        </button>
       </div>
     </div>
   )
