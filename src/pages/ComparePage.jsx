@@ -698,10 +698,6 @@ export default function ComparePage() {
         </table>
       </div>
 
-      <p className="text-xs text-gray-400 mt-4 leading-relaxed print:hidden">
-        Ô trống (—) là thông số chưa nhập — xem lại trong /admin/products. Thông số lấy từ catalogue / tem máy, không ước lượng.
-        Link trang này chia sẻ được: người nhận mở link sẽ thấy đúng bảng so sánh.
-      </p>
       <p className="hidden print:block text-xs text-gray-500 mt-4">
         Giá tham khảo ngày {today}. Vui lòng liên hệ Hotline 0938 777 888 để được tư vấn và báo giá chính xác.
       </p>
