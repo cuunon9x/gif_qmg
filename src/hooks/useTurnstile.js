@@ -68,5 +68,19 @@ export function useTurnstile() {
     })
   }, [])
 
-  return { containerRef, ensureToken, enabled: Boolean(TURNSTILE_SITE_KEY) }
+  // reset() clears the stored token and makes the widget issue a fresh one.
+  // Tokens are single-use: after a submit consumes one, the next submit
+  // must not reuse it or siteverify rejects it as a duplicate.
+  const reset = useCallback(() => {
+    tokenRef.current = null
+    if (window.turnstile && widgetRef.current != null) {
+      try {
+        window.turnstile.reset(widgetRef.current)
+      } catch {
+        // Widget already gone; the next ensureToken() re-executes it.
+      }
+    }
+  }, [])
+
+  return { containerRef, ensureToken, enabled: Boolean(TURNSTILE_SITE_KEY), reset }
 }

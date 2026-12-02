@@ -123,7 +123,7 @@ export function AdminLogin({ onAuth }) {
   const [pw, setPw] = useState('')
   const [err, setErr] = useState('')
   const [loading, setLoading] = useState(false)
-  const { containerRef: turnstileRef, ensureToken: ensureTurnstileToken, enabled: turnstileEnabled } = useTurnstile()
+  const { containerRef: turnstileRef, ensureToken: ensureTurnstileToken, enabled: turnstileEnabled, reset: resetTurnstile } = useTurnstile()
   async function submit(e) {
     e.preventDefault()
     if (loading) return
@@ -156,6 +156,10 @@ export function AdminLogin({ onAuth }) {
       setErr('Không kết nối được máy chủ, vui lòng thử lại.')
     } finally {
       setLoading(false)
+      // The submitted token is single-use: ask the widget for a fresh one
+      // so a second login attempt does not reuse it (siteverify would
+      // reject the duplicate with 403).
+      resetTurnstile()
     }
   }
   return (
