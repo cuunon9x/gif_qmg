@@ -173,6 +173,9 @@ function CategoryForm({ category, onSave, onCancel }) {
           {toast}
         </div>
       )}
+      <div className="max-w-3xl mx-auto px-6 pt-4">
+        <button type="button" onClick={onCancel} className="text-sm text-primary font-semibold hover:underline">← Quay lại danh sách</button>
+      </div>
       <form onSubmit={handleSubmit} className="max-w-3xl mx-auto p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
 
         <div className="sm:col-span-2">
@@ -364,6 +367,9 @@ function SubcategoryForm({ subcategory, categories, onSave, onCancel }) {
           {toast}
         </div>
       )}
+      <div className="max-w-2xl mx-auto px-6 pt-4">
+        <button type="button" onClick={onCancel} className="text-sm text-primary font-semibold hover:underline">← Quay lại danh sách</button>
+      </div>
       <form onSubmit={handleSubmit} className="max-w-2xl mx-auto p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
 
         <div className="sm:col-span-2">

@@ -446,6 +446,9 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
           {toast}
         </div>
       )}
+      <div className="max-w-5xl mx-auto px-6 pt-4">
+        <button type="button" onClick={onCancel} className="text-sm text-primary font-semibold hover:underline">← Quay lại danh sách</button>
+      </div>
       <form
         onSubmit={handleSubmit}
         className="max-w-5xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6"
