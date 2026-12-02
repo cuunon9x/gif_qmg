@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { showGlobalLoading, hideGlobalLoading } from './GlobalLoading'
+import { useTurnstile } from '../hooks/useTurnstile'
 
 export const API = import.meta.env.VITE_API_URL || 'https://api.dienmayqmg.com'
 
@@ -120,27 +121,39 @@ export function slugify(str) {
 /* ── Login ── */
 export function AdminLogin({ onAuth }) {
   const [pw, setPw] = useState('')
-  const [err, setErr] = useState(false)
+  const [err, setErr] = useState('')
   const [loading, setLoading] = useState(false)
+  const { containerRef: turnstileRef, ensureToken: ensureTurnstileToken, enabled: turnstileEnabled } = useTurnstile()
   async function submit(e) {
     e.preventDefault()
     if (loading) return
     setLoading(true)
-    setErr(false)
+    setErr('')
+    // Turnstile (Cloudflare) bot check on admin login (12/2026) — same
+    // widget as checkout/contact; the server rejects a missing/invalid
+    // token with 403 before the password is even checked.
+    const turnstileToken = await ensureTurnstileToken()
+    if (turnstileEnabled && !turnstileToken) {
+      setErr('Không thể xác minh bảo mật, vui lòng tải lại trang và thử lại.')
+      setLoading(false)
+      return
+    }
     try {
       const res = await fetch(`${API}/api/admin/login`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: pw }),
+        body: JSON.stringify({ password: pw, turnstileToken }),
       })
       if (res.ok) onAuth()
       else {
-        setErr(true)
+        if (res.status === 429) setErr('Đăng nhập sai quá nhiều lần, vui lòng thử lại sau ít phút.')
+        else if (res.status === 403) setErr('Xác minh bảo mật thất bại, vui lòng thử lại.')
+        else setErr('Mật khẩu không đúng')
         setPw('')
       }
     } catch {
-      setErr(true)
+      setErr('Không kết nối được máy chủ, vui lòng thử lại.')
     } finally {
       setLoading(false)
     }
@@ -153,10 +166,11 @@ export function AdminLogin({ onAuth }) {
           <h1 className="text-xl font-bold text-gray-800">QMG Admin</h1>
           <p className="text-gray-400 text-sm mt-1">Nhập mật khẩu để tiếp tục</p>
         </div>
-        <input type="password" value={pw} onChange={e => { setPw(e.target.value); setErr(false) }}
+        <input type="password" value={pw} onChange={e => { setPw(e.target.value); setErr('') }}
           placeholder="Mật khẩu" autoFocus
           className={`w-full border rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary mb-3 ${err ? 'border-red-400' : 'border-gray-300'}`} />
-        {err && <p className="text-red-500 text-xs mb-3">Mật khẩu không đúng</p>}
+        {err && <p className="text-red-500 text-xs mb-3">{err}</p>}
+        {turnstileEnabled && <div ref={turnstileRef} className="mb-3 flex justify-center" />}
         <button type="submit" disabled={loading} className="w-full bg-primary text-white font-bold py-2.5 rounded-lg hover:bg-primary-dark transition-colors disabled:opacity-60">
           {loading ? 'Đang đăng nhập...' : 'Đăng Nhập'}
         </button>
