@@ -142,11 +142,18 @@ export default function ComparePage() {
 
   // Show the compact sticky header (prices + checkbox, + tabs on
   // mobile) once the product header has scrolled under the fixed
-  // navbar (navbar is h-16). Only one header is rendered at a time —
-  // mobile cards grid or desktop thead — so pick the one with a
-  // non-zero height (a display:none element reports height 0).
-  // The bars themselves are md:hidden / hidden md:block, so this
-  // state is harmless on the other breakpoint.
+  // navbar. Only one header is rendered at a time — mobile cards grid
+  // or desktop thead — so pick the one with a non-zero height (a
+  // display:none element reports height 0). The bars themselves are
+  // md:hidden / hidden md:block, so this state is harmless on the
+  // other breakpoint.
+  // Navbar height is NOT a flat 64px: the fixed header is the h-16
+  // nav (64px) PLUS the blue top bar (text-xs + py-1.5 = 28px) that
+  // only shows on lg+ — 92px total on desktop, 64px below lg. The
+  // sticky bars use top-16 lg:top-[92px] to match, and the trigger
+  // threshold follows the same heights. (A top-16 bar on desktop
+  // slides 28px under the header: names and ✕ hidden, only prices
+  // peeking out — caught by a live browser check 2026-12-02.)
   useEffect(() => {
     if (!columns.length) return
     const onScroll = () => {
@@ -154,7 +161,8 @@ export default function ComparePage() {
         (e) => e && e.getBoundingClientRect().height > 0,
       )
       if (!el) return
-      setShowSticky(el.getBoundingClientRect().bottom <= 64)
+      const headerH = window.innerWidth >= 1024 ? 92 : 64
+      setShowSticky(el.getBoundingClientRect().bottom <= headerH)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -414,7 +422,8 @@ export default function ComparePage() {
       </div>
 
       {/* Mobile compact sticky bar: prices + checkbox + tabs, shown once
-          the product cards scroll under the navbar (FPT mobile). */}
+          the product cards scroll under the navbar (FPT mobile).
+          Mobile header is 64px (top bar hidden below lg), so top-16. */}
       {showSticky && (
         <div className="md:hidden fixed top-16 inset-x-0 z-40 bg-white shadow-md border-b border-gray-200">
           <div
@@ -452,9 +461,11 @@ export default function ComparePage() {
 
       {/* Desktop compact sticky bar: name + price + remove per column
           (+ the diff checkbox), shown once the table header scrolls
-          under the navbar. Same showSticky state as the mobile bar. */}
+          under the navbar. Same showSticky state as the mobile bar.
+          Desktop header is 92px on lg+ (top bar 28px + nav 64px), so
+          the bar sits at lg:top-[92px]; below lg (md) it is top-16. */}
       {showSticky && (
-        <div className="hidden md:block fixed top-16 inset-x-0 z-40 bg-white shadow-md border-b border-gray-200">
+        <div className="hidden md:block fixed top-16 lg:top-[92px] inset-x-0 z-40 bg-white shadow-md border-b border-gray-200">
           <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-3">
             <span className="hidden lg:block w-36 sm:w-44 shrink-0 text-gray-500 font-semibold text-sm">Sản phẩm</span>
             {columns.map((col, i) => {
