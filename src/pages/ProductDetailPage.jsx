@@ -125,8 +125,6 @@ export default function ProductDetailPage({ onCartOpen }) {
     const safeVariantLabel = selected?.label || ''
     const variantPriceNum = Number(selected?.priceNum) || 0
     const variantPrice = typeof selected?.price === 'string' ? selected.price : null
-    const variantStock = Number.isFinite(Number(selected?.stock)) ? Number(selected.stock) : null
-    if (variantStock === 0) return null
 
     const productForCart = {
       ...product,
@@ -135,12 +133,11 @@ export default function ProductDetailPage({ onCartOpen }) {
       cartKey: buildCartKey({ slug: product?.slug, variantId: safeVariantId }),
       priceNum: variantPriceNum > 0 ? variantPriceNum : product?.priceNum,
       price: variantPriceNum > 0 ? (variantPrice || product?.price) : product?.price,
-      variantStock,
     }
 
-    const safeQty = selectedStock === null
-      ? Math.max(1, Math.floor(Number(qty) || 1))
-      : Math.min(Math.max(1, Math.floor(Number(qty) || 1)), Math.max(1, selectedStock))
+    // TẠM TẮT TỒN KHO (12/2026): sản phẩm lên web luôn có hàng, không giới
+    // hạn số lượng theo tồn kho nữa.
+    const safeQty = Math.max(1, Math.floor(Number(qty) || 1))
     return { productForCart, safeQty }
   }
 
@@ -189,9 +186,6 @@ export default function ProductDetailPage({ onCartOpen }) {
     .filter(p => p.category === product.category && p.slug !== product.slug)
     .slice(0, 4)
   const selectedVariant = variants.find((v) => v?.id === variantId) || null
-  const selectedStock = selectedVariant && Number.isFinite(Number(selectedVariant.stock))
-    ? Number(selectedVariant.stock)
-    : null
   const shownPrice = selectedVariant?.priceNum > 0
     ? displayPrice({ ...product, priceNum: selectedVariant.priceNum, price: selectedVariant.price || product.price })
     : displayPrice(product)
@@ -411,29 +405,16 @@ export default function ProductDetailPage({ onCartOpen }) {
                       key={v.id}
                       type="button"
                       onClick={() => setVariantId(v.id)}
-                      disabled={Number.isFinite(Number(v.stock)) && Number(v.stock) <= 0}
                       className={`px-4 py-2 rounded-full text-xs font-bold border transition-colors ${
-                        Number.isFinite(Number(v.stock)) && Number(v.stock) <= 0
-                          ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed'
-                          : (v.id === variantId
-                              ? 'bg-primary text-white border-primary'
-                              : 'bg-white text-gray-700 border-gray-200 hover:border-primary')
+                        v.id === variantId
+                          ? 'bg-primary text-white border-primary'
+                          : 'bg-white text-gray-700 border-gray-200 hover:border-primary'
                       }`}
                     >
                       {v.label}
-                      {Number.isFinite(Number(v.stock)) && (
-                        <span className="ml-1 font-semibold">
-                          {Number(v.stock) <= 0 ? '(Hết)' : `(còn lại ${Number(v.stock)})`}
-                        </span>
-                      )}
                     </button>
                   ))}
                 </div>
-                {selectedStock === 0 && (
-                  <p className="text-xs text-red-500 mt-2 font-semibold">
-                    Loại sản phẩm này đang hết hàng. Vui lòng chọn loại sản phẩm khác.
-                  </p>
-                )}
               </div>
             )}
 
@@ -449,32 +430,24 @@ export default function ProductDetailPage({ onCartOpen }) {
                   type="number"
                   inputMode="numeric"
                   min={1}
-                  max={selectedStock === null ? undefined : Math.max(1, selectedStock)}
                   value={qty}
                   onChange={(e) => {
                     const raw = e.target.value
                     if (raw === '') return
                     const n = Math.floor(Number(raw) || 1)
-                    const clamped = selectedStock === null
-                      ? Math.max(1, n)
-                      : Math.min(Math.max(1, n), Math.max(1, selectedStock))
-                    setQty(clamped)
+                    setQty(Math.max(1, n))
                   }}
                   onBlur={(e) => {
                     const raw = e.target.value
                     const n = Math.floor(Number(raw) || 1)
-                    const clamped = selectedStock === null
-                      ? Math.max(1, n)
-                      : Math.min(Math.max(1, n), Math.max(1, selectedStock))
-                    setQty(clamped)
+                    setQty(Math.max(1, n))
                   }}
                   className="w-16 h-10 text-center text-sm font-bold border-x border-gray-200 outline-none focus:ring-2 focus:ring-primary/30"
                 />
                 <button
                   type="button"
                   onClick={() => setQty((q) => {
-                    const next = q + 1
-                    return selectedStock === null ? next : Math.min(next, Math.max(1, selectedStock))
+                    return q + 1
                   })}
                   className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 text-gray-600 font-bold transition-colors text-lg">+</button>
               </div>
@@ -487,11 +460,8 @@ export default function ProductDetailPage({ onCartOpen }) {
             <div className="flex flex-col gap-3">
               <button
                 onClick={handleAddToCart}
-                disabled={selectedStock === 0}
                 className={`w-full font-bold py-3 rounded-full transition-all text-sm shadow ${
-                  selectedStock === 0
-                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
-                    : (addedMsg ? 'bg-green-500 text-white' : 'bg-primary text-white hover:bg-primary-dark')
+                  addedMsg ? 'bg-green-500 text-white' : 'bg-primary text-white hover:bg-primary-dark'
                 }`}
               >
                 {addedMsg ? '✓ Đã thêm vào giỏ hàng!' : '🛒 Thêm vào giỏ hàng'}
@@ -532,7 +502,6 @@ export default function ProductDetailPage({ onCartOpen }) {
         price={shownPrice}
         originalPrice={detailDiscount > 0 ? formatVND(effectiveDetailOriginalPriceNum) : ''}
         discount={detailDiscount}
-        disabled={selectedStock === 0}
         addedMsg={addedMsg}
         onAddToCart={handleAddToCart}
         onBuyNow={handleBuyNow}

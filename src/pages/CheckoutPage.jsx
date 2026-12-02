@@ -16,7 +16,6 @@ export default function CheckoutPage() {
   const [done, setDone] = useState(false)
   const [ref, inView] = useInView()
   const { containerRef: turnstileRef, ensureToken: ensureTurnstileToken, enabled: turnstileEnabled } = useTurnstile()
-  const hasOutOfStock = items.some((i) => Number.isFinite(Number(i.variantStock)) && Number(i.variantStock) <= 0)
   const ship = shippingInfo(form.province)
 
   useEffect(() => { window.scrollTo(0, 0) }, [])
@@ -37,10 +36,6 @@ export default function CheckoutPage() {
 
   const handleSubmit = async e => {
     e.preventDefault()
-    if (hasOutOfStock) {
-      alert('Có sản phẩm/loại sản phẩm đang hết hàng. Vui lòng quay lại giỏ hàng để xoá hoặc chọn loại sản phẩm khác.')
-      return
-    }
     setLoading(true)
 
     const turnstileToken = await ensureTurnstileToken()
@@ -163,15 +158,10 @@ export default function CheckoutPage() {
                   </div>
                 )}
                 <div className="pt-2">
-                  <button type="submit" disabled={loading || hasOutOfStock}
+                  <button type="submit" disabled={loading}
                     className="w-full bg-primary text-white py-3.5 rounded-full font-bold hover:bg-primary-dark transition-colors text-sm shadow-lg disabled:opacity-60">
                     {loading ? 'Đang gửi đơn...' : 'Xác nhận đặt hàng'}
                   </button>
-                  {hasOutOfStock && (
-                    <p className="text-xs text-red-500 text-center mt-2 font-semibold">
-                      Có sản phẩm/loại sản phẩm hết hàng trong giỏ. Vui lòng điều chỉnh trước khi đặt.
-                    </p>
-                  )}
                   <p className="text-xs text-gray-400 text-center mt-2">
                     Nhân viên sẽ gọi xác nhận và báo giá chi tiết trong 5–15 phút (giờ làm việc 7h30–17h).
                   </p>

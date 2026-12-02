@@ -76,7 +76,7 @@ export function CatalogProvider({ children, initialData }) {
   // subcategories) in the background. Unlike loadCatalog, a failed refresh
   // keeps the prerendered data instead of clearing it, and it never touches
   // the loading flag, so the first paint never flickers. Public pages get
-  // fresh prices/stock on every load — no redeploy needed after an admin edit.
+  // fresh prices on every load — no redeploy needed after an admin edit.
   async function refreshCatalog() {
     try {
       const [productsRes, categoriesRes, subcatsRes] = await Promise.all([

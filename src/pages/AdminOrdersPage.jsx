@@ -138,7 +138,7 @@ export default function AdminOrdersPage() {
     if (nextStatus === 'cancelled') {
       if (!(await askConfirm({
         title: 'Hủy đơn hàng?',
-        message: 'Hủy đơn sẽ khôi phục tồn kho của các sản phẩm trong đơn.',
+        message: 'Đơn hàng sẽ chuyển sang trạng thái Đã hủy.',
         confirmLabel: 'Hủy đơn',
         danger: true,
       }))) return

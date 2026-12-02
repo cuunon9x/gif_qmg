@@ -63,11 +63,6 @@ export default function CartDrawer({ open, onClose }) {
                         Vị/loại: <span className="font-semibold text-gray-700">{item.variantLabel}</span>
                       </p>
                     )}
-                    {Number.isFinite(Number(item.variantStock)) && (
-                      <p className={`text-xs mt-0.5 ${Number(item.variantStock) <= 0 ? 'text-red-500 font-semibold' : 'text-gray-400'}`}>
-                        Tồn kho: {Number(item.variantStock)}
-                      </p>
-                    )}
                     <p className="text-primary font-bold text-sm mt-1">{displayPrice(item)}</p>
 
                     {/* Qty controls */}
@@ -82,7 +77,6 @@ export default function CartDrawer({ open, onClose }) {
                           type="number"
                           inputMode="numeric"
                           min={1}
-                          max={Number.isFinite(Number(item.variantStock)) ? Math.max(1, Number(item.variantStock)) : undefined}
                           value={item.qty}
                           onChange={(e) => {
                             const raw = e.target.value

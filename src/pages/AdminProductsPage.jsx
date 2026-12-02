@@ -54,30 +54,28 @@ function toProductForm(p) {
             const label = String(v?.label || "").trim();
             if (!label) return "";
             const priceNum = Number(v?.priceNum) || 0;
-            const stock = Number.isFinite(Number(v?.stock)) ? Number(v.stock) : null;
             const originalPriceNum = Number(v?.originalPriceNum) || 0;
             const saleTotal = Number(v?.saleTotal) || 0;
             const saleClaimed = Math.min(Number(v?.saleClaimed) || 0, saleTotal);
 
+            // TẠM TẮT TỒN KHO (12/2026): không ghi cột tồn kho nữa (định dạng
+            // cũ: tên | giá | TỒN KHO | giá gốc | tổng suất | đã lấy). Dữ liệu
+            // tồn kho cũ trong Firestore không bị xóa ở đây, nhưng khi lưu
+            // lại sản phẩm thì biến thể sẽ không còn giá trị tồn kho.
             const parts = [label];
             if (priceNum > 0) parts.push(String(priceNum));
-            if (stock !== null) {
-              // keep slot for price if missing
-              if (parts.length === 1) parts.push("");
-              parts.push(String(stock));
-            }
             if (originalPriceNum > 0) {
-              // keep slots for price/stock if missing
-              while (parts.length < 3) parts.push("");
+              // keep slot for price if missing
+              while (parts.length < 2) parts.push("");
               parts.push(String(originalPriceNum));
             }
             if (saleTotal > 0) {
-              // keep slots for earlier sale columns if missing
-              while (parts.length < 4) parts.push("");
+              // keep slots for earlier columns if missing
+              while (parts.length < 3) parts.push("");
               parts.push(String(saleTotal));
             }
             if (saleClaimed > 0) {
-              while (parts.length < 5) parts.push("");
+              while (parts.length < 4) parts.push("");
               parts.push(String(saleClaimed));
             }
             return parts.join(" | ").trimEnd();
@@ -123,10 +121,11 @@ function fromProductForm(f) {
     .map((s) => s.trim())
     .filter(Boolean)
   const variants = variantLines.map((line) => {
-    const [rawLabel, rawPriceNum, rawStock, rawOriginalPriceNum, rawSaleTotal, rawSaleClaimed] = line.split("|").map((s) => String(s || "").trim());
+    // TẠM TẮT TỒN KHO (12/2026): định dạng mới không còn cột tồn kho
+    // (định dạng cũ: tên | giá | TỒN KHO | giá gốc | tổng suất | đã lấy).
+    const [rawLabel, rawPriceNum, rawOriginalPriceNum, rawSaleTotal, rawSaleClaimed] = line.split("|").map((s) => String(s || "").trim());
     const label = rawLabel;
     const priceNum = Number(rawPriceNum) || 0;
-    const stock = rawStock === "" ? null : (Number.isFinite(Number(rawStock)) ? Number(rawStock) : null);
     const originalPriceNum = Number(rawOriginalPriceNum) || 0;
     const saleTotal = Math.max(0, Math.floor(Number(rawSaleTotal) || 0));
     const saleClaimed = Math.max(0, Math.min(Math.floor(Number(rawSaleClaimed) || 0), saleTotal));
@@ -135,7 +134,6 @@ function fromProductForm(f) {
       label,
       priceNum,
       price: priceNum > 0 ? formatVND(priceNum) : null,
-      stock,
     };
     if (originalPriceNum > 0) variant.originalPriceNum = originalPriceNum;
     if (saleTotal > 0) variant.saleTotal = saleTotal;
@@ -612,15 +610,15 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
             <p className="text-[11px] text-gray-400 mt-1">Mỗi thông số một dòng, bắt đầu bằng "- ". Dòng đầu tiên không có "- " sẽ hiển thị làm tiêu đề (ví dụ: Thông tin kỹ thuật nổi bật).</p>
           </div>
           <div className="sm:col-span-2">
-            <label className={label}>Biến thể / Giá / Tồn kho. Mỗi dòng một loại.</label>
+            <label className={label}>Biến thể / Giá. Mỗi dòng một loại.</label>
             <textarea
               rows={4}
               className={inp}
-              placeholder={"1 HP | 7900000 | 20\n1.5 HP | 9500000 | 15\n2 HP | 12500000 | 10\n..."}
+              placeholder={"1 HP | 7900000\n1.5 HP | 9500000\n2 HP | 12500000\n..."}
               value={form.variants}
               onChange={(e) => set("variants", e.target.value)}
             />
-            <p className="text-[11px] text-gray-400 mt-1">Mỗi dòng: tên | giá | tồn kho | giá gốc | tổng suất sale | đã lấy. Ví dụ: 1 HP | 7900000 | 20 | 8900000 | 5 | 2. Các cột sale cuối có thể bỏ trống; nếu biến thể không có sale riêng thì dùng sale chung của sản phẩm (mục Khuyến mãi / Sale).</p>
+            <p className="text-[11px] text-gray-400 mt-1">Mỗi dòng: tên | giá | giá gốc | tổng suất sale | đã lấy. Ví dụ: 1 HP | 7900000 | 8900000 | 5 | 2. Các cột sale cuối có thể bỏ trống; nếu biến thể không có sale riêng thì dùng sale chung của sản phẩm (mục Khuyến mãi / Sale).</p>
           </div>
           <div className="sm:col-span-2">
             <label className={label}>Thông số kỹ thuật theo loại (tùy chọn)</label>

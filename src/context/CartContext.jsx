@@ -9,12 +9,11 @@ function buildCartKey({ slug, variantId }) {
   return `${slug || ''}::${variantId || ''}`
 }
 
+// TẠM TẮT TỒN KHO (12/2026): số lượng chỉ giới hạn dưới (>= 0), không
+// kẹp theo tồn kho nữa — sản phẩm lên web luôn có hàng.
 function clampQtyForItem(item, qty) {
   const n = Number(qty) || 0
-  const min = Math.max(0, n)
-  const stock = Number.isFinite(Number(item?.variantStock)) ? Number(item.variantStock) : null
-  if (stock === null) return min
-  return Math.min(min, Math.max(stock, 0))
+  return Math.max(0, n)
 }
 
 function reducer(state, action) {
