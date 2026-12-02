@@ -91,8 +91,10 @@ export default function ComparePage() {
   const [activeTab, setActiveTab] = useState('highlight')
   const [showSticky, setShowSticky] = useState(false)
   const [openGroups, setOpenGroups] = useState({ goods: true, specs: true })
+  const [exporting, setExporting] = useState(false)
   const cardsRef = useRef(null)
   const tableHeadRef = useRef(null)
+  const today = new Date().toLocaleDateString('vi-VN')
 
   const bySlug = useMemo(() => new Map((products || []).map((p) => [p.slug, p])), [products])
   const parentOf = useMemo(() => {
@@ -203,8 +205,57 @@ export default function ComparePage() {
     setTimeout(() => setAddedSlug(''), 2000)
   }
 
-  // Row definitions: label + value getter per column. Shared fields
-  // come from the product, variant fields from the selected variant.
+  // ---- Export for customers (staff workflow: compare on the site,
+  // then send the file to the customer on Zalo) ----
+  // PDF: window.print() + the print stylesheet in index.css (A4
+  // landscape, app chrome hidden, desktop table forced on). The
+  // browser's own print dialog saves the PDF, so Vietnamese text
+  // and product images render correctly with no extra library.
+  const handlePrint = () => window.print()
+
+  // Excel: real .xlsx via SheetJS, loaded on demand (dynamic import
+  // keeps it out of the main bundle). Same rows as the on-screen
+  // table, honouring the diff-only filter.
+  const handleExportExcel = async () => {
+    if (!columns.length || exporting) return
+    setExporting(true)
+    try {
+      const XLSX = await import('xlsx')
+      const priceOf = (col) => Number(col.variant?.priceNum) || Number(col.product?.priceNum) || 0
+      const originalOf = (col) => Number(col.variant?.originalPriceNum) || Number(col.product?.originalPriceNum) || 0
+      const aoa = [
+        ['BẢNG SO SÁNH SẢN PHẨM'],
+        ['Quang Minh Group HVAC — dienmayqmg.com — Hotline: 0938 777 888'],
+        [`Ngày xuất: ${today}`],
+        [],
+        ['Thông số', ...columns.map((col) => `${col.product.name}${col.variant?.label ? ` (${col.variant.label})` : ''}`)],
+        ['Giá bán', ...columns.map((col) => displayPrice({ ...col.product, priceNum: priceOf(col) }))],
+        ['Giá gốc', ...columns.map((col) => (originalOf(col) > priceOf(col) ? formatVND(originalOf(col)) : '—'))],
+        [],
+        ['THÔNG SỐ NỔI BẬT'],
+        ...visibleRows(highlightRows).map((row) => [row.label, ...columns.map((col) => row.get(col) || '—')]),
+        [],
+        ['THÔNG TIN CHI TIẾT'],
+        ...visibleRows(detailRows).map((row) => [row.label, ...columns.map((col) => row.get(col) || '—')]),
+        [],
+        [`Giá tham khảo ngày ${today}. Liên hệ Hotline 0938 777 888 để được tư vấn và báo giá chính xác.`],
+      ]
+      const ws = XLSX.utils.aoa_to_sheet(aoa)
+      ws['!cols'] = [{ wch: 30 }, ...columns.map(() => ({ wch: 46 }))]
+      const lastCol = columns.length
+      ws['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: lastCol } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: lastCol } },
+        { s: { r: 2, c: 0 }, e: { r: 2, c: lastCol } },
+      ]
+      const wb = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(wb, ws, 'So sánh')
+      const ymd = new Date().toISOString().slice(0, 10).replaceAll('-', '')
+      XLSX.writeFile(wb, `QMG-So-sanh-san-pham-${ymd}.xlsx`)
+    } finally {
+      setExporting(false)
+    }
+  }
   const highlightRows = [
     { key: 'capacity', label: 'Công suất', get: capacityText },
     { key: 'inverterTech', label: fieldLabel(SHARED_SPEC_FIELDS, 'inverterTech'), get: (c) => specOf(c, 'inverterTech', 'shared') },
@@ -276,6 +327,28 @@ export default function ComparePage() {
     </>
   )
 
+  // Export buttons (rendered in the desktop header and in a mobile
+  // row under the heading; hidden in print — the printout is the PDF).
+  const exportButtons = (
+    <>
+      <button
+        type="button"
+        onClick={handlePrint}
+        className="inline-flex items-center gap-1 border border-gray-300 rounded-full px-3 py-1.5 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors whitespace-nowrap"
+      >
+        ↓ Xuất PDF
+      </button>
+      <button
+        type="button"
+        onClick={handleExportExcel}
+        disabled={exporting}
+        className="inline-flex items-center gap-1 border border-gray-300 rounded-full px-3 py-1.5 text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors whitespace-nowrap disabled:opacity-50"
+      >
+        {exporting ? 'Đang tạo…' : '↓ Xuất Excel'}
+      </button>
+    </>
+  )
+
   if (!columns.length) {
     if (loading && !products.length) {
       return <div className="max-w-6xl mx-auto px-4 pt-28 pb-16 text-center text-gray-500">Đang tải sản phẩm…</div>
@@ -300,24 +373,43 @@ export default function ComparePage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-24 pb-6">
-      {/* Desktop header: title + add link + diff checkbox on one row */}
-      <div className="hidden md:flex items-center justify-between flex-wrap gap-3 mb-4">
+    <div className="compare-page max-w-6xl mx-auto px-3 sm:px-4 pt-24 pb-6">
+      {/* Print-only shop header for the exported PDF */}
+      <div className="hidden print:block mb-4">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div className="text-xl font-bold text-gray-900">QUANG MINH GROUP HVAC</div>
+            <div className="text-sm text-gray-600">dienmayqmg.com — Hotline: 0938 777 888</div>
+            <div className="text-sm text-gray-600">3/49 Đường Thủ Khoa Huân, Thuận Giao, TP. Hồ Chí Minh</div>
+          </div>
+          <div className="text-sm text-gray-600 whitespace-nowrap">Ngày xuất: {today}</div>
+        </div>
+        <h1 className="text-2xl font-bold text-gray-900 mt-3">Bảng so sánh sản phẩm</h1>
+      </div>
+
+      {/* Desktop header: title + add link + export + diff checkbox on one row */}
+      <div className="hidden md:flex items-center justify-between flex-wrap gap-3 mb-4 print:hidden">
         <h1 className="text-xl sm:text-2xl font-bold text-gray-800">So sánh sản phẩm ({columns.length})</h1>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
           <Link to="/may-lanh" className="text-sm font-semibold text-primary hover:underline whitespace-nowrap">＋ Thêm sản phẩm</Link>
+          {exportButtons}
           {diffCheckbox}
         </div>
       </div>
 
       {/* Mobile header (FPT): title + add link; checkbox moves below the cards */}
-      <div className="md:hidden flex items-center justify-between gap-3 mb-3">
+      <div className="md:hidden flex items-center justify-between gap-3 mb-3 print:hidden">
         <h1 className="text-xl font-bold text-gray-800">So sánh sản phẩm ({columns.length})</h1>
         <Link to="/may-lanh" className="text-sm font-semibold text-primary hover:underline whitespace-nowrap">＋ Thêm sản phẩm</Link>
       </div>
 
+      {/* Mobile export row */}
+      <div className="md:hidden flex gap-2 mb-3 print:hidden">
+        {exportButtons}
+      </div>
+
       {/* ---- Mobile layout (FPT style) ---- */}
-      <div className="md:hidden">
+      <div className="md:hidden compare-print-mobile">
         {/* Product cards side by side, no horizontal scroll */}
         <div
           ref={cardsRef}
@@ -500,7 +592,7 @@ export default function ComparePage() {
       )}
 
       {/* ---- Desktop table (unchanged) ---- */}
-      <div className="hidden md:block overflow-x-auto rounded-xl border border-gray-200">
+      <div className="hidden md:block overflow-x-auto rounded-xl border border-gray-200 compare-print-table">
         <table className="w-full min-w-[680px] border-collapse bg-white text-sm">
           <thead ref={tableHeadRef}>
             <tr className="align-top">
@@ -513,7 +605,7 @@ export default function ComparePage() {
                 const variants = Array.isArray(product.variants) ? product.variants : []
                 return (
                   <th key={product.slug} className="p-3 text-left border-b border-l border-gray-200 min-w-[220px] align-top">
-                    <div className="flex justify-end">
+                    <div className="flex justify-end print:hidden">
                       <button
                         type="button"
                         aria-label={`Xóa ${product.name} khỏi so sánh`}
@@ -527,6 +619,7 @@ export default function ComparePage() {
                       <img src={product.image} alt={product.name} className="w-full max-w-[180px] mx-auto aspect-square object-cover rounded-lg bg-gray-50" />
                       <span className="block font-semibold text-gray-800 leading-snug mt-2 hover:text-primary line-clamp-2">{product.name}</span>
                     </Link>
+                    <div className="hidden print:block text-sm text-gray-600 mt-1">Loại: {variant?.label || '—'}</div>
                     <div className="mt-2">
                       <span className="text-primary font-bold text-base">{displayPrice({ ...product, priceNum })}</span>
                       {discount > 0 && (
@@ -540,7 +633,7 @@ export default function ComparePage() {
                       <select
                         value={col.variantId}
                         onChange={(e) => changeVariant(i, e.target.value)}
-                        className="mt-2 w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-primary/30 bg-white"
+                        className="mt-2 w-full border border-gray-300 rounded-lg px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-primary/30 bg-white print:hidden"
                         aria-label={`Chọn loại cho ${product.name}`}
                       >
                         {variants.map((v) => (
@@ -553,7 +646,7 @@ export default function ComparePage() {
                     <button
                       type="button"
                       onClick={() => addColumnToCart(col)}
-                      className={`mt-2 w-full font-bold py-2 rounded-full text-sm transition-colors ${
+                      className={`mt-2 w-full font-bold py-2 rounded-full text-sm transition-colors print:hidden ${
                         addedSlug === product.slug ? 'bg-green-500 text-white' : 'bg-primary text-white hover:bg-primary-dark'
                       }`}
                     >
@@ -605,9 +698,12 @@ export default function ComparePage() {
         </table>
       </div>
 
-      <p className="text-xs text-gray-400 mt-4 leading-relaxed">
+      <p className="text-xs text-gray-400 mt-4 leading-relaxed print:hidden">
         Ô trống (—) là thông số chưa nhập — xem lại trong /admin/products. Thông số lấy từ catalogue / tem máy, không ước lượng.
         Link trang này chia sẻ được: người nhận mở link sẽ thấy đúng bảng so sánh.
+      </p>
+      <p className="hidden print:block text-xs text-gray-500 mt-4">
+        Giá tham khảo ngày {today}. Vui lòng liên hệ Hotline 0938 777 888 để được tư vấn và báo giá chính xác.
       </p>
     </div>
   )

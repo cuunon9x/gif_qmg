@@ -292,3 +292,18 @@
   }
 }
 
+/* ═══════════════════════════════════════════════════
+   COMPARE EXPORT — print stylesheet (Xuất PDF)
+   The compare page calls window.print(). A4 landscape so the
+   2–3 product columns fit; app chrome hidden; the desktop
+   table is forced on (mobile stacked layout hidden).
+═══════════════════════════════════════════════════ */
+@page { size: A4 landscape; margin: 12mm; }
+@media print {
+  header, footer, .fixed { display: none !important; }
+  .compare-page { padding-top: 0 !important; }
+  .compare-print-table { display: block !important; overflow: visible !important; }
+  .compare-print-mobile { display: none !important; }
+  .compare-print-table th, .compare-print-table td { position: static !important; }
+}
+
