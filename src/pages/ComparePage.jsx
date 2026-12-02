@@ -27,6 +27,9 @@ import { displayPrice, discountPercent, formatSoldCount, formatVND } from '../li
 // ("Thông số nổi bật" / "Thông tin chi tiết"), and once the product
 // cards scroll under the fixed navbar a compact bar (prices + checkbox
 // + tabs) sticks to the top. Desktop (md+) keeps the table.
+// Colours stay QMG blue (primary #0057A8) throughout — FPT's red is
+// NOT used (user decision 2026-12-02): blue buttons, blue active tab,
+// blue highlight bar, blue "So sánh ngay" in the tray.
 
 function fieldLabel(fields, key) {
   return fields.find((f) => f.key === key)?.label || key
@@ -238,7 +241,7 @@ export default function ComparePage() {
         type="button"
         onClick={() => setActiveTab('highlight')}
         className={`flex-1 py-2.5 text-center text-sm font-bold border-b-2 ${
-          activeTab === 'highlight' ? 'text-red-600 border-red-600' : 'text-gray-500 border-transparent'
+          activeTab === 'highlight' ? 'text-primary border-primary' : 'text-gray-500 border-transparent'
         }`}
       >
         Thông số nổi bật
@@ -247,7 +250,7 @@ export default function ComparePage() {
         type="button"
         onClick={() => setActiveTab('detail')}
         className={`flex-1 py-2.5 text-center text-sm font-bold border-b-2 ${
-          activeTab === 'detail' ? 'text-red-600 border-red-600' : 'text-gray-500 border-transparent'
+          activeTab === 'detail' ? 'text-primary border-primary' : 'text-gray-500 border-transparent'
         }`}
       >
         Thông tin chi tiết
@@ -266,7 +269,7 @@ export default function ComparePage() {
         {trayItems.length >= COMPARE_MIN && (
           <Link
             to={compareUrl(trayItems)}
-            className="inline-block bg-red-600 text-white font-bold px-6 py-3 rounded-full hover:bg-red-700 mr-3"
+            className="inline-block bg-primary text-white font-bold px-6 py-3 rounded-full hover:bg-primary-dark mr-3"
           >
             So sánh {trayItems.length} sản phẩm đã chọn
           </Link>
@@ -346,7 +349,7 @@ export default function ComparePage() {
                   type="button"
                   onClick={() => addColumnToCart(col)}
                   className={`mt-2 w-full font-bold py-2 rounded-lg text-sm transition-colors ${
-                    addedSlug === product.slug ? 'bg-green-500 text-white' : 'bg-red-600 text-white hover:bg-red-700'
+                    addedSlug === product.slug ? 'bg-green-500 text-white' : 'bg-primary text-white hover:bg-primary-dark'
                   }`}
                 >
                   {addedSlug === product.slug ? '✓ Đã thêm vào giỏ' : 'Thêm vào giỏ'}
@@ -361,7 +364,7 @@ export default function ComparePage() {
 
         {activeTab === 'highlight' ? (
           <>
-            <div className="bg-red-600 text-white font-bold px-3 py-2.5 flex items-center gap-2 mt-3 rounded-t-lg">
+            <div className="bg-primary text-white font-bold px-3 py-2.5 flex items-center gap-2 mt-3 rounded-t-lg">
               <span>✦</span> Thông số nổi bật
             </div>
             <div className="px-1">

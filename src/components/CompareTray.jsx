@@ -5,7 +5,8 @@ import { COMPARE_MIN, compareUrl, useCompare } from '../context/CompareContext'
 
 // Fixed bottom compare tray (FPT Shop style): after the first product
 // is added, a dark bar appears with a mini card per product
-// (thumbnail + name), "Xóa tất cả" and a red "So sánh ngay" button.
+// (thumbnail + name), "Xóa tất cả" and a blue "So sánh ngay" button
+// (QMG primary — FPT's red is not used, user decision 2026-12-02).
 // The bar collapses to a "So sánh (n)" pill. "So sánh ngay" is
 // disabled until at least 2 products are selected.
 export default function CompareTray() {
@@ -95,7 +96,7 @@ export default function CompareTray() {
                 disabled={shown.length < COMPARE_MIN}
                 className={`shrink-0 text-xs sm:text-sm font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors ${
                   shown.length >= COMPARE_MIN
-                    ? 'bg-red-600 text-white hover:bg-red-700'
+                    ? 'bg-primary text-white hover:bg-primary-dark'
                     : 'bg-white/20 text-white/60 cursor-not-allowed'
                 }`}
                 title={shown.length < COMPARE_MIN ? 'Chọn thêm sản phẩm để so sánh (tối thiểu 2)' : 'Mở bảng so sánh'}
