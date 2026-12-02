@@ -46,6 +46,13 @@ export default function AdminOrdersPage() {
   const [selected, setSelected] = useState(null)
   const [updating, setUpdating] = useState(false)
 
+  // Order detail always opens at the top (12/2026): list <-> detail is a
+  // state change on the same route, so the router's ScrollToTop does not
+  // run and the detail would open at the list's scroll position.
+  useEffect(() => {
+    if (selected) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [selected])
+
   useEffect(() => {
     const t = setTimeout(() => { setSearch(searchInput.trim()); setVisibleCount(20) }, 300)
     return () => clearTimeout(t)

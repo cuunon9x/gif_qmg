@@ -433,6 +433,12 @@ export default function AdminCategoriesPage() {
   const [tab,           setTab]           = useState('parent')   // 'parent' | 'sub'
   const [editing,       setEditing]       = useState(null)       // null=list | obj=form
   const [editingSub,    setEditingSub]    = useState(null)
+  // Detail views always open at the top (12/2026): list <-> form is a
+  // state change on the same route, so the router's ScrollToTop does not
+  // run and the form would open at the list's scroll position.
+  useEffect(() => {
+    if (editing !== null || editingSub !== null) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [editing, editingSub])
   const [loading,       setLoading]       = useState(false)
 
   useEffect(() => { if (authed) load() }, [authed])

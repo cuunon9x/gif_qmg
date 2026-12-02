@@ -751,6 +751,12 @@ export default function AdminProductsPage() {
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
   const [editing, setEditing] = useState(null);
+  // Detail view always opens at the top (12/2026): list <-> form is a
+  // state change on the same route, so the router's ScrollToTop does not
+  // run and the form would open at the list's scroll position.
+  useEffect(() => {
+    if (editing !== null) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [editing]);
   const [loading, setLoading] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
