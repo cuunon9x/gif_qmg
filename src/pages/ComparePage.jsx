@@ -26,7 +26,11 @@ import { displayPrice, discountPercent, formatSoldCount, formatVND } from '../li
 // rule, values in columns below — the two spec groups switch via tabs
 // ("Thông số nổi bật" / "Thông tin chi tiết"), and once the product
 // cards scroll under the fixed navbar a compact bar (prices + checkbox
-// + tabs) sticks to the top. Desktop (md+) keeps the table.
+// + tabs) sticks to the top. Desktop (md+) keeps the table, plus its
+// own compact sticky bar (name + price + remove + diff checkbox) once
+// the table header scrolls under the navbar — same showSticky state,
+// the scroll handler picks whichever header is actually rendered
+// (mobile cards grid or desktop thead).
 // Colours stay QMG blue (primary #0057A8) throughout — FPT's red is
 // NOT used (user decision 2026-12-02): blue buttons, blue active tab,
 // blue highlight bar, blue "So sánh ngay" in the tray.
@@ -88,6 +92,7 @@ export default function ComparePage() {
   const [showSticky, setShowSticky] = useState(false)
   const [openGroups, setOpenGroups] = useState({ goods: true, specs: true })
   const cardsRef = useRef(null)
+  const tableHeadRef = useRef(null)
 
   const bySlug = useMemo(() => new Map((products || []).map((p) => [p.slug, p])), [products])
   const parentOf = useMemo(() => {
@@ -135,14 +140,19 @@ export default function ComparePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sp, columns.length])
 
-  // Mobile: show the compact sticky header (prices + checkbox + tabs)
-  // once the product cards have scrolled under the fixed navbar
-  // (navbar is h-16). The bar itself is md:hidden, so this is a no-op
-  // on desktop.
+  // Show the compact sticky header (prices + checkbox, + tabs on
+  // mobile) once the product header has scrolled under the fixed
+  // navbar (navbar is h-16). Only one header is rendered at a time —
+  // mobile cards grid or desktop thead — so pick the one with a
+  // non-zero height (a display:none element reports height 0).
+  // The bars themselves are md:hidden / hidden md:block, so this
+  // state is harmless on the other breakpoint.
   useEffect(() => {
     if (!columns.length) return
     const onScroll = () => {
-      const el = cardsRef.current
+      const el = [cardsRef.current, tableHeadRef.current].find(
+        (e) => e && e.getBoundingClientRect().height > 0,
+      )
       if (!el) return
       setShowSticky(el.getBoundingClientRect().bottom <= 64)
     }
@@ -440,10 +450,48 @@ export default function ComparePage() {
         </div>
       )}
 
+      {/* Desktop compact sticky bar: name + price + remove per column
+          (+ the diff checkbox), shown once the table header scrolls
+          under the navbar. Same showSticky state as the mobile bar. */}
+      {showSticky && (
+        <div className="hidden md:block fixed top-16 inset-x-0 z-40 bg-white shadow-md border-b border-gray-200">
+          <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-3">
+            <span className="hidden lg:block w-36 sm:w-44 shrink-0 text-gray-500 font-semibold text-sm">Sản phẩm</span>
+            {columns.map((col, i) => {
+              const { product, variant } = col
+              const priceNum = Number(variant?.priceNum) || Number(product?.priceNum) || 0
+              const originalNum = Number(variant?.originalPriceNum) || Number(product?.originalPriceNum) || 0
+              return (
+                <div key={product.slug} className="flex-1 min-w-0 flex items-start justify-between gap-1">
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-gray-900 truncate" title={product.name}>{product.name}</div>
+                    <div className="text-sm mt-0.5">
+                      <span className="text-primary font-bold">{displayPrice({ ...product, priceNum })}</span>
+                      {originalNum > priceNum && (
+                        <span className="text-xs text-gray-400 line-through ml-1.5">{formatVND(originalNum)}</span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Xóa ${product.name} khỏi so sánh`}
+                    onClick={() => removeColumn(i)}
+                    className="text-gray-400 hover:text-red-600 font-bold px-1 shrink-0"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )
+            })}
+            <span className="shrink-0 hidden xl:block">{diffCheckbox}</span>
+          </div>
+        </div>
+      )}
+
       {/* ---- Desktop table (unchanged) ---- */}
       <div className="hidden md:block overflow-x-auto rounded-xl border border-gray-200">
         <table className="w-full min-w-[680px] border-collapse bg-white text-sm">
-          <thead>
+          <thead ref={tableHeadRef}>
             <tr className="align-top">
               <th className="sticky left-0 z-10 w-36 sm:w-44 text-left p-3 bg-gray-50 text-gray-500 font-semibold border-b border-gray-200">Sản phẩm</th>
               {columns.map((col, i) => {
