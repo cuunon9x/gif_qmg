@@ -40,7 +40,11 @@ export function Layout() {
   // The tray is hidden on the compare page itself (CompareTray
   // returns null there), so the footer padding and the lifted contact
   // button only apply where the tray actually shows.
-  const trayVisible = compareItems.length > 0 && pathname !== '/so-sanh'
+  // NOTE: GitHub Pages redirects /so-sanh to /so-sanh/ (trailing
+  // slash) — compare against both, or the padding/lift stays on
+  // wrongly (same gotcha as the tray's own check).
+  const onComparePage = pathname === '/so-sanh' || pathname === '/so-sanh/'
+  const trayVisible = compareItems.length > 0 && !onComparePage
   // On product pages the sticky buy bar sits at the bottom of the screen,
   // so the floating contact button floats above it instead of under it,
   // and the footer gets bottom padding so its copyright strip is not

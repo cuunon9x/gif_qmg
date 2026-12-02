@@ -20,7 +20,11 @@ export default function CompareTray() {
 
   // No tray on the compare page itself — the page IS the comparison
   // (on mobile the bar would eat a big chunk of the table).
-  if (pathname === '/so-sanh') return null
+  // NOTE: GitHub Pages redirects /so-sanh to /so-sanh/ (trailing
+  // slash), so the pathname here is usually "/so-sanh/" — a strict
+  // === '/so-sanh' check silently fails and the tray stays visible.
+  const onComparePage = pathname === '/so-sanh' || pathname === '/so-sanh/'
+  if (onComparePage) return null
 
   if (!shown.length && !notice) return null
 
