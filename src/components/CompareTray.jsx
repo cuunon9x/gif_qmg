@@ -9,6 +9,11 @@ import { COMPARE_MIN, compareUrl, useCompare } from '../context/CompareContext'
 // (QMG primary — FPT's red is not used, user decision 2026-12-02).
 // The bar collapses to a "So sánh (n)" pill. "So sánh ngay" is
 // disabled until at least 2 products are selected.
+// Mobile restyle (user decision 2026-12-02): the tray floats as a
+// rounded card (bottom-3, inset-x-3, rounded-2xl) instead of a
+// full-width square bar; "Xóa tất cả" and "So sánh ngay" are two
+// distinct pill buttons — white bg + blue text vs blue bg + white
+// text; the product mini card is rounded-xl too.
 export default function CompareTray() {
   const { items, remove, clear, notice } = useCompare()
   const { products } = useCatalog()
@@ -52,7 +57,7 @@ export default function CompareTray() {
             ⚖️ So sánh ({shown.length})
           </button>
         ) : (
-          <div className="fixed bottom-0 inset-x-0 z-[60] bg-gray-900/95 backdrop-blur text-white shadow-[0_-4px_16px_rgba(0,0,0,0.25)]">
+          <div className="fixed bottom-0 inset-x-0 z-[60] bg-gray-900/95 backdrop-blur text-white shadow-[0_-4px_16px_rgba(0,0,0,0.25)] max-sm:bottom-3 max-sm:inset-x-3 max-sm:rounded-2xl max-sm:shadow-lg">
             <div className="max-w-6xl mx-auto px-3 py-2.5 flex items-center gap-2 sm:gap-3">
               <span className="hidden sm:block text-sm font-bold whitespace-nowrap">⚖️ So sánh</span>
               <div className="flex-1 flex items-center gap-2 overflow-x-auto min-w-0">
@@ -60,7 +65,7 @@ export default function CompareTray() {
                   const p = bySlug.get(it.slug)
                   const variant = (p?.variants || []).find((v) => v?.id === it.variantId)
                   return (
-                    <div key={it.slug} className="flex items-center gap-2 bg-white/10 rounded-lg pl-1.5 pr-1 py-1 shrink-0 max-w-[220px]">
+                    <div key={it.slug} className="flex items-center gap-2 bg-white/10 rounded-xl pl-1.5 pr-1 py-1 shrink-0 max-w-[220px]">
                       <img src={p?.image} alt="" className="w-9 h-9 rounded object-cover bg-white shrink-0" />
                       <span className="text-xs leading-tight line-clamp-2 min-w-0">
                         {p?.name}
@@ -86,7 +91,7 @@ export default function CompareTray() {
               <button
                 type="button"
                 onClick={clear}
-                className="shrink-0 text-xs font-semibold text-white/80 hover:text-white px-2 py-2"
+                className="shrink-0 text-xs sm:text-sm font-bold px-3 sm:px-4 py-2.5 rounded-full bg-white text-primary hover:bg-gray-100 transition-colors whitespace-nowrap"
               >
                 Xóa tất cả
               </button>
