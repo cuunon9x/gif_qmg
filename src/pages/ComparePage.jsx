@@ -159,10 +159,10 @@ export default function ComparePage() {
 
   if (!columns.length) {
     if (loading && !products.length) {
-      return <div className="max-w-6xl mx-auto px-4 py-16 text-center text-gray-500">Đang tải sản phẩm…</div>
+      return <div className="max-w-6xl mx-auto px-4 pt-28 pb-16 text-center text-gray-500">Đang tải sản phẩm…</div>
     }
     return (
-      <div className="max-w-6xl mx-auto px-4 py-16 text-center">
+      <div className="max-w-6xl mx-auto px-4 pt-28 pb-16 text-center">
         <h1 className="text-2xl font-bold text-gray-800 mb-3">So sánh sản phẩm</h1>
         <p className="text-gray-500 mb-6">Chưa có sản phẩm nào để so sánh. Chọn tối thiểu 2 sản phẩm cùng loại (tối đa 3) để xem bảng so sánh.</p>
         {trayItems.length >= COMPARE_MIN && (
@@ -181,20 +181,23 @@ export default function ComparePage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-3 sm:px-4 py-6">
+    <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-24 pb-6">
       <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
         <h1 className="text-xl sm:text-2xl font-bold text-gray-800">So sánh sản phẩm ({columns.length})</h1>
-        <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer select-none">
-          <input type="checkbox" checked={diffOnly} onChange={(e) => setDiffOnly(e.target.checked)} className="w-4 h-4 accent-primary" />
-          Chỉ xem điểm khác biệt
-        </label>
+        <div className="flex items-center gap-4">
+          <Link to="/may-lanh" className="text-sm font-semibold text-primary hover:underline whitespace-nowrap">＋ Thêm sản phẩm</Link>
+          <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer select-none">
+            <input type="checkbox" checked={diffOnly} onChange={(e) => setDiffOnly(e.target.checked)} className="w-4 h-4 accent-primary" />
+            Chỉ xem điểm khác biệt
+          </label>
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-gray-200">
         <table className="w-full min-w-[680px] border-collapse bg-white text-sm">
           <thead>
             <tr className="align-top">
-              <th className="w-36 sm:w-44 text-left p-3 bg-gray-50 text-gray-500 font-semibold border-b border-gray-200">Sản phẩm</th>
+              <th className="sticky left-0 z-10 w-36 sm:w-44 text-left p-3 bg-gray-50 text-gray-500 font-semibold border-b border-gray-200">Sản phẩm</th>
               {columns.map((col, i) => {
                 const { product, variant } = col
                 const priceNum = Number(variant?.priceNum) || Number(product?.priceNum) || 0
@@ -262,7 +265,7 @@ export default function ComparePage() {
             </tr>
             {visibleRows(highlightRows).map((row) => (
               <tr key={row.key} className="border-b border-gray-100">
-                <td className="p-3 text-gray-500 font-medium align-top">{row.label}</td>
+                <td className="sticky left-0 z-10 bg-white p-3 text-gray-500 font-medium align-top border-r border-gray-200 shadow-[2px_0_4px_rgba(0,0,0,0.05)]">{row.label}</td>
                 {columns.map((col) => {
                   const v = row.get(col)
                   return (
@@ -280,7 +283,7 @@ export default function ComparePage() {
             </tr>
             {visibleRows(detailRows).map((row) => (
               <tr key={row.key} className="border-b border-gray-100">
-                <td className="p-3 text-gray-500 font-medium align-top">{row.label}</td>
+                <td className="sticky left-0 z-10 bg-white p-3 text-gray-500 font-medium align-top border-r border-gray-200 shadow-[2px_0_4px_rgba(0,0,0,0.05)]">{row.label}</td>
                 {columns.map((col) => {
                   const v = row.get(col)
                   return (

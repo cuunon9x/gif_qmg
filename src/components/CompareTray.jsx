@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useCatalog } from '../context/CatalogContext'
 import { COMPARE_MIN, compareUrl, useCompare } from '../context/CompareContext'
 
@@ -12,10 +12,15 @@ export default function CompareTray() {
   const { items, remove, clear, notice } = useCompare()
   const { products } = useCatalog()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(false)
 
   const bySlug = new Map((products || []).map((p) => [p.slug, p]))
   const shown = items.filter((it) => bySlug.has(it.slug))
+
+  // No tray on the compare page itself — the page IS the comparison
+  // (on mobile the bar would eat a big chunk of the table).
+  if (pathname === '/so-sanh') return null
 
   if (!shown.length && !notice) return null
 

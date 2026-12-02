@@ -37,6 +37,10 @@ export function Layout() {
   const [cartOpen, setCartOpen] = useState(false)
   const { pathname } = useLocation()
   const { items: compareItems } = useCompare()
+  // The tray is hidden on the compare page itself (CompareTray
+  // returns null there), so the footer padding and the lifted contact
+  // button only apply where the tray actually shows.
+  const trayVisible = compareItems.length > 0 && pathname !== '/so-sanh'
   // On product pages the sticky buy bar sits at the bottom of the screen,
   // so the floating contact button floats above it instead of under it,
   // and the footer gets bottom padding so its copyright strip is not
@@ -71,10 +75,10 @@ export function Layout() {
         <Route path="/tin-tuc/:slug" element={<ArticlePage />} />
         <Route path="/:category" element={<CategoryOrService />} />
       </Routes>
-      <div className={onProductPage || compareItems.length > 0 ? 'pb-20' : ''}>
+      <div className={onProductPage || trayVisible ? 'pb-20' : ''}>
         <Footer />
       </div>
-      <FloatingContact lifted={onProductPage} />
+      <FloatingContact lifted={onProductPage || trayVisible} />
       <BackToTop />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
       <CompareTray />
