@@ -18,7 +18,11 @@ async function loadList(endpoint) {
   // Prefer the audit endpoint (items WITH created/updated IP + time,
   // including deactivated ones); fall back to the public list when the
   // admin session expired, so the list still loads.
-  const auditPath = endpoint.replace(/^\/api\//, '/api/admin/audit/')
+  // The audit route takes the Firestore collection name: 'project_photos'
+  // (underscore), while the public endpoint is 'project-photos' (hyphen).
+  // Without this mapping the audit call 404'd ('Unknown collection') and
+  // Promise.all failed the whole page (12/2026).
+  const auditPath = endpoint.replace(/^\/api\//, '/api/admin/audit/').replace('project-photos', 'project_photos')
   let res = await adminFetch(`${API}${auditPath}`, { headers: adminHeaders() })
   let audit = true
   if (res.status === 401) {

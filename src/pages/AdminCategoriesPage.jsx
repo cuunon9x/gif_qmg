@@ -473,7 +473,10 @@ export default function AdminCategoriesPage() {
       // including deactivated ones); fall back to the public lists when
       // the admin session expired, so the list still loads.
       const fetchAuditOrPublic = async (path) => {
-        const auditRes = await adminFetch(`${API}/api/admin/audit${path}`, { headers: adminHeaders() })
+        // Audit path is /api/admin/audit/<collection> — strip the leading /api/
+// from the public path first (12/2026 bug: '/api/admin/audit/api/categories'
+// 404'd because the route only matches one segment after /audit/).
+const auditRes = await adminFetch(`${API}/api/admin/audit/${path.replace(/^\/api\//, '')}`, { headers: adminHeaders() })
         if (auditRes.status === 401) return { res: await adminFetch(`${API}${path}`, { headers: adminHeaders() }), audit: false }
         return { res: auditRes, audit: true }
       }
