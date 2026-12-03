@@ -337,7 +337,7 @@ function ProductList({
   ]
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 md:px-6">
+    <div className="px-4 py-6 md:px-6">
       <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
         <h1 className="text-2xl font-bold text-gray-900">Sản phẩm</h1>
         <div className="flex items-center gap-2">
@@ -570,12 +570,12 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
           {toast}
         </div>
       )}
-      <div className="max-w-5xl mx-auto px-6 pt-4">
+      <div className="px-6 pt-4">
         <button type="button" onClick={onCancel} className="text-sm text-primary font-semibold hover:underline">← Quay lại danh sách</button>
       </div>
       <form
         onSubmit={handleSubmit}
-        className="max-w-5xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6"
+        className="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6"
       >
         <div className="lg:col-span-1 space-y-3">
           <label className={label}>Ảnh sản phẩm (nhiều ảnh)</label>

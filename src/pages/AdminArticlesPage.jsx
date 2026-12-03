@@ -154,7 +154,7 @@ export default function AdminArticlesPage() {
   return (
     <AdminLayout>
       {confirmDialog}
-      <div className="max-w-4xl mx-auto p-4 md:p-6">
+      <div className="p-4 md:p-6">
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3 mb-4">{error}</div>
         )}

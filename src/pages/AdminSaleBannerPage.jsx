@@ -70,7 +70,7 @@ export default function AdminSaleBannerPage() {
     <AdminLayout>
       {confirmDialog}
       {toast && <div className="fixed top-5 right-5 bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg z-50">{toast}</div>}
-      <form onSubmit={handleSave} className="max-w-2xl mx-auto p-6 grid grid-cols-1 gap-5">
+      <form onSubmit={handleSave} className="p-6 grid grid-cols-1 gap-5">
         {/* Live preview of the banner frame (same split layout as the homepage:
             white section outside, theme color inside the frame, around the photo) */}
         <div>

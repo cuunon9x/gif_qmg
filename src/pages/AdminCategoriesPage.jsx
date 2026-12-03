@@ -98,7 +98,7 @@ function CategoryList({ categories, loading, onAdd, onEdit, onDelete, onRestore,
   }, [filtered, sortKey, sortDir])
 
   return (
-    <div className="max-w-6xl mx-auto p-6 mt-3">
+    <div className="p-6 mt-3">
       <div className="flex justify-between items-center flex-wrap gap-3 mb-5 mt-3">
         <p className="text-sm text-gray-500">{sorted.length} / {categories.length} danh mục</p>
         <div className="flex items-center gap-2">
@@ -216,10 +216,10 @@ function CategoryForm({ category, onSave, onCancel }) {
           {toast}
         </div>
       )}
-      <div className="max-w-3xl mx-auto px-6 pt-4">
+      <div className="px-6 pt-4">
         <button type="button" onClick={onCancel} className="text-sm text-primary font-semibold hover:underline">← Quay lại danh sách</button>
       </div>
-      <form onSubmit={handleSubmit} className="max-w-3xl mx-auto p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <form onSubmit={handleSubmit} className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
 
         <div className="sm:col-span-2">
           <label className={label}>Ảnh danh mục</label>
@@ -335,7 +335,7 @@ function SubcategoryList({ subcategories, categories, loading, onAdd, onEdit, on
   }, [filtered, categories, sortKey, sortDir])
 
   return (
-    <div className="max-w-6xl mx-auto p-6 mt-3">
+    <div className="p-6 mt-3">
       <div className="flex justify-between items-center flex-wrap gap-3 mb-5 mt-3">
         <p className="text-sm text-gray-500">{sorted.length} / {subcategories.length} thương hiệu / danh mục con</p>
         <div className="flex items-center gap-2">
@@ -450,10 +450,10 @@ function SubcategoryForm({ subcategory, categories, onSave, onCancel }) {
           {toast}
         </div>
       )}
-      <div className="max-w-2xl mx-auto px-6 pt-4">
+      <div className="px-6 pt-4">
         <button type="button" onClick={onCancel} className="text-sm text-primary font-semibold hover:underline">← Quay lại danh sách</button>
       </div>
-      <form onSubmit={handleSubmit} className="max-w-2xl mx-auto p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <form onSubmit={handleSubmit} className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
 
         <div className="sm:col-span-2">
           <label className={label}>Ảnh thương hiệu (logo / banner)</label>
@@ -680,7 +680,7 @@ const auditRes = await adminFetch(`${API}/api/admin/audit/${path.replace(/^\/api
       {confirmDialog}
 
       {/* Tab switcher */}
-      <div className="max-w-6xl mx-auto px-6 pt-4 flex gap-2">
+      <div className="px-6 pt-4 flex gap-2">
         <button
           onClick={() => setTab('parent')}
           className={`px-5 py-2 rounded-full text-sm font-semibold transition-colors ${tab === 'parent' ? 'bg-primary text-white' : 'border border-gray-300 text-gray-600 hover:border-primary hover:text-primary'}`}
