@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
-import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
 import CategoryFilterGroups from '../components/CategoryFilterGroups'
 import CategoryFilterSheet from '../components/CategoryFilterSheet'
@@ -11,7 +10,6 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
   const { subcategories, products, loading } = useCatalog()
   const [searchParams, setSearchParams] = useSearchParams()
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [ref, inView] = useInView()
 
   useEffect(() => { window.scrollTo(0, 0) }, [category])
 
@@ -234,8 +232,16 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
             </div>
           )}
 
-          {/* Products grid */}
-          <div ref={ref} className={`grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 fade-up ${inView ? 'in-view' : ''}`}>
+          {/* Products grid — NO scroll-reveal gate here (12/2026): the grid
+              used to be wrapped in `fade-up` + useInView(threshold 0.15),
+              so on mobile it stayed opacity:0 until 15% of the whole grid
+              was visible — with 33 products the grid is ~5,000px tall, so
+              the first screen below the count was blank white and products
+              only appeared after scrolling a full screen further (and
+              would never appear at all once the catalog grows past ~40).
+              Product listings are the page's core content: render them
+              immediately, like FPT/DMX category pages. */}
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
             {displayed.map(p => <ProductCard key={p.id} product={p} />)}
           </div>
           {displayed.length === 0 && (
