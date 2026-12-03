@@ -305,15 +305,16 @@ export default function ProductDetailPage({ onCartOpen }) {
               </div>
             )}
 
-            {/* QMG cam kết — dưới gallery, kiểu Điện Máy Xanh */}
+            {/* Chính sách bảo trì — thay mục "QMG HVAC cam kết" (12/2026, nội dung từ poster chính sách) */}
             <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
-              <h3 className="font-bold text-gray-800 text-sm mb-3">QMG HVAC cam kết</h3>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
-                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span> Cung cấp máy lạnh chính hãng, đầy đủ bảo hành từ nhà sản xuất.</li>
-                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span> Thi công lắp đặt chuẩn kỹ thuật HVAC, đúng tiến độ và an toàn.</li>
-                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span> Bảo trì, vệ sinh, sửa chữa tận nơi cho nhà ở, văn phòng và công trình.</li>
-                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span> Tư vấn giải pháp điện lạnh miễn phí trong 5–15 phút.</li>
-              </ul>
+              <h3 className="font-bold text-gray-800 text-sm mb-3">🛡️ Chính sách bảo trì</h3>
+              <ol className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                <li className="flex items-start gap-2"><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>Toàn bộ sản phẩm Máy lạnh do Điện Lạnh Quang Minh bán ra 100% là hàng chính hãng, bảo hành toàn quốc, khi có lỗi sản phẩm hãng sẽ xuống kiểm tra bảo hành trực tiếp tại nhà (trừ gia dụng nhỏ).</li>
+                <li className="flex items-start gap-2"><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>Mỗi sản phẩm có thời gian bảo hành và chính sách bảo hành khác nhau theo quy định của hãng đưa ra. Để biết được chi tiết thời gian và chính sách bảo hành của sản phẩm, khách hàng có thể xem bên dưới phần mô tả hoặc nhắn tin qua chatbot để được hỗ trợ nhanh nhất.</li>
+                <li className="flex items-start gap-2"><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>Để đảm bảo được hỗ trợ bảo hành/trả hàng/hoàn tiền nhanh chóng, khách hàng vui lòng quay video đầy đủ ngay khi nhận/khui hàng, kiểm tra kỹ bên ngoài và bên trong của sản phẩm. Giữ lại thùng (thùng giấy, xốp bảo vệ, túi ni lông...) và phụ kiện để được xử lý đổi trả khi sản phẩm bị lỗi.</li>
+                <li className="flex items-start gap-2"><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>Với các sản phẩm đã được cắm điện sử dụng và/hoặc lắp đặt và gặp lỗi kĩ thuật: sản phẩm sẽ được hưởng chế độ bảo hành theo đúng chính sách của nhà sản xuất.</li>
+                <li className="flex items-start gap-2"><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">5</span>Để đăng ký kích hoạt bảo hành &amp; kiểm tra thông tin bảo hành, khách hàng vui lòng liên hệ qua chatbot.</li>
+              </ol>
               <div className="mt-3 pt-3 border-t border-gray-100 flex flex-wrap gap-3 text-xs">
                 <Link to="/chinh-sach-mua-hang" className="text-primary hover:underline font-medium">
                   📋 Chính sách mua hàng
@@ -495,6 +496,43 @@ export default function ProductDetailPage({ onCartOpen }) {
             </div>
 
           </div>
+        </div>
+      </section>
+
+      {/* Chính sách giao hàng & lắp đặt — nội dung từ poster chính sách (12/2026) */}
+      <section className="py-10 bg-white border-t border-gray-100">
+        <div className="max-w-7xl mx-auto px-4">
+          <h2 className="text-xl font-bold text-gray-800 mb-6">Chính sách giao hàng &amp; lắp đặt</h2>
+          <div className="grid md:grid-cols-2 gap-5 mb-5">
+            <div className="rounded-2xl border border-gray-200 p-5">
+              <h3 className="font-bold text-gray-800 text-sm mb-3">🚚 Nhà bán tự vận chuyển</h3>
+              <ul className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span>Khu vực TP.HCM (Bình Dương): Miễn phí giao hàng, thời gian giao hàng trong ngày hoặc 1–3 ngày tùy sản phẩm và khu vực giao hàng.</li>
+                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span>Một số khu vực TP.HCM (Bình Dương) – tỉnh lân cận: Khách hàng liên hệ chatbot để được báo phí cụ thể.</li>
+                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span>Đồng kiểm tra hàng hóa ngay tại thời điểm giao hàng.</li>
+                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span>Giao hàng lên lầu có thang máy: miễn phí (chung cư nếu phải xuống hầm sẽ có phụ phí xuống hầm). Giao hàng lên lầu không có thang máy: có phụ phí khiêng vác lên lầu.</li>
+              </ul>
+            </div>
+            <div className="rounded-2xl border border-gray-200 p-5">
+              <h3 className="font-bold text-gray-800 text-sm mb-3">🛍️ ĐVVC Shopee – Giao hàng cồng kềnh</h3>
+              <ul className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span>ĐVVC Shopee giao hàng toàn quốc: thời gian dự kiến sẽ hiển thị trên đơn hàng.</li>
+                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span>ĐVVC Shopee chỉ giao hàng, không đồng kiểm hàng hóa, không mang vào nhà, không hỗ trợ mang lên lầu, không lắp đặt.</li>
+                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span>Khách hàng vui lòng quay lại video đầy đủ quá trình khui kiểm hàng hóa (không cắt ghép, ngắt riêng từng đoạn) để được đảm bảo quyền lợi mua hàng.</li>
+              </ul>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-gray-200 p-5">
+            <h3 className="font-bold text-gray-800 text-sm mb-3">🔧 Chính sách lắp đặt</h3>
+            <ol className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
+              <li className="flex items-start gap-2"><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span><span>Hiện tại những đơn hàng nhà bán tự vận chuyển, Điện Lạnh Quang Minh chỉ đang hỗ trợ lắp đặt tại khu vực Hồ Chí Minh (Bình Dương).<br />Đối với sản phẩm Máy lạnh: Miễn phí lắp đặt cơ bản (nếu khách hàng đã có sẵn đường nước thoát), có tính phí nếu có phát sinh đi đường nước.</span></li>
+              <li className="flex items-start gap-2"><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>Khách hàng có nhu cầu lắp đặt có tính phí, vui lòng liên hệ chatbot để được báo giá và thời gian lắp đặt chi tiết.</li>
+              <li className="flex items-start gap-2"><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>Khách hàng có thể lựa chọn đơn vị lắp đặt khác và vẫn được hưởng đầy đủ chế độ bảo hành của sản phẩm. Tuy nhiên, nếu trong quá trình sử dụng phát sinh lỗi và hãng xác định nguyên nhân do quá trình lắp đặt, khách hàng sẽ phải liên hệ đơn vị lắp đặt đó để được bảo hành.</li>
+            </ol>
+          </div>
+          <p className="mt-4 text-xs text-gray-500">
+            Xem đầy đủ: <Link to="/chinh-sach-mua-hang" className="text-primary font-medium hover:underline">Chính sách mua hàng</Link>
+          </p>
         </div>
       </section>
 
