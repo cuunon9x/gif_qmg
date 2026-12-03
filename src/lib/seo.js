@@ -72,6 +72,8 @@ const STATIC_ROUTES = {
     title: 'Giới Thiệu Công Ty | QMG HVAC – Quang Minh Group',
     description:
       'Quang Minh Group HVAC – chuyên gia giải pháp điều hòa không khí: cung cấp, thi công, bảo trì hệ thống HVAC chính hãng tại Bình Dương và toàn quốc.',
+    ogImage:
+      'https://res.cloudinary.com/dflar7nvn/image/upload/v1785740294/qmg/products/owkwpgq0kxwu3xvwyqbk.png',
   },
   '/cong-trinh-da-thi-cong': {
     title: 'Các Công Trình Đã Thi Công | QMG HVAC',

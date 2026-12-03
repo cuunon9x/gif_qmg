@@ -2,6 +2,10 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import useInView from '../hooks/useInView'
 
+// Hero banner (12/2026): QMG installation poster, shown full-width at its
+// natural aspect ratio — never cropped.
+const ABOUT_BANNER = 'https://res.cloudinary.com/dflar7nvn/image/upload/v1785740294/qmg/products/owkwpgq0kxwu3xvwyqbk.png'
+
 const SERVICES = [
   { icon: '❄️', title: 'Cung cấp máy lạnh chính hãng', desc: 'Daikin, Mitsubishi, Panasonic, Toshiba, Midea và nhiều thương hiệu uy tín. Đầy đủ giấy tờ, bảo hành nhà sản xuất.' },
   { icon: '🔧', title: 'Thi công lắp đặt chuẩn HVAC', desc: 'Đội kỹ thuật viên kinh nghiệm, thi công đúng tiêu chuẩn kỹ thuật, đảm bảo an toàn, thẩm mỹ và hiệu quả vận hành.' },
@@ -42,47 +46,47 @@ export default function AboutPage() {
   useEffect(() => { window.scrollTo(0, 0) }, [])
 
   return (
-    <main className="pt-20 min-h-screen">
+    <main className="pt-16 lg:pt-[92px] min-h-screen">
 
-      {/* ── Hero ── */}
-      <section className="relative bg-primary overflow-hidden">
-        <div className="absolute inset-0 opacity-10"
-          style={{ backgroundImage: 'radial-gradient(circle at 70% 50%, #fff 0%, transparent 60%)' }} />
-        <div className="relative max-w-7xl mx-auto px-4 py-20 md:py-28 grid md:grid-cols-2 gap-10 items-center">
-          <div className="text-white">
-            <span className="text-xs font-bold uppercase tracking-widest text-primary-light opacity-80 mb-3 block">
-              Về chúng tôi
-            </span>
-            <h1 className="text-3xl md:text-5xl font-extrabold leading-tight mb-5">
-              Quang Minh Group<br />
-              <span className="text-yellow-300">HVAC</span>
-            </h1>
-            <p className="text-white/85 text-base md:text-lg leading-relaxed mb-8 max-w-lg">
-              Chuyên gia giải pháp điều hòa không khí &amp; HVAC — tư vấn, thiết kế, thi công và bảo trì trọn gói cho mọi công trình.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <a href="tel:0938777888"
-                className="inline-flex items-center gap-2 bg-white text-primary font-bold px-6 py-3 rounded-full text-sm hover:bg-primary-light transition-colors shadow">
-                📞 Tư vấn miễn phí
-              </a>
-              <Link to="/dich-vu"
-                className="inline-flex items-center gap-2 border-2 border-white/50 text-white font-bold px-6 py-3 rounded-full text-sm hover:bg-white/10 transition-colors">
-                Xem dịch vụ →
-              </Link>
-            </div>
+      {/* ── Hero banner ── */}
+      <section>
+        <img
+          src={ABOUT_BANNER}
+          alt="QMG HVAC – Lắp đặt, thi công máy lạnh trọn gói, chuyên nghiệp, uy tín"
+          className="w-full h-auto block"
+        />
+      </section>
+
+      {/* ── Intro + quick stats ── */}
+      <section className="py-10 bg-white">
+        <div className="max-w-5xl mx-auto px-4 text-center">
+          <span className="text-primary text-xs font-bold uppercase tracking-widest">Về chúng tôi</span>
+          <h1 className="text-2xl md:text-4xl font-extrabold text-gray-800 mt-2 mb-3">
+            Quang Minh Group <span className="text-primary">HVAC</span>
+          </h1>
+          <p className="text-gray-500 text-sm md:text-base leading-relaxed max-w-2xl mx-auto mb-8">
+            Chuyên gia giải pháp điều hòa không khí &amp; HVAC — tư vấn, thiết kế, thi công và bảo trì trọn gói cho mọi công trình.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 mb-10">
+            <a href="tel:0938777888"
+              className="inline-flex items-center gap-2 bg-primary text-white font-bold px-6 py-3 rounded-full text-sm hover:bg-primary-dark transition-colors shadow">
+              📞 Tư vấn miễn phí
+            </a>
+            <Link to="/dich-vu"
+              className="inline-flex items-center gap-2 border-2 border-primary/30 text-primary font-bold px-6 py-3 rounded-full text-sm hover:bg-primary-light transition-colors">
+              Xem dịch vụ →
+            </Link>
           </div>
-
-          {/* Quick stats */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
               { num: '10+', label: 'Thương hiệu chính hãng' },
               { num: '500+', label: 'Công trình đã triển khai' },
               { num: '5★', label: 'Đánh giá từ khách hàng' },
               { num: '24/7', label: 'Hỗ trợ sau lắp đặt' },
             ].map((s) => (
-              <div key={s.label} className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 text-white text-center">
-                <div className="text-3xl font-extrabold text-yellow-300 mb-1">{s.num}</div>
-                <div className="text-xs text-white/80">{s.label}</div>
+              <div key={s.label} className="bg-primary-light rounded-2xl p-5 text-center">
+                <div className="text-3xl font-extrabold text-primary mb-1">{s.num}</div>
+                <div className="text-xs text-gray-500">{s.label}</div>
               </div>
             ))}
           </div>
