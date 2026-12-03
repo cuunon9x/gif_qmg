@@ -9,6 +9,7 @@ import {
   useCompare,
 } from '../context/CompareContext'
 import { SHARED_SPEC_FIELDS, VARIANT_SPEC_FIELDS } from '../lib/compareSpecs'
+import { parseDescription } from '../lib/description'
 import { displayPrice, discountPercent, formatSoldCount, formatVND } from '../lib/price'
 
 // Compare page (FPT Shop style): /so-sanh?sp=slug:variantId-vs-slug:variantId
@@ -52,6 +53,23 @@ function capacityText(col) {
   return btu ? `${label} – ${btu} BTU` : label
 }
 
+// "Đặc điểm nổi bật" of one column, from the variant's free-text specs
+// (the "ĐẶC ĐIỂM NỔI BẬT" bullets typed in the admin technical
+// description — e.g. Wi-Fi, Turbo, Self Clean). Measurement bullets are
+// dropped: they duplicate the structured rows (capacity, power, noise,
+// sizes). One "• ..." line per feature, "\n"-joined — cells render it
+// with whitespace-pre-line. Empty string when the variant has no usable
+// bullets (cell shows "—", like every other empty value).
+function featuresOf(col) {
+  const parsed = parseDescription(col.variant?.specs || '')
+  if (!parsed || parsed.mode !== 'list') return ''
+  const items = parsed.items
+    .map((it) => it.replace(/^[-•*–+]\s*/, '').trim())
+    .filter((it) => it && !/^(công suất|độ ồn|kích thước)\b/i.test(it))
+    .filter((it) => /[a-zà-ỹ]/.test(it))
+  return items.map((it) => `• ${it}`).join('\n')
+}
+
 // One spec row on mobile: label on its own line (bold + dashed rule),
 // values in a grid below — FPT mobile style.
 function MobileSpecRow({ label, columns, get }) {
@@ -68,7 +86,7 @@ function MobileSpecRow({ label, columns, get }) {
         {columns.map((col) => {
           const v = get(col)
           return (
-            <div key={col.product.slug} className="text-sm text-gray-800 break-words">
+            <div key={col.product.slug} className="text-sm text-gray-800 break-words whitespace-pre-line">
               {v || <span className="text-gray-300">—</span>}
             </div>
           )
@@ -261,6 +279,7 @@ export default function ComparePage() {
     { key: 'inverterTech', label: fieldLabel(SHARED_SPEC_FIELDS, 'inverterTech'), get: (c) => specOf(c, 'inverterTech', 'shared') },
     { key: 'type', label: fieldLabel(SHARED_SPEC_FIELDS, 'type'), get: (c) => specOf(c, 'type', 'shared') },
     { key: 'roomArea', label: fieldLabel(VARIANT_SPEC_FIELDS, 'roomArea'), get: (c) => specOf(c, 'roomArea', 'variant') },
+    { key: 'features', label: 'Đặc điểm nổi bật', get: featuresOf },
   ]
   const detailRows = [
     { key: 'model', label: fieldLabel(VARIANT_SPEC_FIELDS, 'model'), get: (c) => specOf(c, 'model', 'variant') },
@@ -669,7 +688,7 @@ export default function ComparePage() {
                 {columns.map((col) => {
                   const v = row.get(col)
                   return (
-                    <td key={col.product.slug} className="p-3 border-l border-gray-100 align-top text-gray-800">
+                    <td key={col.product.slug} className="p-3 border-l border-gray-100 align-top text-gray-800 whitespace-pre-line">
                       {v || <span className="text-gray-300">—</span>}
                     </td>
                   )
@@ -687,7 +706,7 @@ export default function ComparePage() {
                 {columns.map((col) => {
                   const v = row.get(col)
                   return (
-                    <td key={col.product.slug} className="p-3 border-l border-gray-100 align-top text-gray-800">
+                    <td key={col.product.slug} className="p-3 border-l border-gray-100 align-top text-gray-800 whitespace-pre-line">
                       {v || <span className="text-gray-300">—</span>}
                     </td>
                   )
