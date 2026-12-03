@@ -61,8 +61,11 @@ function ProductDescription({ description, variantLabel }) {
 
 export default function ProductDetailPage({ onCartOpen }) {
   const { slug } = useParams()
-  const { products, categories, loading } = useCatalog()
+  const { products, categories, subcategories, loading } = useCatalog()
   const product = products.find(p => p.slug === slug)
+  // Breadcrumb: Trang chủ / <danh mục cha> / <hãng> / <tên sản phẩm> (12/2026)
+  const brand = subcategories.find(s => s.slug === product?.category)
+  const parentCat = brand ? categories.find(c => c.slug === brand.parentSlug) : null
   const [activeImg, setActiveImg] = useState(0)
   const [activeVid, setActiveVid] = useState(0)
   const [mediaTab, setMediaTab] = useState('images')
@@ -213,6 +216,23 @@ export default function ProductDetailPage({ onCartOpen }) {
 
       {/* Main detail */}
       <section className="max-w-7xl mx-auto px-4 py-10">
+        <nav className="text-xs text-gray-400 mb-6" aria-label="Breadcrumb">
+          <Link to="/" className="hover:text-primary">Trang chủ</Link>
+          {parentCat && (
+            <>
+              {' / '}
+              <Link to={`/${parentCat.slug}`} className="hover:text-primary">{parentCat.label}</Link>
+            </>
+          )}
+          {brand && (
+            <>
+              {' / '}
+              <Link to={`/${brand.slug}`} className="hover:text-primary">{brand.label}</Link>
+            </>
+          )}
+          {' / '}
+          <span className="text-gray-600">{product.name}</span>
+        </nav>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10">
           {/* Gallery */}
           <div>
