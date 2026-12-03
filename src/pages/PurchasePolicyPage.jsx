@@ -1,5 +1,9 @@
 import { Link } from 'react-router-dom'
 
+// Policy poster (12/2026): the full delivery / installation / warranty
+// policy as a poster image — shown at its natural (square) ratio, centered.
+const POLICY_POSTER = 'https://res.cloudinary.com/dflar7nvn/image/upload/v1785810842/qmg/products/w9upjxixuqhaqh3reboa.png'
+
 const SECTIONS = [
   {
     title: '1. Sản phẩm & Dịch vụ',
@@ -157,17 +161,25 @@ const SECTIONS = [
 
 export default function PurchasePolicyPage() {
   return (
-    <main className="pt-20 min-h-screen bg-white">
-      {/* Header */}
-      <div className="bg-primary-light border-b border-primary/10 py-10">
-        <div className="max-w-4xl mx-auto px-4">
+    <main className="pt-16 lg:pt-[92px] min-h-screen bg-white">
+      {/* Header + policy poster */}
+      <div className="py-10">
+        <div className="max-w-4xl mx-auto px-4 text-center">
           <span className="text-primary text-xs font-bold uppercase tracking-widest">Chính sách</span>
           <h1 className="text-3xl md:text-4xl font-extrabold text-gray-800 mt-2 mb-3">
             Chính Sách Mua Hàng
           </h1>
-          <p className="text-gray-600 text-sm md:text-base leading-relaxed max-w-2xl">
+          <p className="text-gray-600 text-sm md:text-base leading-relaxed max-w-2xl mx-auto mb-8">
             Quang Minh Group HVAC cam kết mang đến dịch vụ minh bạch, chuyên nghiệp và tận tâm trong toàn bộ quy trình từ tư vấn, đặt hàng đến bảo hành sau lắp đặt.
           </p>
+          <a href={POLICY_POSTER} target="_blank" rel="noreferrer" title="Xem ảnh cỡ lớn">
+            <img
+              src={POLICY_POSTER}
+              alt="Chính sách giao hàng, lắp đặt và bảo trì của QMG HVAC áp dụng cho sản phẩm máy lạnh"
+              className="w-full h-auto block rounded-2xl shadow-md border border-gray-100"
+            />
+          </a>
+          <p className="text-xs text-gray-400 mt-3">Nhấn vào ảnh để xem cỡ lớn.</p>
         </div>
       </div>
 

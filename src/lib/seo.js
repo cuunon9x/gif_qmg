@@ -67,6 +67,8 @@ const STATIC_ROUTES = {
     title: 'Chính Sách Mua Hàng | QMG HVAC',
     description:
       'Chính sách đặt hàng, thanh toán, giao hàng, bảo hành và đổi trả của Quang Minh Group HVAC.',
+    ogImage:
+      'https://res.cloudinary.com/dflar7nvn/image/upload/v1785810842/qmg/products/w9upjxixuqhaqh3reboa.png',
   },
   '/gioi-thieu': {
     title: 'Giới Thiệu Công Ty | QMG HVAC – Quang Minh Group',
