@@ -59,18 +59,34 @@ function SortTh({ sortKey, current, dir, onSort, className = '', children }) {
   )
 }
 
+// Diacritic-insensitive search (same as the products page): 'daikin'
+// matches 'Daikin', 'may lanh' matches 'Máy Lạnh'.
+function normSearch(s) {
+  return String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+}
+
 /* ── Category list ── */
 function CategoryList({ categories, loading, onAdd, onEdit, onDelete, onRestore, auditLoaded }) {
   const [sortKey, setSortKey] = useState('label')
   const [sortDir, setSortDir] = useState('asc')
+  const [search, setSearch] = useState('')
 
   function handleSort(key) {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
     else { setSortKey(key); setSortDir('asc') }
   }
 
+  // Search (12/2026): label / slug / shortLabel, diacritic-insensitive.
+  const filtered = useMemo(() => {
+    const q = normSearch(search.trim())
+    if (!q) return categories
+    return categories.filter((c) =>
+      [c.label, c.slug, c.shortLabel].some((v) => normSearch(v).includes(q)),
+    )
+  }, [categories, search])
+
   const sorted = useMemo(() => {
-    return [...categories].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
       let av = a[sortKey] ?? ''
       let bv = b[sortKey] ?? ''
       if (sortKey === 'count') { av = Number(av) || 0; bv = Number(bv) || 0 }
@@ -79,16 +95,24 @@ function CategoryList({ categories, loading, onAdd, onEdit, onDelete, onRestore,
       if (av > bv) return sortDir === 'asc' ? 1 : -1
       return 0
     })
-  }, [categories, sortKey, sortDir])
+  }, [filtered, sortKey, sortDir])
 
   return (
     <div className="max-w-6xl mx-auto p-6 mt-3">
-      <div className="flex justify-between items-center mb-5 mt-3">
-        <p className="text-sm text-gray-500">{categories.length} danh mục</p>
-        <button onClick={onAdd}
-          className="bg-primary text-white font-bold px-5 py-2 rounded-lg hover:bg-primary-dark transition-colors text-sm">
-          + Thêm Danh Mục
-        </button>
+      <div className="flex justify-between items-center flex-wrap gap-3 mb-5 mt-3">
+        <p className="text-sm text-gray-500">{sorted.length} / {categories.length} danh mục</p>
+        <div className="flex items-center gap-2">
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Tìm theo tên, slug..."
+            className="w-64 max-w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+          />
+          <button onClick={onAdd}
+            className="bg-primary text-white font-bold px-5 py-2 rounded-lg hover:bg-primary-dark transition-colors text-sm">
+            + Thêm Danh Mục
+          </button>
+        </div>
       </div>
 
       {loading ? (
@@ -141,10 +165,20 @@ function CategoryList({ categories, loading, onAdd, onEdit, onDelete, onRestore,
                   </td>
                 </tr>
               ))}
-              {categories.length === 0 && (
+              {sorted.length === 0 && (
                 <tr><td colSpan={7} className="text-center py-16 text-gray-400">
-                  <div className="text-4xl mb-3">📂</div>
-                  <p>Chưa có danh mục nào. Nhấn <strong>+ Thêm Danh Mục</strong> để bắt đầu.</p>
+                  {categories.length === 0 ? (
+                    <>
+                      <div className="text-4xl mb-3">📂</div>
+                      <p>Chưa có danh mục nào. Nhấn <strong>+ Thêm Danh Mục</strong> để bắt đầu.</p>
+                    </>
+                  ) : (
+                    <>
+                      <div className="text-4xl mb-3">🔍</div>
+                      <p>Không tìm thấy danh mục nào khớp với “{search.trim()}”.</p>
+                      <button onClick={() => setSearch('')} className="mt-3 text-sm text-primary font-semibold hover:underline">Xóa tìm kiếm</button>
+                    </>
+                  )}
                 </td></tr>
               )}
             </tbody>
@@ -262,14 +296,27 @@ function CategoryForm({ category, onSave, onCancel }) {
 function SubcategoryList({ subcategories, categories, loading, onAdd, onEdit, onDelete, onRestore, auditLoaded }) {
   const [sortKey, setSortKey] = useState('parentSlug')
   const [sortDir, setSortDir] = useState('asc')
+  const [search, setSearch] = useState('')
 
   function handleSort(key) {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
     else { setSortKey(key); setSortDir('asc') }
   }
 
+  // Search (12/2026): brand label / slug / parent category label / slug —
+  // searching the parent name finds every brand under it.
+  const filtered = useMemo(() => {
+    const q = normSearch(search.trim())
+    if (!q) return subcategories
+    return subcategories.filter((s) => {
+      const parent = categories.find((c) => c.slug === s.parentSlug)
+      return [s.label, s.slug, parent?.label, parent?.slug, s.parentSlug]
+        .some((v) => normSearch(v).includes(q))
+    })
+  }, [subcategories, categories, search])
+
   const sorted = useMemo(() => {
-    return [...subcategories].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
       let av, bv
       if (sortKey === 'parentLabel') {
         av = categories.find(c => c.slug === a.parentSlug)?.label ?? a.parentSlug ?? ''
@@ -285,16 +332,24 @@ function SubcategoryList({ subcategories, categories, loading, onAdd, onEdit, on
       if (av > bv) return sortDir === 'asc' ? 1 : -1
       return 0
     })
-  }, [subcategories, categories, sortKey, sortDir])
+  }, [filtered, categories, sortKey, sortDir])
 
   return (
     <div className="max-w-6xl mx-auto p-6 mt-3">
-      <div className="flex justify-between items-center mb-5 mt-3">
-        <p className="text-sm text-gray-500">{subcategories.length} thương hiệu / danh mục con</p>
-        <button onClick={onAdd}
-          className="bg-amber-600 text-white font-bold px-5 py-2 rounded-lg hover:bg-amber-700 transition-colors text-sm">
-          + Thêm Thương Hiệu
-        </button>
+      <div className="flex justify-between items-center flex-wrap gap-3 mb-5 mt-3">
+        <p className="text-sm text-gray-500">{sorted.length} / {subcategories.length} thương hiệu / danh mục con</p>
+        <div className="flex items-center gap-2">
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Tìm thương hiệu theo tên, slug, danh mục cha..."
+            className="w-64 max-w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+          />
+          <button onClick={onAdd}
+            className="bg-amber-600 text-white font-bold px-5 py-2 rounded-lg hover:bg-amber-700 transition-colors text-sm">
+            + Thêm Thương Hiệu
+          </button>
+        </div>
       </div>
       {loading ? (
         <div className="text-center py-20 text-gray-400"><div className="text-3xl mb-3">⏳</div><p>Đang tải...</p></div>
@@ -342,10 +397,20 @@ function SubcategoryList({ subcategories, categories, loading, onAdd, onEdit, on
                   </tr>
                 )
               })}
-              {subcategories.length === 0 && (
+              {sorted.length === 0 && (
                 <tr><td colSpan={6} className="text-center py-16 text-gray-400">
-                  <div className="text-4xl mb-3">🏷️</div>
-                  <p>Chưa có thương hiệu nào.</p>
+                  {subcategories.length === 0 ? (
+                    <>
+                      <div className="text-4xl mb-3">🏷️</div>
+                      <p>Chưa có thương hiệu nào.</p>
+                    </>
+                  ) : (
+                    <>
+                      <div className="text-4xl mb-3">🔍</div>
+                      <p>Không tìm thấy thương hiệu nào khớp với “{search.trim()}”.</p>
+                      <button onClick={() => setSearch('')} className="mt-3 text-sm text-primary font-semibold hover:underline">Xóa tìm kiếm</button>
+                    </>
+                  )}
                 </td></tr>
               )}
             </tbody>
