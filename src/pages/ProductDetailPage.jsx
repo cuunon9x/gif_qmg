@@ -465,10 +465,10 @@ export default function ProductDetailPage({ onCartOpen }) {
               </div>
             </div>
 
-            {/* Note vận chuyển */}
+            {/* Note vận chuyển 
             <div className="bg-primary-light rounded-xl p-3 text-xs text-gray-600 leading-relaxed">
               🚚 <strong>Vận chuyển:</strong> Miễn phí trong khu vực TP.HCM. Khu vực khác: phí theo đơn vị giao hàng, báo lại khi xác nhận đơn. <Link to="/chinh-sach-mua-hang" className="text-primary font-medium hover:underline">Xem chính sách</Link>
-            </div>
+            </div> */}
             <div className="flex flex-col gap-3">
               <button
                 onClick={handleAddToCart}
