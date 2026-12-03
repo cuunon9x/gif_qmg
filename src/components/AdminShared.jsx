@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { showGlobalLoading, hideGlobalLoading } from './GlobalLoading'
 import { useTurnstile } from '../hooks/useTurnstile'
 
@@ -224,18 +224,124 @@ export function AdminLogin({ onAuth }) {
   )
 }
 
-/* ── Breadcrumb nav ── */
-export function AdminNav({ title }) {
+/* ── Admin shell (12/2026) ──
+   Screenshot layout, QMG blue (#0057A8) instead of the reference purple:
+   fixed left sidebar + sticky topbar + light content area. The storefront
+   Navbar/Footer are hidden on /admin routes (App.jsx), so the admin is a
+   clean full-screen app. Every admin page renders inside <AdminLayout>. */
+function MenuIcon({ children, className = 'w-5 h-5 shrink-0' }) {
   return (
-    <div className="bg-white border-b px-6 py-4 flex items-center justify-between mt-32">
-      <div className="hidden md:flex items-center gap-2 text-sm">
-        <Link to="/admin" className="font-bold text-primary hover:underline">QMG Admin</Link>
-        <span className="text-gray-300 mx-1">/</span>
-        <span className="font-semibold text-gray-700">{title}</span>
-      </div>
-      <Link to="/admin" className="text-sm px-3 py-1.5 rounded-lg border bg-primary border-gray-300 text-white transition-colors">
-        ← Về trang Admin
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
+      {children}
+    </svg>
+  )
+}
+
+const ADMIN_MENU = [
+  { to: '/admin', label: 'Tổng quan', icon: (<MenuIcon><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></MenuIcon>) },
+  { to: '/admin/products', label: 'Sản phẩm', icon: (<MenuIcon><path d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></MenuIcon>) },
+  { to: '/admin/categories', label: 'Danh mục', icon: (<MenuIcon><path d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" /></MenuIcon>) },
+  { to: '/admin/orders', label: 'Đơn hàng', icon: (<MenuIcon><circle cx="9" cy="20" r="1.5" /><circle cx="17" cy="20" r="1.5" /><path d="M3 4h2l2.5 11h10L20 8H7" /></MenuIcon>) },
+  { to: '/admin/articles', label: 'Tin tức', icon: (<MenuIcon><path d="M6 2h9l5 5v13a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2z" /><path d="M14 2v6h6M9 13h6M9 17h6" /></MenuIcon>) },
+  { to: '/admin/reels', label: 'Reels', icon: (<MenuIcon><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M10 9.5l5 2.5-5 2.5v-5z" /></MenuIcon>) },
+  { to: '/admin/projects', label: 'Công trình', icon: (<MenuIcon><path d="M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16M16 8h3a1 1 0 011 1v12M2 21h20" /><path d="M8 7h2M8 11h2M8 15h2M12 7h2M12 11h2M12 15h2" /></MenuIcon>) },
+  { to: '/admin/sale-banner', label: 'Banner sale', icon: (<MenuIcon><path d="M3 11V4a1 1 0 011-1h7l9 9-8 8-9-9z" /><circle cx="8" cy="8" r="1.5" /></MenuIcon>) },
+]
+
+export function AdminLayout({ children }) {
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [navOpen, setNavOpen] = useState(false)
+  const [q, setQ] = useState('')
+
+  function isActive(to) {
+    if (to === '/admin') return pathname === '/admin'
+    return pathname === to || pathname.startsWith(to + '/')
+  }
+
+  function submitSearch(e) {
+    e.preventDefault()
+    const query = q.trim()
+    setNavOpen(false)
+    navigate(query ? `/admin/products?search=${encodeURIComponent(query)}` : '/admin/products')
+  }
+
+  async function handleLogout() {
+    try {
+      await adminFetch(`${API}/api/admin/logout`, { method: 'POST', headers: adminHeaders() })
+    } catch { /* fall through — clear the local flag anyway */ }
+    sessionStorage.removeItem('qmg_admin')
+    window.location.href = '/admin'
+  }
+
+  const sidebar = (
+    <>
+      <Link to="/admin" onClick={() => setNavOpen(false)} className="flex items-center gap-3 px-5 pt-5 pb-4">
+        <span className="w-10 h-10 rounded-xl bg-primary text-white font-bold text-sm flex items-center justify-center shrink-0">QMG</span>
+        <span className="min-w-0">
+          <span className="block font-bold text-gray-900 leading-tight">QMG Admin</span>
+          <span className="block text-xs text-gray-400 truncate">dienmayqmg.com</span>
+        </span>
       </Link>
+      <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
+        {ADMIN_MENU.map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            onClick={() => setNavOpen(false)}
+            className={`relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${isActive(item.to) ? 'bg-primary/10 text-primary font-bold' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'}`}
+          >
+            {isActive(item.to) && <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-full" />}
+            {item.icon}
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+      <div className="p-3 border-t border-gray-100 space-y-1">
+        <Link to="/" className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors">
+          <MenuIcon><path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10" /></MenuIcon>
+          Xem cửa hàng
+        </Link>
+        <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-gray-600 hover:bg-red-50 hover:text-red-600 transition-colors">
+          <MenuIcon><path d="M15 12H4m0 0l4-4m-4 4l4 4M10 4H6a2 2 0 00-2 2v12a2 2 0 002 2h4" /></MenuIcon>
+          Đăng xuất
+        </button>
+      </div>
+    </>
+  )
+
+  return (
+    <div className="min-h-screen bg-[#F6F8FB]">
+      {/* Sidebar: fixed drawer on mobile, static column on desktop */}
+      <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-gray-200 flex flex-col transition-transform duration-200 lg:translate-x-0 ${navOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        {sidebar}
+      </aside>
+      {navOpen && <div className="fixed inset-0 bg-black/40 z-30 lg:hidden" onClick={() => setNavOpen(false)} />}
+
+      <div className="lg:pl-64">
+        <header className="sticky top-0 z-20 bg-white border-b border-gray-200 flex items-center gap-3 px-4 py-3">
+          <button onClick={() => setNavOpen(true)} className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-gray-100" aria-label="Mở menu">
+            <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+          <form onSubmit={submitSearch} className="hidden sm:flex items-center gap-2 flex-1 max-w-md">
+            <div className="relative flex-1">
+              <svg className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Tìm sản phẩm..."
+                className="w-full border border-gray-200 rounded-lg pl-9 pr-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-gray-50"
+              />
+            </div>
+          </form>
+          <div className="flex-1 sm:hidden" />
+          <div className="flex items-center gap-2 ml-auto">
+            <span className="w-9 h-9 rounded-full bg-primary text-white text-sm font-bold flex items-center justify-center">Q</span>
+            <span className="hidden md:block text-sm font-semibold text-gray-800">Admin QMG</span>
+          </div>
+        </header>
+        <main>{children}</main>
+      </div>
     </div>
   )
 }

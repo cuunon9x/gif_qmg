@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { API, AdminLogin, adminHeaders, adminFetch } from '../components/AdminShared'
+import { API, AdminLogin, AdminLayout, adminHeaders, adminFetch } from '../components/AdminShared'
 
 /* ── Dashboard ── */
 export default function AdminPage() {
@@ -25,7 +25,7 @@ export default function AdminPage() {
   if (!authed) return <AdminLogin onAuth={handleAuth} />
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-20 lg:pt-28">
+    <AdminLayout>
 
       <div className="max-w-7xl mx-auto px-4 py-6">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
@@ -149,6 +149,6 @@ export default function AdminPage() {
 
         </div>
       </div>
-    </div>
+    </AdminLayout>
   )
 }

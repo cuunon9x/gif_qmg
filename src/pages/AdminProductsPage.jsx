@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, Fragment } from "react";
 import {
   API,
   AdminLogin,
-  AdminNav,
+  AdminLayout,
   ImagesUploader,
   VideosUploader,
   slugify,
@@ -11,7 +11,9 @@ import {
   useConfirm,
   checkApiHealth,
   AuditLine,
+  fmtAuditTime,
 } from "../components/AdminShared";
+import { useSearchParams } from "react-router-dom";
 import { displayPrice, formatVND } from "../lib/price";
 import { SHARED_SPEC_FIELDS, VARIANT_SPEC_FIELDS, cleanSpecValues, getSpecFields } from "../lib/compareSpecs";
 
@@ -184,10 +186,49 @@ function fromProductForm(f) {
 }
 
 /* ── Product list ── */
+/* ── Product list — redesigned 12/2026 ──
+   Screenshot layout, QMG blue: title + actions, status tabs (Tất cả /
+   Đang bán / Đã ẩn — the deactivated flag), meta row, brand pills,
+   table with checkbox + status toggle + sale slots + Hãng, numbered
+   pagination. 'Nổi bật' column dropped (still editable in the form);
+   Inventory shows sale slots because stock display is off. */
+function Toggle({ on, onClick, label }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={onClick}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${on ? 'bg-primary' : 'bg-gray-300'}`}
+    >
+      <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${on ? 'translate-x-6' : 'translate-x-1'}`} />
+    </button>
+  )
+}
+
+function pageList(totalPages, current) {
+  if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1)
+  const keep = new Set([1, 2, totalPages - 1, totalPages, current - 1, current, current + 1])
+  const sorted = [...keep].filter((p) => p >= 1 && p <= totalPages).sort((a, b) => a - b)
+  const out = []
+  for (let i = 0; i < sorted.length; i++) {
+    if (i > 0 && sorted[i] - sorted[i - 1] > 1) out.push('…')
+    out.push(sorted[i])
+  }
+  return out
+}
+
 function ProductList({
   products,
   total,
-visibleCount,
+  page,
+  pageSize,
+  onPageChange,
+  onPageSizeChange,
+  statusTab,
+  statusCounts,
+  onStatusTabChange,
   search,
   filterCat,
   categories,
@@ -200,221 +241,267 @@ visibleCount,
   auditLoaded,
   onSearchChange,
   onFilterCatChange,
-  onLoadMore,
-  onShowLess,
   onAdd,
   onEdit,
-  onDelete,
+  onHide,
   onRestore,
+  onBulkSetDeactivated,
+  onExport,
 }) {
-  // Filter tabs: parent categories only (6 tabs max)
-  const parentCats = categories.filter((c) => !c.isService);
-  const totalItems = total;
-  const shownCount = Math.min(visibleCount, products.length);
+  const [menuId, setMenuId] = useState(null)
+  const [selected, setSelected] = useState(() => new Set())
+
+  const totalPages = Math.max(1, Math.ceil(total / pageSize))
+  const safePage = Math.min(page, totalPages)
+  const start = (safePage - 1) * pageSize
+  const pageItems = products.slice(start, start + pageSize)
+  const end = start + pageItems.length
+
+  // Selection belongs to the current view — clear it when the view changes.
+  useEffect(() => { setSelected(new Set()); setMenuId(null) }, [page, pageSize, search, filterCat, statusTab, sortMode])
 
   // Resolve display label: brand subcategory name preferred
   function catLabel(p) {
-    const sub = subcategories.find((s) => s.slug === p.category);
-    if (sub) return sub.label;
-    const parent = categories.find((c) => c.slug === p.category);
-    return parent?.label ?? p.category ?? '—';
+    const sub = subcategories.find((s) => s.slug === p.category)
+    if (sub) return sub.label
+    const parent = categories.find((c) => c.slug === p.category)
+    return parent?.label ?? p.category ?? '—'
+  }
+
+  // Cheapest variant's sale: discount % and original price (for the
+  // struck-through original in the price cell).
+  function priceInfo(p) {
+    let discount = 0
+    let orig = 0
+    for (const v of p?.variants || []) {
+      const price = Number(v?.priceNum) || 0
+      const o = Number(v?.originalPriceNum) || 0
+      if (price > 0 && o > price) {
+        discount = Math.max(discount, Math.round((1 - price / o) * 100))
+        orig = orig === 0 ? o : Math.min(orig, o)
+      }
+    }
+    return { discount, orig }
+  }
+
+  // Sale slots replace the Inventory column (stock display is off):
+  // show the first variant that carries a sale, else '—'.
+  function saleSlots(p) {
+    for (const v of p?.variants || []) {
+      const t = Number(v?.saleTotal) || 0
+      if (t > 0) return `Đã lấy ${Number(v?.saleClaimed) || 0}/${t} suất`
+    }
+    return '—'
   }
 
   const groups = useMemo(() => {
-    const list = products.slice(0, shownCount);
-    if (!grouped) return [["", list]];
-    const map = new Map();
-    for (const p of list) {
-      const label = catLabel(p);
-      if (!map.has(label)) map.set(label, []);
-      map.get(label).push(p);
+    if (!grouped) return [['', pageItems]]
+    const map = new Map()
+    for (const p of pageItems) {
+      const label = catLabel(p)
+      if (!map.has(label)) map.set(label, [])
+      map.get(label).push(p)
     }
-    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], "vi"));
-  }, [products, shownCount, grouped]);
+    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], 'vi'))
+  }, [pageItems, grouped])
+
+  const allPageSelected = pageItems.length > 0 && pageItems.every((p) => selected.has(p.id))
+  function toggleSelect(id) {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+  function toggleSelectPage() {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (allPageSelected) pageItems.forEach((p) => next.delete(p.id))
+      else pageItems.forEach((p) => next.add(p.id))
+      return next
+    })
+  }
+  async function bulkSet(value) {
+    const ids = [...selected]
+    if (!ids.length) return
+    const ok = await onBulkSetDeactivated(ids, value)
+    if (ok) setSelected(new Set())
+  }
+
+  const parentCats = categories.filter((c) => !c.isService)
+  const tabs = [
+    { id: 'all', label: 'Tất cả', count: statusCounts.all },
+    { id: 'active', label: 'Đang bán', count: statusCounts.active },
+    { id: 'inactive', label: 'Đã ẩn', count: statusCounts.inactive },
+  ]
 
   return (
-    <div className="max-w-6xl mx-auto p-6 mt-3">
-      <div className="flex items-center justify-between mb-5 mt-3 flex-wrap gap-3">
-        <div className="flex gap-2 flex-wrap">
-          {[{ slug: "all", label: "Tất cả" }, ...parentCats].map((c) => (
-            <button
-              key={c.slug}
-              onClick={() => onFilterCatChange(c.slug)}
-              className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-colors ${filterCat === c.slug ? "bg-primary text-white border-primary" : "border-gray-300 text-gray-600 hover:border-primary hover:text-primary"}`}
-            >
-              {c.icon ? `${c.icon} ` : ""}
-              {c.label}
-            </button>
-          ))}
-        </div>
+    <div className="max-w-7xl mx-auto px-4 py-6 md:px-6">
+      <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
+        <h1 className="text-2xl font-bold text-gray-900">Sản phẩm</h1>
         <div className="flex items-center gap-2">
-          <input
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Tìm theo tên, slug, tag..."
-            className="w-64 max-w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
-          />
-          <button
-            onClick={onAdd}
-            className="bg-primary text-white font-bold px-5 py-2 rounded-lg hover:bg-primary-dark transition-colors text-sm"
-          >
-            + Thêm Sản Phẩm
+          <button onClick={onExport} className="px-4 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors">
+            ↓ Xuất Excel
+          </button>
+          <button onClick={onAdd} className="px-4 py-2 rounded-lg bg-primary text-white text-sm font-bold hover:bg-primary-dark transition-colors">
+            + Thêm sản phẩm
           </button>
         </div>
       </div>
+
+      <div className="flex gap-1 bg-white border border-gray-200 rounded-lg p-1 w-fit mb-4">
+        {tabs.map((t) => (
+          <button key={t.id} onClick={() => onStatusTabChange(t.id)}
+            className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${statusTab === t.id ? 'bg-primary text-white' : 'text-gray-600 hover:text-gray-900'}`}>
+            {t.label} ({t.count})
+          </button>
+        ))}
+      </div>
+
+      <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
+        <p className="text-sm text-gray-500">
+          {total} sản phẩm{total > 0 && ` • Hiển thị ${start + 1}–${end} / ${total}`}
+        </p>
+        <div className="flex items-center gap-2 flex-wrap">
+          <label className="flex items-center gap-2 text-sm text-gray-600">
+            <span className="shrink-0">Hiển thị:</span>
+            <select value={pageSize} onChange={(e) => onPageSizeChange(Number(e.target.value))} className="h-9 rounded-lg border border-gray-300 bg-white px-2 text-sm outline-none focus:ring-2 focus:ring-primary">
+              {[10, 20, 50].map((n) => (<option key={n} value={n}>{n}</option>))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm text-gray-600">
+            <span className="shrink-0">Sắp xếp:</span>
+            <select value={sortMode} onChange={(e) => onSortChange(e.target.value)} className="h-9 rounded-lg border border-gray-300 bg-white px-2 text-sm outline-none focus:ring-2 focus:ring-primary">
+              {sortModes.map((o) => (<option key={o.id} value={o.id}>{o.label}</option>))}
+            </select>
+          </label>
+          <input value={search} onChange={(e) => onSearchChange(e.target.value)} placeholder="Tìm theo tên, slug, tag..." className="w-64 max-w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary" />
+        </div>
+      </div>
+
+      <div className="flex gap-2 flex-wrap mb-4">
+        {[{ slug: 'all', label: 'Tất cả' }, ...parentCats].map((c) => (
+          <button key={c.slug} onClick={() => onFilterCatChange(c.slug)}
+            className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-colors ${filterCat === c.slug ? 'bg-primary text-white border-primary' : 'border-gray-300 text-gray-600 hover:border-primary hover:text-primary'}`}>
+            {c.icon ? `${c.icon} ` : ''}{c.label}
+          </button>
+        ))}
+      </div>
+
+      {selected.size > 0 && (
+        <div className="flex items-center gap-3 bg-primary/10 border border-primary/20 rounded-xl px-4 py-2.5 mb-4 text-sm">
+          <span className="font-semibold text-primary">Đã chọn {selected.size} sản phẩm</span>
+          <button onClick={() => bulkSet(true)} className="px-3 py-1.5 rounded-lg bg-white border border-gray-300 font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors">Ẩn</button>
+          <button onClick={() => bulkSet(false)} className="px-3 py-1.5 rounded-lg bg-white border border-gray-300 font-semibold text-gray-700 hover:border-primary hover:text-primary transition-colors">Hiện lại</button>
+          <button onClick={() => setSelected(new Set())} className="text-gray-500 hover:text-gray-800 font-medium">Bỏ chọn</button>
+        </div>
+      )}
+
       {loading ? (
-        <div className="text-center py-20 text-gray-400">
+        <div className="text-center py-20 text-gray-400 bg-white rounded-2xl shadow-sm">
           <div className="text-3xl mb-3">⏳</div>
-          <p>
-            Đang tải... (đảm bảo server đang chạy: <code>npm run server</code>)
-          </p>
+          <p>Đang tải... (đảm bảo server đang chạy: <code>npm run server</code>)</p>
         </div>
       ) : (
         <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-          <div className="px-4 py-3 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-gray-50/70">
-            <p className="text-sm text-gray-500">
-              {totalItems} sản phẩm • Hiển thị {shownCount}/{totalItems}
-            </p>
-            <label className="flex items-center gap-2 text-sm text-gray-600">
-              <span className="shrink-0">Sắp xếp:</span>
-              <select
-                value={sortMode}
-                onChange={(e) => onSortChange(e.target.value)}
-                className="h-9 rounded-lg border border-gray-300 bg-white px-2 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-primary"
-              >
-                {sortModes.map((o) => (
-                  <option key={o.id} value={o.id}>{o.label}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="overflow-auto">
-          <table className="w-full text-sm min-w-[640px]">
-            <thead className="bg-gray-50 border-b">
-              <tr>
-                <th className="text-left px-4 py-3 font-semibold text-gray-600 w-16">
-                  Ảnh
-                </th>
-                <th className="text-left px-4 py-3 font-semibold text-gray-600">
-                  Tên sản phẩm
-                </th>
-                <th className="text-left px-4 py-3 font-semibold text-gray-600">
-                  Danh mục
-                </th>
-                <th className="text-left px-4 py-3 font-semibold text-gray-600">
-                  Giá
-                </th>
-                <th className="text-center px-4 py-3 font-semibold text-gray-600">
-                  Nổi bật
-                </th>
-                <th className="w-28"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.map(([label, items]) => (
-                <Fragment key={label}>
-                  {label !== "" && (<tr className="bg-gray-50"><td colSpan={6} className="px-4 py-2 font-bold text-gray-700 text-xs">{label} • {items.length} sản phẩm</td></tr>)}
-                  {items.map((p, i) => (
-                <tr
-                  key={p.id}
-                  className={`border-b last:border-0 ${i % 2 ? "bg-gray-50/50" : ""} ${p.deactivated ? "opacity-60" : ""}`}
-                >
-                  <td className="px-4 py-3">
-                    <img
-                      src={p.images?.[0] || p.image}
-                      alt=""
-                      className="w-12 h-12 object-cover rounded-lg bg-gray-100"
-                      onError={(e) => {
-                        e.target.src =
-                          "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><rect fill='%23f3f4f6' width='48' height='48'/></svg>";
-                      }}
-                    />
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="font-medium text-gray-800">
-                      {p.name}{" "}
-                      {p.deactivated && (
-                        <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full align-middle">
-                          Đã ẩn
-                        </span>
-                      )}
-                    </div>
-                    {p.badge && (
-                      <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
-                        {p.badge}
-                      </span>
-                    )}
-                    <AuditLine item={p} auditLoaded={auditLoaded} />
-                  </td>
-                  <td className="px-4 py-3 text-gray-500 text-xs">
-                    {catLabel(p)}
-                  </td>
-                  <td className="px-4 py-3 font-semibold text-primary text-xs">
-                    {displayPrice(p)}
-                  </td>
-                  <td className="px-4 py-3 text-center">
-                    {p.featured ? "⭐" : "—"}
-                  </td>
-                  <td className="px-4 py-3 text-right space-x-3">
-                    <button
-                      onClick={() => onEdit(p)}
-                      className="text-blue-500 hover:underline font-medium"
-                    >
-                      Sửa
-                    </button>
-                    {p.deactivated ? (
-                      <button
-                        onClick={() => onRestore(p.id)}
-                        className="text-green-600 hover:underline font-medium"
-                      >
-                        Hiện lại
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => onDelete(p.id)}
-                        className="text-red-400 hover:underline font-medium"
-                      >
-                        Ẩn
-                      </button>
-                    )}
-                  </td>
-                </tr>
-                  ))}
-                </Fragment>
-              ))}
-              {products.length === 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm min-w-[860px]">
+              <thead className="bg-gray-50 border-b">
                 <tr>
-                  <td colSpan={6} className="text-center py-12 text-gray-400">
-                    Không có sản phẩm
-                  </td>
+                  <th className="px-4 py-3 w-10"><input type="checkbox" checked={allPageSelected} onChange={toggleSelectPage} className="w-4 h-4 accent-primary align-middle" aria-label="Chọn trang này" /></th>
+                  <th className="text-left px-4 py-3 font-semibold text-gray-600">Tên sản phẩm</th>
+                  <th className="text-left px-4 py-3 font-semibold text-gray-600 w-16">Ảnh</th>
+                  <th className="text-left px-4 py-3 font-semibold text-gray-600">Giá bán</th>
+                  <th className="text-left px-4 py-3 font-semibold text-gray-600">Trạng thái</th>
+                  <th className="text-left px-4 py-3 font-semibold text-gray-600">Suất sale</th>
+                  <th className="text-left px-4 py-3 font-semibold text-gray-600">Hãng</th>
+                  <th className="w-12"></th>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-          {totalItems > shownCount ? (
-            <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-center bg-white">
-              <button
-                onClick={onLoadMore}
-                className="px-4 py-2 text-sm font-semibold border border-gray-300 rounded-md hover:border-primary hover:text-primary transition-colors"
-              >
-                Xem thêm ({totalItems - shownCount} sản phẩm)
-              </button>
+              </thead>
+              <tbody>
+                {groups.map(([label, items]) => (
+                  <Fragment key={label}>
+                    {label !== '' && (<tr className="bg-gray-50"><td colSpan={8} className="px-4 py-2 font-bold text-gray-700 text-xs">{label} • {items.length} sản phẩm</td></tr>)}
+                    {items.map((p, i) => {
+                      const { discount, orig } = priceInfo(p)
+                      const up = i >= items.length - 2
+                      return (
+                        <tr key={p.id} className={`border-b last:border-0 ${i % 2 ? 'bg-gray-50/50' : ''} ${p.deactivated ? 'opacity-60' : ''}`}>
+                          <td className="px-4 py-3"><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggleSelect(p.id)} className="w-4 h-4 accent-primary align-middle" aria-label={`Chọn ${p.name}`} /></td>
+                          <td className="px-4 py-3">
+                            <div className="font-medium text-gray-800">
+                              {p.name}{' '}
+                              {p.deactivated && (<span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full align-middle">Đã ẩn</span>)}
+                            </div>
+                            {p.badge && (<span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">{p.badge}</span>)}
+                            <AuditLine item={p} auditLoaded={auditLoaded} />
+                          </td>
+                          <td className="px-4 py-3">
+                            <img src={p.images?.[0] || p.image} alt="" className="w-12 h-12 object-cover rounded-lg bg-gray-100" onError={(e) => { e.target.src = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><rect fill='%23f3f4f6' width='48' height='48'/></svg>" }} />
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="font-semibold text-primary text-xs">{displayPrice(p)}</div>
+                            {discount > 0 && (
+                              <div className="text-xs text-gray-400">
+                                <span className="line-through">{formatVND(orig)}</span>{' '}
+                                <span className="text-red-600 font-semibold">-{discount}%</span>
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-2">
+                              <Toggle on={!p.deactivated} onClick={() => (p.deactivated ? onRestore(p.id) : onHide(p.id))} label={p.deactivated ? `Hiện lại ${p.name}` : `Ẩn ${p.name}`} />
+                              <span className={`text-xs font-semibold ${p.deactivated ? 'text-gray-500' : 'text-primary'}`}>{p.deactivated ? 'Đã ẩn' : 'Đang bán'}</span>
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-gray-500 text-xs">{saleSlots(p)}</td>
+                          <td className="px-4 py-3 text-gray-500 text-xs">{catLabel(p)}</td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="relative inline-block">
+                              <button onClick={() => setMenuId(menuId === p.id ? null : p.id)} className="px-2 py-1 rounded-lg text-gray-500 hover:bg-gray-100 text-lg leading-none" aria-label="Tác vụ">⋯</button>
+                              {menuId === p.id && (
+                                <>
+                                  <div className="fixed inset-0 z-10" onClick={() => setMenuId(null)} />
+                                  <div className={`absolute right-0 z-20 w-36 bg-white border border-gray-200 rounded-xl shadow-lg py-1 ${up ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
+                                    <button onClick={() => { setMenuId(null); onEdit(p) }} className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">Sửa</button>
+                                    {p.deactivated ? (
+                                      <button onClick={() => { setMenuId(null); onRestore(p.id) }} className="w-full text-left px-3 py-2 text-sm text-green-600 hover:bg-gray-50">Hiện lại</button>
+                                    ) : (
+                                      <button onClick={() => { setMenuId(null); onHide(p.id) }} className="w-full text-left px-3 py-2 text-sm text-red-500 hover:bg-gray-50">Ẩn</button>
+                                    )}
+                                  </div>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </Fragment>
+                ))}
+                {products.length === 0 && (
+                  <tr><td colSpan={8} className="text-center py-12 text-gray-400">Không có sản phẩm</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className="px-4 py-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-white">
+            <p className="text-sm text-gray-500">Hiển thị {total === 0 ? 0 : start + 1}–{end} / {total} sản phẩm</p>
+            <div className="flex items-center gap-1">
+              <button disabled={safePage <= 1} onClick={() => onPageChange(safePage - 1)} className="px-3 py-1.5 rounded-lg border border-gray-300 text-sm font-semibold text-gray-600 hover:border-primary hover:text-primary disabled:opacity-40 disabled:hover:border-gray-300 disabled:hover:text-gray-600 transition-colors">‹ Trước</button>
+              {pageList(totalPages, safePage).map((pg, idx) => pg === '…' ? (
+                <span key={`gap-${idx}`} className="px-2 text-gray-400 text-sm">…</span>
+              ) : (
+                <button key={pg} onClick={() => onPageChange(pg)} className={`min-w-8 px-2 py-1.5 rounded-lg text-sm font-semibold transition-colors ${pg === safePage ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>{pg}</button>
+              ))}
+              <button disabled={safePage >= totalPages} onClick={() => onPageChange(safePage + 1)} className="px-3 py-1.5 rounded-lg border border-gray-300 text-sm font-semibold text-gray-600 hover:border-primary hover:text-primary disabled:opacity-40 disabled:hover:border-gray-300 disabled:hover:text-gray-600 transition-colors">Sau ›</button>
             </div>
-          ) : totalItems > 20 ? (
-            <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-center bg-white">
-              <button
-                onClick={onShowLess}
-                className="px-4 py-2 text-sm font-semibold border border-gray-300 rounded-md hover:border-primary hover:text-primary transition-colors"
-              >
-                Thu gọn
-              </button>
-            </div>
-          ) : null}
+          </div>
         </div>
       )}
     </div>
-  );
+  )
 }
 
 /* ── Product form ── */
@@ -477,8 +564,7 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
     if (saved) showToast("✅ Đã lưu!");
   }
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNav title="📦 Sản Phẩm" />
+    <div>
       {toast && (
         <div className="fixed top-5 right-5 bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg z-50">
           {toast}
@@ -796,10 +882,15 @@ export default function AdminProductsPage() {
     if (editing !== null) window.scrollTo({ top: 0, behavior: 'instant' })
   }, [editing]);
   const [loading, setLoading] = useState(false);
-  const [searchInput, setSearchInput] = useState("");
+  // The topbar search lands here as ?search=... (AdminLayout); the
+  // effect below also picks it up when already on this page.
+  const [params] = useSearchParams();
+  const [searchInput, setSearchInput] = useState(params.get("search") || "");
   const [search, setSearch] = useState("");
   const [filterCat, setFilterCat] = useState("all");
-  const [visibleCount, setVisibleCount] = useState(20);
+  const [statusTab, setStatusTab] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [sortMode, setSortMode] = useState("newest");
   // null = not loaded yet, true = audit endpoint (tracking available),
   // false = public fallback (session expired, no tracking).
@@ -808,10 +899,15 @@ export default function AdminProductsPage() {
   useEffect(() => {
     const t = setTimeout(() => {
       setSearch(searchInput.trim());
-      setVisibleCount(20);
+      setPage(1);
     }, 300);
     return () => clearTimeout(t);
   }, [searchInput]);
+
+  useEffect(() => {
+    const s = params.get("search") || "";
+    if (s) setSearchInput(s);
+  }, [params]);
 
   useEffect(() => {
     if (authed) {
@@ -880,6 +976,8 @@ export default function AdminProductsPage() {
     const q = norm(search.trim());
     const qDigits = q.replace(/\D/g, "");
     return products.filter((p) => {
+      if (statusTab === "active" && p.deactivated) return false;
+      if (statusTab === "inactive" && !p.deactivated) return false;
       if (filterCat !== "all") {
         const sub = subcategories.find((s) => s.slug === p.category);
         if (sub?.parentSlug !== filterCat && p.category !== filterCat) return false;
@@ -908,7 +1006,7 @@ export default function AdminProductsPage() {
         return true;
       return false;
     });
-  }, [products, search, filterCat, categories, subcategories]);
+  }, [products, search, filterCat, statusTab, categories, subcategories]);
 
   // Sort modes (12/2026): "Mới nhất" is the default — the admin adds
   // products constantly and wants the newest on top. createdAt is null for
@@ -942,6 +1040,13 @@ export default function AdminProductsPage() {
       );
     return arr;
   }, [filtered, sortMode]);
+
+  // Counts for the status tabs (from the full list, before the tab filter).
+  const statusCounts = useMemo(() => ({
+    all: products.length,
+    active: products.filter((p) => !p.deactivated).length,
+    inactive: products.filter((p) => p.deactivated).length,
+  }), [products]);
 
   async function handleSave(product) {
     if (
@@ -1010,18 +1115,87 @@ export default function AdminProductsPage() {
     return false;
   }
 
-  async function handleDelete(id) {
-    const p = products.find((pr) => pr.id === id);
-    if (
-      !(await askConfirm({
-        title: "Ẩn sản phẩm?",
-        message: `"${p?.name}" sẽ bị ẩn khỏi website (không bị xóa hẳn) và có thể hiện lại sau.`,
-        confirmLabel: "Ẩn",
-        danger: true,
-      }))
-    )
-      return;
+  // Hide is instant now (12/2026): the toggle is reversible, so the
+  // old confirm dialog is gone — the row visibly dims + the badge flips.
+  async function handleHide(id) {
     if (!(await setDeactivated(id, true))) alert("Ẩn thất bại – kiểm tra server");
+  }
+
+  // Bulk hide/show: one PUT for the whole selection (not one per item).
+  async function handleBulkSetDeactivated(ids, value) {
+    if (!ids.length) return false;
+    let fullList = [];
+    try {
+      fullList = await fetchAllProductsRaw();
+    } catch {
+      alert("Không tải được danh sách sản phẩm hiện tại.");
+      return false;
+    }
+    const idSet = new Set(ids);
+    const updated = fullList.map((pr) =>
+      idSet.has(pr.id) ? { ...pr, deactivated: value } : pr,
+    );
+    const res = await adminFetch(`${API}/api/products`, {
+      method: "PUT",
+      headers: adminHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(updated),
+    });
+    if (res.ok) {
+      await loadProducts();
+      return true;
+    }
+    alert(value ? "Ẩn thất bại – kiểm tra server" : "Hiện lại thất bại – kiểm tra server");
+    return false;
+  }
+
+  // Export (12/2026): the filtered list as a real .xlsx via SheetJS
+  // (same dynamic-import pattern as the compare export).
+  function brandLabel(p) {
+    const sub = subcategories.find((s) => s.slug === p.category);
+    if (sub) return sub.label;
+    const parent = categories.find((c) => c.slug === p.category);
+    return parent?.label ?? p.category ?? "";
+  }
+  function minPriceNum(p) {
+    const nums = (p?.variants || []).map((v) => Number(v?.priceNum) || 0).filter(Boolean);
+    if (nums.length) return Math.min(...nums);
+    return Number(p?.priceNum) || 0;
+  }
+  function minOrigNum(p) {
+    const nums = (p?.variants || []).map((v) => Number(v?.originalPriceNum) || 0).filter(Boolean);
+    if (nums.length) return Math.min(...nums);
+    return Number(p?.originalPriceNum) || 0;
+  }
+  async function exportProducts() {
+    if (!filtered.length) return alert("Không có sản phẩm để xuất.");
+    const XLSX = await import("xlsx");
+    const today = new Date().toISOString().slice(0, 10);
+    const aoa = [
+      ["DANH SÁCH SẢN PHẨM"],
+      ["Quang Minh Group HVAC — dienmayqmg.com — Hotline: 0938 777 888"],
+      [`Ngày xuất: ${today}`],
+      [],
+      ["ID", "Tên sản phẩm", "Slug", "Hãng", "Giá thấp nhất", "Giá gốc", "Biến thể", "Trạng thái", "Tạo lúc", "Sửa lúc", "IP tạo", "IP sửa"],
+      ...filtered.map((p) => [
+        p.id,
+        p.name,
+        p.slug || "",
+        brandLabel(p),
+        minPriceNum(p) ? formatVND(minPriceNum(p)) : "",
+        minOrigNum(p) ? formatVND(minOrigNum(p)) : "",
+        (p?.variants || []).map((v) => v?.label).filter(Boolean).join(", "),
+        p.deactivated ? "Đã ẩn" : "Đang bán",
+        p.createdAt ? fmtAuditTime(p.createdAt) : "",
+        p.updatedAt ? fmtAuditTime(p.updatedAt) : "",
+        p.createdByIp || "",
+        p.updatedByIp || "",
+      ]),
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!cols"] = [{ wch: 6 }, { wch: 46 }, { wch: 34 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 24 }, { wch: 10 }, { wch: 18 }, { wch: 18 }, { wch: 14 }, { wch: 14 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Sản phẩm");
+    XLSX.writeFile(wb, `QMG-San-pham-${today.replaceAll("-", "")}.xlsx`);
   }
 
   async function handleRestore(id) {
@@ -1037,7 +1211,7 @@ export default function AdminProductsPage() {
 
   if (editing !== null)
     return (
-      <>
+      <AdminLayout>
         {confirmDialog}
         <ProductForm
         product={editing}
@@ -1046,19 +1220,25 @@ export default function AdminProductsPage() {
         onSave={handleSave}
         onCancel={() => setEditing(null)}
       />
-      </>
+      </AdminLayout>
     );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNav title="📦 Sản Phẩm" />
+    <AdminLayout>
       {confirmDialog}
       <ProductList
         products={sorted}
         total={filtered.length}
+        page={page}
+        pageSize={pageSize}
+        onPageChange={setPage}
+        onPageSizeChange={(n) => { setPageSize(n); setPage(1); }}
+        statusTab={statusTab}
+        statusCounts={statusCounts}
+        onStatusTabChange={(t) => { setStatusTab(t); setPage(1); }}
         sortMode={sortMode}
         sortModes={SORT_MODES}
-        onSortChange={setSortMode}
+        onSortChange={(v) => { setSortMode(v); setPage(1); }}
         grouped={sortMode === "brand"}
         auditLoaded={auditLoaded}
         search={searchInput}
@@ -1066,19 +1246,15 @@ export default function AdminProductsPage() {
         categories={categories}
         subcategories={subcategories}
         loading={loading}
-        visibleCount={visibleCount}
         onSearchChange={setSearchInput}
-        onFilterCatChange={(v) => {
-          setFilterCat(v);
-          setVisibleCount(20);
-        }}
-        onLoadMore={() => setVisibleCount((v) => v + 20)}
-        onShowLess={() => setVisibleCount(20)}
+        onFilterCatChange={(v) => { setFilterCat(v); setPage(1); }}
         onAdd={() => setEditing({ ...EMPTY_PRODUCT })}
         onEdit={(p) => setEditing({ ...p })}
-        onDelete={handleDelete}
+        onHide={handleHide}
         onRestore={handleRestore}
+        onBulkSetDeactivated={handleBulkSetDeactivated}
+        onExport={exportProducts}
       />
-    </div>
+    </AdminLayout>
   );
 }

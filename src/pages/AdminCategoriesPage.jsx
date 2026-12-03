@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { API, AdminLogin, AdminNav, ImageUploader, slugify, adminHeaders, adminFetch, checkApiHealth, useConfirm, AuditLine } from '../components/AdminShared'
+import { API, AdminLogin, AdminLayout, ImageUploader, slugify, adminHeaders, adminFetch, checkApiHealth, useConfirm, AuditLine } from '../components/AdminShared'
 
 const COLOR_PRESETS = [
   { label: 'Đỏ Tết',     value: 'from-red-700 to-red-500' },
@@ -176,8 +176,7 @@ function CategoryForm({ category, onSave, onCancel }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNav title="📂 Danh Mục" />
+    <AdminLayout>
       {toast && (
         <div className="fixed top-5 right-5 bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg z-50">
           {toast}
@@ -255,7 +254,7 @@ function CategoryForm({ category, onSave, onCancel }) {
           </button>
         </div>
       </form>
-    </div>
+    </AdminLayout>
   )
 }
 
@@ -380,8 +379,7 @@ function SubcategoryForm({ subcategory, categories, onSave, onCancel }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNav title="🏷️ Thương Hiệu / Danh Mục Con" />
+    <AdminLayout>
       {toast && (
         <div className="fixed top-5 right-5 bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg z-50">
           {toast}
@@ -440,7 +438,7 @@ function SubcategoryForm({ subcategory, categories, onSave, onCancel }) {
           </button>
         </div>
       </form>
-    </div>
+    </AdminLayout>
   )
 }
 
@@ -610,8 +608,7 @@ export default function AdminCategoriesPage() {
   )
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNav title="📂 Danh Mục" />
+    <AdminLayout>
       {confirmDialog}
 
       {/* Tab switcher */}
@@ -649,6 +646,6 @@ export default function AdminCategoriesPage() {
           auditLoaded={auditLoaded}
         />
       )}
-    </div>
+    </AdminLayout>
   )
 }

@@ -37,6 +37,9 @@ export function Layout() {
   const [cartOpen, setCartOpen] = useState(false)
   const { pathname } = useLocation()
   const { items: compareItems } = useCompare()
+  // The admin is a separate full-screen app (its own sidebar + topbar in
+  // AdminLayout, 12/2026): hide the storefront Navbar/Footer/cart/tray
+  // on /admin routes so they never overlap the admin shell.
   // The tray is hidden on the compare page itself (CompareTray
   // returns null there), so the footer padding and the lifted contact
   // button only apply where the tray actually shows.
@@ -50,12 +53,13 @@ export function Layout() {
   // and the footer gets bottom padding so its copyright strip is not
   // hidden behind the bar at max scroll.
   const onProductPage = pathname.startsWith('/san-pham/')
+  const isAdmin = pathname.startsWith('/admin')
 
   return (
     <div className="font-sans bg-white text-gray-800">
       <ScrollToTop />
       <SeoHead />
-      <Navbar onCartOpen={() => setCartOpen(true)} />
+      {!isAdmin && <Navbar onCartOpen={() => setCartOpen(true)} />}
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/thiet-ke-rieng" element={<Navigate to="/dich-vu" replace />} />
@@ -79,13 +83,17 @@ export function Layout() {
         <Route path="/tin-tuc/:slug" element={<ArticlePage />} />
         <Route path="/:category" element={<CategoryOrService />} />
       </Routes>
-      <div className={onProductPage || trayVisible ? 'pb-20' : ''}>
-        <Footer />
-      </div>
-      <FloatingContact lifted={onProductPage || trayVisible} />
-      <BackToTop />
-      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
-      <CompareTray />
+      {!isAdmin && (
+        <>
+          <div className={onProductPage || trayVisible ? 'pb-20' : ''}>
+            <Footer />
+          </div>
+          <FloatingContact lifted={onProductPage || trayVisible} />
+          <BackToTop />
+          <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+          <CompareTray />
+        </>
+      )}
       <GlobalLoading />
     </div>
   )

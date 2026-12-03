@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { API, AdminLogin, AdminNav, adminHeaders, adminFetch, checkApiHealth, useConfirm } from '../components/AdminShared'
+import { API, AdminLogin, AdminLayout, adminHeaders, adminFetch, checkApiHealth, useConfirm } from '../components/AdminShared'
 import { formatVND } from '../lib/price'
 import { shippingInfo } from '../lib/shipping'
 
@@ -177,8 +177,7 @@ export default function AdminOrdersPage() {
     const { total, usesCurrentPrice } = orderTotal(selected)
     const flowIndex = FLOW.indexOf(selected.status)
     return (
-      <div className="min-h-screen bg-gray-50">
-        <AdminNav title="📋 Đơn Hàng" />
+      <AdminLayout>
         {confirmDialog}
         <div className="max-w-4xl mx-auto p-6 mt-3">
           <button onClick={() => setSelected(null)} className="text-sm text-primary font-semibold hover:underline mb-4">← Quay lại danh sách</button>
@@ -261,12 +260,11 @@ export default function AdminOrdersPage() {
             </div>
           </div>
         </div>
-      </div>
+      </AdminLayout>
     )
   }
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNav title="📋 Đơn Hàng" />
+    <AdminLayout>
       {confirmDialog}
       <div className="max-w-6xl mx-auto p-6 mt-3">
         <div className="flex items-center justify-between mb-5 mt-3 flex-wrap gap-3">
@@ -347,6 +345,6 @@ export default function AdminOrdersPage() {
           </div>
         )}
       </div>
-    </div>
+    </AdminLayout>
   )
 }

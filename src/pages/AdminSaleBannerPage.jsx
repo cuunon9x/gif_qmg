@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { API, AdminLogin, AdminNav, adminHeaders, adminFetch, ImageUploader, useConfirm, fmtAuditTime } from '../components/AdminShared'
+import { API, AdminLogin, AdminLayout, adminHeaders, adminFetch, ImageUploader, useConfirm, fmtAuditTime } from '../components/AdminShared'
 import { SALE_BANNER_THEMES, SALE_BANNER_THEME_KEYS, saleBannerTheme } from '../lib/saleBannerThemes'
 
 const EMPTY = { active: false, image: '', title: '', subtitle: '', ctaText: '', ctaLink: '', theme: 'red' }
@@ -67,8 +67,7 @@ export default function AdminSaleBannerPage() {
   if (!authed) return <AdminLogin onAuth={handleAuth} />
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNav title="🎉 Banner Sale" />
+    <AdminLayout>
       {confirmDialog}
       {toast && <div className="fixed top-5 right-5 bg-green-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl shadow-lg z-50">{toast}</div>}
       <form onSubmit={handleSave} className="max-w-2xl mx-auto p-6 grid grid-cols-1 gap-5">
@@ -164,6 +163,6 @@ export default function AdminSaleBannerPage() {
           </button>
         </div>
       </form>
-    </div>
+    </AdminLayout>
   )
 }

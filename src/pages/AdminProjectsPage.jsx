@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import {
   API,
   AdminLogin,
-  AdminNav,
+  AdminLayout,
   ImagesUploader,
   adminHeaders,
   adminFetch,
@@ -197,8 +197,7 @@ export default function AdminProjectsPage() {
   if (!authed) return <AdminLogin onAuth={handleAuth} />
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNav title="Quản lý công trình" />
+    <AdminLayout>
       {confirmDialog}
       <div className="max-w-4xl mx-auto p-4 md:p-6">
         {error && (
@@ -318,7 +317,7 @@ export default function AdminProjectsPage() {
           </>
         )}
       </div>
-    </div>
+    </AdminLayout>
   )
 }
 

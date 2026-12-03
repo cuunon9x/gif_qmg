@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import {
   API,
   AdminLogin,
-  AdminNav,
+  AdminLayout,
   adminHeaders,
   adminFetch,
   useConfirm,
@@ -136,8 +136,7 @@ export default function AdminReelsPage() {
   if (!authed) return <AdminLogin onAuth={handleAuth} />
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <AdminNav title="Quản lý Reels trang chủ" />
+    <AdminLayout>
       {confirmDialog}
       <div className="max-w-4xl mx-auto p-4 md:p-6">
         {error && (
@@ -198,7 +197,7 @@ export default function AdminReelsPage() {
           </>
         )}
       </div>
-    </div>
+    </AdminLayout>
   )
 }
 
