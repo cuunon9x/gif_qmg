@@ -3,6 +3,7 @@ import { minPriceNum, saleInfo } from './search.js'
 /** Sort options shared by the search page and the category pages. */
 export const SORTS = [
   { id: 'featured', label: 'Nổi bật' },
+  { id: 'newest', label: 'Mới nhất' },
   { id: 'bestseller', label: 'Bán chạy' },
   { id: 'priceAsc', label: 'Giá tăng dần' },
   { id: 'priceDesc', label: 'Giá giảm dần' },
@@ -53,7 +54,17 @@ export function hasInverter(product) {
   return /inverter/i.test(product?.name || '')
 }
 
+// Creation timestamp for the "Mới nhất" sort (audit tracking, 12/2026).
+// createdAt is null for products created before tracking shipped; they
+// count as epoch 0 (oldest), with id order as the tie-break (ids were
+// assigned sequentially, so id order is roughly creation order).
+function tsOf(p) {
+  const t = Date.parse(p?.createdAt || '')
+  return Number.isFinite(t) ? t : 0
+}
+
 export function applySort(list, sort) {
+  if (sort === 'newest') return [...list].sort((a, b) => tsOf(b) - tsOf(a) || (Number(b.id) || 0) - (Number(a.id) || 0))
   if (sort === 'bestseller') return [...list].sort((a, b) => (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0))
   if (sort === 'priceAsc') return [...list].sort((a, b) => minPriceNum(a) - minPriceNum(b))
   if (sort === 'priceDesc') return [...list].sort((a, b) => minPriceNum(b) - minPriceNum(a))

@@ -8,6 +8,7 @@ const PAGE_SIZE = 20
 
 const SORTS = [
   { id: 'featured', label: 'Nổi bật' },
+  { id: 'newest', label: 'Mới nhất' },
   { id: 'bestseller', label: 'Bán chạy' },
   { id: 'priceAsc', label: 'Giá tăng dần' },
   { id: 'priceDesc', label: 'Giá giảm dần' },
@@ -25,6 +26,13 @@ function bandOf(price) {
   if (price < 10000000) return 'under10'
   if (price <= 15000000) return '10to15'
   return 'over15'
+}
+
+// Same "Mới nhất" helper as lib/categoryFilters (this page keeps its own
+// local SORTS/sort logic — see the duplication note in categoryFilters).
+function tsOf(p) {
+  const t = Date.parse(p?.createdAt || '')
+  return Number.isFinite(t) ? t : 0
 }
 
 export default function SearchPage() {
@@ -63,6 +71,7 @@ export default function SearchPage() {
       if (band !== 'all' && bandOf(minPriceNum(p)) !== band) return false
       return true
     })
+    if (sort === 'newest') return [...list].sort((a, b) => tsOf(b) - tsOf(a) || (Number(b.id) || 0) - (Number(a.id) || 0))
     if (sort === 'bestseller') return [...list].sort((a, b) => (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0))
     if (sort === 'priceAsc') return [...list].sort((a, b) => minPriceNum(a) - minPriceNum(b))
     if (sort === 'priceDesc') return [...list].sort((a, b) => minPriceNum(b) - minPriceNum(a))
