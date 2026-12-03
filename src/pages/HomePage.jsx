@@ -22,7 +22,7 @@ export default function HomePage() {
       <SaleCountdown />
       {/* <CompanyIntro /> */}
       <WhyUs />
-      <MobileCatalogCTA />
+      {/* <MobileCatalogCTA /> */}
       <MobileFeaturedProducts />
 
       <div className="hidden sm:block">
