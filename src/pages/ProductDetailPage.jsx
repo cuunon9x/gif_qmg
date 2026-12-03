@@ -235,7 +235,8 @@ export default function ProductDetailPage({ onCartOpen }) {
         </nav>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10">
           {/* Gallery */}
-          <div>
+          <div className="contents lg:block">
+            <div className="order-1">
             {(videos.length > 0 || images.length > 0) && (
               <div className="flex gap-2 mb-3 flex-wrap">
                 {images.length > 0 && (
@@ -329,9 +330,10 @@ export default function ProductDetailPage({ onCartOpen }) {
                 ))}
               </div>
             )}
+            </div>
 
             {/* Chính sách bảo trì — thay mục "QMG HVAC cam kết" (12/2026, nội dung từ poster chính sách) */}
-            <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+            <div className="lg:mt-5 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 order-4">
               <h3 className="font-bold text-gray-800 text-sm mb-3">🛡️ Chính sách bảo trì</h3>
               <ol className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
                 <li className="flex items-start gap-2"><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>Toàn bộ sản phẩm Máy lạnh do Điện Lạnh Quang Minh bán ra 100% là hàng chính hãng, bảo hành toàn quốc, khi có lỗi sản phẩm hãng sẽ xuống kiểm tra bảo hành trực tiếp tại nhà (trừ gia dụng nhỏ).</li>
@@ -354,7 +356,7 @@ export default function ProductDetailPage({ onCartOpen }) {
               </div>
             </div>
             {/* Chính sách lắp đặt — cùng cột với chính sách bảo trì (12/2026) */}
-            <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+            <div className="lg:mt-5 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 order-5">
               <h3 className="font-bold text-gray-800 text-sm mb-3">🔧 Chính sách lắp đặt</h3>
               <ol className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
                 <li className="flex items-start gap-2"><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span><span>Hiện tại những đơn hàng nhà bán tự vận chuyển, Điện Lạnh Quang Minh chỉ đang hỗ trợ lắp đặt tại khu vực Hồ Chí Minh (Bình Dương).<br />Đối với sản phẩm Máy lạnh: Miễn phí lắp đặt cơ bản (nếu khách hàng đã có sẵn đường nước thoát), có tính phí nếu có phát sinh đi đường nước.</span></li>
@@ -368,7 +370,8 @@ export default function ProductDetailPage({ onCartOpen }) {
           </div>
 
           {/* Info */}
-          <div>
+          <div className="contents lg:block">
+            <div className="order-2">
             {product.badge && (
               <span className="inline-block bg-primary text-white text-xs font-bold px-3 py-1 rounded-full mb-3">
                 {product.badge}
@@ -424,7 +427,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
             {/* Feature list */}
             {Array.isArray(product.contents) && product.contents.length > 0 && (
-              <div className="bg-primary-light rounded-xl p-5 mb-6">
+              <div className="bg-primary-light rounded-xl p-5 lg:mb-6">
                 <h3 className="font-bold text-gray-700 text-sm mb-3">📋 Tính năng nổi bật</h3>
                 <ul className="space-y-1.5">
                   {product.contents.map((item, i) => (
@@ -435,10 +438,12 @@ export default function ProductDetailPage({ onCartOpen }) {
                 </ul>
               </div>
             )}
+            </div>
 
 
             {/* Khung mua hàng — gom chọn loại, số lượng, ship, nút mua thành một khối */}
-            <div className="rounded-2xl border border-gray-200 bg-white p-4 space-y-4">
+            <div className="contents lg:block rounded-2xl border border-gray-200 bg-white p-4 lg:space-y-4">
+            <div className="order-2 space-y-4">
             {/* Variants */}
             {variants.length > 0 && (
               <div>
@@ -496,9 +501,10 @@ export default function ProductDetailPage({ onCartOpen }) {
                   className="w-10 h-10 flex items-center justify-center hover:bg-gray-100 text-gray-600 font-bold transition-colors text-lg">+</button>
               </div>
             </div>
+            </div>
 
             {/* Chính sách giao hàng — nội dung từ poster chính sách (12/2026); chuyển lên đây thay note vận chuyển; lắp đặt đã chuyển sang cột trái cùng bảo trì */}
-            <div className="border-t border-gray-100 pt-4 mb-5">
+            <div className="border-t border-gray-100 pt-4 mb-5 order-6">
               <h2 className="text-xl font-bold text-gray-800 mb-6">Chính sách giao hàng</h2>
               <div className="grid gap-5 mb-5">
                 <div className="rounded-2xl border border-gray-200 p-5">
@@ -526,7 +532,7 @@ export default function ProductDetailPage({ onCartOpen }) {
                 Xem đầy đủ: <Link to="/chinh-sach-mua-hang" className="text-primary font-medium hover:underline">Chính sách mua hàng</Link>
               </p>
             </div>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 order-3">
               <button
                 onClick={handleAddToCart}
                 className={`w-full font-bold py-3 rounded-full transition-all text-sm shadow ${
@@ -557,7 +563,7 @@ export default function ProductDetailPage({ onCartOpen }) {
                 </a>
               </div>
             </div>
-            <p className="text-xs text-gray-400 text-center border-t border-gray-100 pt-3">✨ Thiết bị chính hãng – Bảo hành chính hãng – Hỗ trợ tận nơi</p>
+            <p className="text-xs text-gray-400 text-center border-t border-gray-100 pt-3 order-3">✨ Thiết bị chính hãng – Bảo hành chính hãng – Hỗ trợ tận nơi</p>
             </div>
 
           </div>
