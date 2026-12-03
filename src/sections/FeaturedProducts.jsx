@@ -6,7 +6,10 @@ export default function FeaturedProducts() {
   const [headRef, headIn] = useInView()
   const [gridRef, gridIn] = useInView()
   const { products, loading } = useCatalog()
-  const featuredProducts = products.filter(p => p.featured)
+  // Homepage shows at most 10 featured products (12/2026, user request):
+  // 2 full rows of the 5-column grid. The rest stay featured in admin and
+  // are still reachable from the category pages.
+  const featuredProducts = products.filter(p => p.featured).slice(0, 10)
 
   return (
     <section className="py-10 bg-white">
