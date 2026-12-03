@@ -266,6 +266,16 @@ export function AdminLayout({ children }) {
     navigate(query ? `/admin/products?search=${encodeURIComponent(query)}` : '/admin/products')
   }
 
+  // Back button (12/2026): one step back in history; if the admin was
+  // opened directly (no previous page), go to the dashboard instead.
+  function goBack() {
+    if (window.history.state && typeof window.history.state.idx === 'number' && window.history.state.idx > 0) {
+      navigate(-1)
+    } else {
+      navigate('/admin')
+    }
+  }
+
   async function handleLogout() {
     try {
       await adminFetch(`${API}/api/admin/logout`, { method: 'POST', headers: adminHeaders() })
@@ -322,6 +332,10 @@ export function AdminLayout({ children }) {
         <header className="sticky top-0 z-20 bg-white border-b border-gray-200 flex items-center gap-3 px-4 py-3">
           <button onClick={() => setNavOpen(true)} className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-gray-100" aria-label="Mở menu">
             <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+          <button onClick={goBack} className="flex items-center gap-1.5 px-2 sm:px-3 py-2 -ml-1 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors" aria-label="Quay lại trang trước">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+            <span className="hidden sm:inline">Quay lại</span>
           </button>
           <form onSubmit={submitSearch} className="hidden sm:flex items-center gap-2 flex-1 max-w-md">
             <div className="relative flex-1">
