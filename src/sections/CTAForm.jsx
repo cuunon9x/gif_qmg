@@ -25,7 +25,7 @@ export default function CTAForm() {
   const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [ref, inView] = useInView()
-  const { containerRef: turnstileRef, ensureToken: ensureTurnstileToken, enabled: turnstileEnabled } = useTurnstile()
+  const { containerRef: turnstileRef, ensureToken: ensureTurnstileToken, enabled: turnstileEnabled, reset: resetTurnstile } = useTurnstile()
 
   const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value })
 
@@ -50,6 +50,7 @@ export default function CTAForm() {
       else alert(message)
     } finally {
       setLoading(false)
+      resetTurnstile()
     }
   }
 

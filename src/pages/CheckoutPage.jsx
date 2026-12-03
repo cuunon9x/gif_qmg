@@ -15,7 +15,7 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
   const [ref, inView] = useInView()
-  const { containerRef: turnstileRef, ensureToken: ensureTurnstileToken, enabled: turnstileEnabled } = useTurnstile()
+  const { containerRef: turnstileRef, ensureToken: ensureTurnstileToken, enabled: turnstileEnabled, reset: resetTurnstile } = useTurnstile()
   const ship = shippingInfo(form.province)
 
   useEffect(() => { window.scrollTo(0, 0) }, [])
@@ -60,6 +60,7 @@ export default function CheckoutPage() {
       setDone(true)
     } finally {
       setLoading(false)
+      resetTurnstile()
     }
   }
 
