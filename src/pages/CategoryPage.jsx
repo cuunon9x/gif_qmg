@@ -6,10 +6,19 @@ import CategoryFilterGroups from '../components/CategoryFilterGroups'
 import CategoryFilterSheet from '../components/CategoryFilterSheet'
 import { BANDS, SORTS, applySort, filterProducts, hasInverter, hpOptions } from '../lib/categoryFilters'
 
+// "Load more" batch size (12/2026): 20 = 10 full rows on mobile (2 cols)
+// and 4 full rows on desktop (xl: 5 cols), so the first batch — and every
+// next batch — always ends on a complete row. (No number in 18–24 fits
+// all three breakpoints 2/3/5; 20 fits the two the shop is used on:
+// phone + desktop. The md 3-col layout ends one batch with 2 spare
+// items, which is harmless.)
+const PAGE_SIZE = 20
+
 export default function CategoryPage({ category, childSlugs, parentCat, subCat }) {
   const { subcategories, products, loading } = useCatalog()
   const [searchParams, setSearchParams] = useSearchParams()
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
   useEffect(() => { window.scrollTo(0, 0) }, [category])
 
@@ -76,6 +85,13 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
     [allProducts, band, hp, inverter],
   )
   const displayed = useMemo(() => applySort(filtered, sort), [filtered, sort])
+
+  // "Load more": show PAGE_SIZE products first, reveal more in PAGE_SIZE
+  // steps. Resets whenever the category or any filter/sort changes, so a
+  // filtered view always starts from the top of the list.
+  useEffect(() => { setVisibleCount(PAGE_SIZE) }, [category, sort, band, hp, inverter])
+  const visibleProducts = useMemo(() => displayed.slice(0, visibleCount), [displayed, visibleCount])
+  const remaining = displayed.length - visibleCount
 
   const activeCount = (band !== 'all' ? 1 : 0) + (hp !== 'all' ? 1 : 0) + (inverter ? 1 : 0)
   const hasActiveFilter = activeCount > 0
@@ -242,8 +258,20 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
               Product listings are the page's core content: render them
               immediately, like FPT/DMX category pages. */}
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
-            {displayed.map(p => <ProductCard key={p.id} product={p} />)}
+            {visibleProducts.map(p => <ProductCard key={p.id} product={p} />)}
           </div>
+          {remaining > 0 && (
+            <div className="mt-6 text-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
+                className="w-full sm:w-auto inline-flex h-11 items-center justify-center rounded-full border-2 border-primary bg-white px-8 text-sm font-bold text-primary hover:bg-primary hover:text-white transition-colors"
+              >
+                Xem thêm {remaining} sản phẩm
+              </button>
+              <p className="mt-2 text-xs text-gray-400">Đang hiển thị {Math.min(visibleCount, displayed.length)} / {displayed.length} sản phẩm</p>
+            </div>
+          )}
           {displayed.length === 0 && (
             <div className="text-center py-20 text-gray-400">
               <div className="text-5xl mb-4">📦</div>
