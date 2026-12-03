@@ -183,6 +183,15 @@ function fromProductForm(f) {
 }
 
 /* ── Product list ── */
+// "03/12/2026 10:19" — local time, 24h. Null for missing/invalid input.
+function fmtAuditTime(iso) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 function ProductList({
   products,
   total,
@@ -192,6 +201,11 @@ visibleCount,
   categories,
   subcategories,
   loading,
+  sortMode,
+  sortModes,
+  onSortChange,
+  grouped,
+  auditLoaded,
   onSearchChange,
   onFilterCatChange,
   onLoadMore,
@@ -214,14 +228,16 @@ visibleCount,
   }
 
   const groups = useMemo(() => {
+    const list = products.slice(0, shownCount);
+    if (!grouped) return [["", list]];
     const map = new Map();
-    for (const p of products.slice(0, shownCount)) {
+    for (const p of list) {
       const label = catLabel(p);
       if (!map.has(label)) map.set(label, []);
       map.get(label).push(p);
     }
     return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], "vi"));
-  }, [products, shownCount]);
+  }, [products, shownCount, grouped]);
 
   return (
     <div className="max-w-6xl mx-auto p-6 mt-3">
@@ -266,6 +282,18 @@ visibleCount,
             <p className="text-sm text-gray-500">
               {totalItems} sản phẩm • Hiển thị {shownCount}/{totalItems}
             </p>
+            <label className="flex items-center gap-2 text-sm text-gray-600">
+              <span className="shrink-0">Sắp xếp:</span>
+              <select
+                value={sortMode}
+                onChange={(e) => onSortChange(e.target.value)}
+                className="h-9 rounded-lg border border-gray-300 bg-white px-2 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-primary"
+              >
+                {sortModes.map((o) => (
+                  <option key={o.id} value={o.id}>{o.label}</option>
+                ))}
+              </select>
+            </label>
           </div>
           <div className="overflow-auto">
           <table className="w-full text-sm min-w-[640px]">
@@ -292,7 +320,7 @@ visibleCount,
             <tbody>
               {groups.map(([label, items]) => (
                 <Fragment key={label}>
-                  <tr className="bg-gray-50"><td colSpan={6} className="px-4 py-2 font-bold text-gray-700 text-xs">{label} • {items.length} sản phẩm</td></tr>
+                  {label !== "" && (<tr className="bg-gray-50"><td colSpan={6} className="px-4 py-2 font-bold text-gray-700 text-xs">{label} • {items.length} sản phẩm</td></tr>)}
                   {items.map((p, i) => (
                 <tr
                   key={p.id}
@@ -316,6 +344,37 @@ visibleCount,
                         {p.badge}
                       </span>
                     )}
+                    {/* Audit trail (12/2026): which machine IP created /
+                        edited this product, and when. Products created
+                        before tracking shipped have no record. */}
+                    {auditLoaded === false ? (
+                      <div className="text-[11px] text-amber-600 mt-1">
+                        Cần đăng nhập lại để xem lịch sử
+                      </div>
+                    ) : auditLoaded ? (
+                      <div className="text-[11px] text-gray-400 mt-1 leading-relaxed">
+                        {p.createdAt || p.updatedByIp ? (
+                          <>
+                            {p.createdAt ? (
+                              <div>
+                                Tạo: {fmtAuditTime(p.createdAt)}
+                                {p.createdByIp ? ` • IP ${p.createdByIp}` : ""}
+                              </div>
+                            ) : (
+                              <div>Tạo: — (trước khi bật tracking)</div>
+                            )}
+                            {p.updatedByIp && p.updatedAt && p.updatedAt !== p.createdAt && (
+                              <div>
+                                Sửa: {fmtAuditTime(p.updatedAt)}
+                                {p.updatedByIp ? ` • IP ${p.updatedByIp}` : ""}
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <div>Chưa có lịch sử (tạo trước khi bật tracking)</div>
+                        )}
+                      </div>
+                    ) : null}
                   </td>
                   <td className="px-4 py-3 text-gray-500 text-xs">
                     {catLabel(p)}
@@ -762,6 +821,10 @@ export default function AdminProductsPage() {
   const [search, setSearch] = useState("");
   const [filterCat, setFilterCat] = useState("all");
   const [visibleCount, setVisibleCount] = useState(20);
+  const [sortMode, setSortMode] = useState("newest");
+  // null = not loaded yet, true = audit endpoint (tracking available),
+  // false = public fallback (session expired, no tracking).
+  const [auditLoaded, setAuditLoaded] = useState(null);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -796,9 +859,20 @@ export default function AdminProductsPage() {
   }
 
   async function fetchAllProductsRaw() {
-    const res = await adminFetch(`${API}/api/products`, {
+    // Prefer the audit endpoint (products WITH created/updated IP + time);
+    // fall back to the public list when the admin session expired, so the
+    // list still loads (just without tracking info).
+    let res = await adminFetch(`${API}/api/admin/products-audit`, {
       headers: adminHeaders(),
     });
+    if (res.status === 401) {
+      setAuditLoaded(false);
+      res = await adminFetch(`${API}/api/products`, {
+        headers: adminHeaders(),
+      });
+    } else {
+      setAuditLoaded(true);
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     return Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
@@ -856,6 +930,39 @@ export default function AdminProductsPage() {
       return false;
     });
   }, [products, search, filterCat, categories, subcategories]);
+
+  // Sort modes (12/2026): "Mới nhất" is the default — the admin adds
+  // products constantly and wants the newest on top. createdAt is null for
+  // products created before tracking shipped (no reliable source); they
+  // count as epoch 0, i.e. oldest, with id order (sequential = roughly
+  // creation order) as the tie-break. "Theo hãng" restores the previous
+  // brand-grouped view.
+  const SORT_MODES = [
+    { id: "newest", label: "Mới nhất" },
+    { id: "oldest", label: "Cũ nhất" },
+    { id: "name", label: "Tên A–Z" },
+    { id: "brand", label: "Theo hãng" },
+  ];
+  const sorted = useMemo(() => {
+    const tsOf = (p) => {
+      const t = Date.parse(p?.createdAt || "");
+      return Number.isFinite(t) ? t : 0;
+    };
+    const arr = [...filtered];
+    if (sortMode === "newest")
+      arr.sort(
+        (a, b) => tsOf(b) - tsOf(a) || (Number(b.id) || 0) - (Number(a.id) || 0),
+      );
+    else if (sortMode === "oldest")
+      arr.sort(
+        (a, b) => tsOf(a) - tsOf(b) || (Number(a.id) || 0) - (Number(b.id) || 0),
+      );
+    else if (sortMode === "name")
+      arr.sort((a, b) =>
+        String(a.name || "").localeCompare(String(b.name || ""), "vi"),
+      );
+    return arr;
+  }, [filtered, sortMode]);
 
   async function handleSave(product) {
     if (
@@ -951,8 +1058,13 @@ export default function AdminProductsPage() {
       <AdminNav title="📦 Sản Phẩm" />
       {confirmDialog}
       <ProductList
-        products={filtered}
+        products={sorted}
         total={filtered.length}
+        sortMode={sortMode}
+        sortModes={SORT_MODES}
+        onSortChange={setSortMode}
+        grouped={sortMode === "brand"}
+        auditLoaded={auditLoaded}
         search={searchInput}
         filterCat={filterCat}
         categories={categories}
