@@ -465,9 +465,45 @@ export default function ProductDetailPage({ onCartOpen }) {
               </div>
             </div>
 
-            {/* Note vận chuyển */}
-            <div className="bg-primary-light rounded-xl p-3 text-xs text-gray-600 leading-relaxed">
-              🚚 <strong>Vận chuyển:</strong> Miễn phí trong khu vực TP.HCM. Khu vực khác: phí theo đơn vị giao hàng, báo lại khi xác nhận đơn. <Link to="/chinh-sach-mua-hang" className="text-primary font-medium hover:underline">Xem chính sách</Link>
+            {/* Chính sách giao hàng & lắp đặt — nội dung từ poster chính sách (12/2026); chuyển lên đây thay note vận chuyển */}
+            <div className="border-t border-gray-100 pt-4 mb-5">
+              <h2 className="text-xl font-bold text-gray-800 mb-6">Chính sách giao hàng &amp; lắp đặt</h2>
+              <div className="grid gap-5 mb-5">
+                <div className="rounded-2xl border border-gray-200 p-5">
+                  <h3 className="font-bold text-gray-800 text-sm mb-3">🚚 Nhà bán tự vận chuyển</h3>
+                  <ul className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                    <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span>Khu vực TP.HCM (Bình Dương): Miễn phí giao hàng, thời gian giao hàng trong ngày hoặc 1–3 ngày tùy sản phẩm và khu vực giao hàng.</li>
+                    <li className={shipOpen ? 'flex items-start gap-2' : 'hidden'}><span className="text-primary mt-0.5">•</span>Một số khu vực TP.HCM (Bình Dương) – tỉnh lân cận: Khách hàng liên hệ chatbot để được báo phí cụ thể.</li>
+                    <li className={shipOpen ? 'flex items-start gap-2' : 'hidden'}><span className="text-primary mt-0.5">•</span>Đồng kiểm tra hàng hóa ngay tại thời điểm giao hàng.</li>
+                    <li className={shipOpen ? 'flex items-start gap-2' : 'hidden'}><span className="text-primary mt-0.5">•</span>Giao hàng lên lầu có thang máy: miễn phí (chung cư nếu phải xuống hầm sẽ có phụ phí xuống hầm). Giao hàng lên lầu không có thang máy: có phụ phí khiêng vác lên lầu.</li>
+                  </ul>
+                </div>
+                <div className="rounded-2xl border border-gray-200 p-5">
+                  <h3 className="font-bold text-gray-800 text-sm mb-3">🛍️ ĐVVC Shopee – Giao hàng cồng kềnh</h3>
+                  <ul className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                    <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span>ĐVVC Shopee giao hàng toàn quốc: thời gian dự kiến sẽ hiển thị trên đơn hàng.</li>
+                    <li className={shipOpen ? 'flex items-start gap-2' : 'hidden'}><span className="text-primary mt-0.5">•</span>ĐVVC Shopee chỉ giao hàng, không đồng kiểm hàng hóa, không mang vào nhà, không hỗ trợ mang lên lầu, không lắp đặt.</li>
+                    <li className={shipOpen ? 'flex items-start gap-2' : 'hidden'}><span className="text-primary mt-0.5">•</span>Khách hàng vui lòng quay lại video đầy đủ quá trình khui kiểm hàng hóa (không cắt ghép, ngắt riêng từng đoạn) để được đảm bảo quyền lợi mua hàng.</li>
+                  </ul>
+                </div>
+              </div>
+              <button type="button" onClick={() => setShipOpen((v) => !v)} className="mb-5 text-sm text-primary font-semibold hover:underline">
+                {shipOpen ? 'Thu gọn ▲' : 'Xem thêm ▼'}
+              </button>
+              <div className="rounded-2xl border border-gray-200 p-5">
+                <h3 className="font-bold text-gray-800 text-sm mb-3">🔧 Chính sách lắp đặt</h3>
+                <ol className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
+                  <li className="flex items-start gap-2"><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span><span>Hiện tại những đơn hàng nhà bán tự vận chuyển, Điện Lạnh Quang Minh chỉ đang hỗ trợ lắp đặt tại khu vực Hồ Chí Minh (Bình Dương).<br />Đối với sản phẩm Máy lạnh: Miễn phí lắp đặt cơ bản (nếu khách hàng đã có sẵn đường nước thoát), có tính phí nếu có phát sinh đi đường nước.</span></li>
+                  <li className={installOpen ? 'flex items-start gap-2' : 'hidden'}><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>Khách hàng có nhu cầu lắp đặt có tính phí, vui lòng liên hệ chatbot để được báo giá và thời gian lắp đặt chi tiết.</li>
+                  <li className={installOpen ? 'flex items-start gap-2' : 'hidden'}><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>Khách hàng có thể lựa chọn đơn vị lắp đặt khác và vẫn được hưởng đầy đủ chế độ bảo hành của sản phẩm. Tuy nhiên, nếu trong quá trình sử dụng phát sinh lỗi và hãng xác định nguyên nhân do quá trình lắp đặt, khách hàng sẽ phải liên hệ đơn vị lắp đặt đó để được bảo hành.</li>
+                </ol>
+                <button type="button" onClick={() => setInstallOpen((v) => !v)} className="mt-3 text-sm text-primary font-semibold hover:underline">
+                  {installOpen ? 'Thu gọn ▲' : 'Xem thêm ▼'}
+                </button>
+              </div>
+              <p className="mt-4 text-xs text-gray-500">
+                Xem đầy đủ: <Link to="/chinh-sach-mua-hang" className="text-primary font-medium hover:underline">Chính sách mua hàng</Link>
+              </p>
             </div>
             <div className="flex flex-col gap-3">
               <button
@@ -507,48 +543,7 @@ export default function ProductDetailPage({ onCartOpen }) {
         </div>
       </section>
 
-      {/* Chính sách giao hàng & lắp đặt — nội dung từ poster chính sách (12/2026) */}
-      <section className="py-10 bg-white border-t border-gray-100">
-        <div className="max-w-7xl mx-auto px-4">
-          <h2 className="text-xl font-bold text-gray-800 mb-6">Chính sách giao hàng &amp; lắp đặt</h2>
-          <div className="grid md:grid-cols-2 gap-5 mb-5">
-            <div className="rounded-2xl border border-gray-200 p-5">
-              <h3 className="font-bold text-gray-800 text-sm mb-3">🚚 Nhà bán tự vận chuyển</h3>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
-                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span>Khu vực TP.HCM (Bình Dương): Miễn phí giao hàng, thời gian giao hàng trong ngày hoặc 1–3 ngày tùy sản phẩm và khu vực giao hàng.</li>
-                <li className={shipOpen ? 'flex items-start gap-2' : 'hidden'}><span className="text-primary mt-0.5">•</span>Một số khu vực TP.HCM (Bình Dương) – tỉnh lân cận: Khách hàng liên hệ chatbot để được báo phí cụ thể.</li>
-                <li className={shipOpen ? 'flex items-start gap-2' : 'hidden'}><span className="text-primary mt-0.5">•</span>Đồng kiểm tra hàng hóa ngay tại thời điểm giao hàng.</li>
-                <li className={shipOpen ? 'flex items-start gap-2' : 'hidden'}><span className="text-primary mt-0.5">•</span>Giao hàng lên lầu có thang máy: miễn phí (chung cư nếu phải xuống hầm sẽ có phụ phí xuống hầm). Giao hàng lên lầu không có thang máy: có phụ phí khiêng vác lên lầu.</li>
-              </ul>
-            </div>
-            <div className="rounded-2xl border border-gray-200 p-5">
-              <h3 className="font-bold text-gray-800 text-sm mb-3">🛍️ ĐVVC Shopee – Giao hàng cồng kềnh</h3>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
-                <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span>ĐVVC Shopee giao hàng toàn quốc: thời gian dự kiến sẽ hiển thị trên đơn hàng.</li>
-                <li className={shipOpen ? 'flex items-start gap-2' : 'hidden'}><span className="text-primary mt-0.5">•</span>ĐVVC Shopee chỉ giao hàng, không đồng kiểm hàng hóa, không mang vào nhà, không hỗ trợ mang lên lầu, không lắp đặt.</li>
-                <li className={shipOpen ? 'flex items-start gap-2' : 'hidden'}><span className="text-primary mt-0.5">•</span>Khách hàng vui lòng quay lại video đầy đủ quá trình khui kiểm hàng hóa (không cắt ghép, ngắt riêng từng đoạn) để được đảm bảo quyền lợi mua hàng.</li>
-              </ul>
-            </div>
-          </div>
-          <button type="button" onClick={() => setShipOpen((v) => !v)} className="mb-5 text-sm text-primary font-semibold hover:underline">
-            {shipOpen ? 'Thu gọn ▲' : 'Xem thêm ▼'}
-          </button>
-          <div className="rounded-2xl border border-gray-200 p-5">
-            <h3 className="font-bold text-gray-800 text-sm mb-3">🔧 Chính sách lắp đặt</h3>
-            <ol className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
-              <li className="flex items-start gap-2"><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span><span>Hiện tại những đơn hàng nhà bán tự vận chuyển, Điện Lạnh Quang Minh chỉ đang hỗ trợ lắp đặt tại khu vực Hồ Chí Minh (Bình Dương).<br />Đối với sản phẩm Máy lạnh: Miễn phí lắp đặt cơ bản (nếu khách hàng đã có sẵn đường nước thoát), có tính phí nếu có phát sinh đi đường nước.</span></li>
-              <li className={installOpen ? 'flex items-start gap-2' : 'hidden'}><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>Khách hàng có nhu cầu lắp đặt có tính phí, vui lòng liên hệ chatbot để được báo giá và thời gian lắp đặt chi tiết.</li>
-              <li className={installOpen ? 'flex items-start gap-2' : 'hidden'}><span className="w-5 h-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>Khách hàng có thể lựa chọn đơn vị lắp đặt khác và vẫn được hưởng đầy đủ chế độ bảo hành của sản phẩm. Tuy nhiên, nếu trong quá trình sử dụng phát sinh lỗi và hãng xác định nguyên nhân do quá trình lắp đặt, khách hàng sẽ phải liên hệ đơn vị lắp đặt đó để được bảo hành.</li>
-            </ol>
-            <button type="button" onClick={() => setInstallOpen((v) => !v)} className="mt-3 text-sm text-primary font-semibold hover:underline">
-              {installOpen ? 'Thu gọn ▲' : 'Xem thêm ▼'}
-            </button>
-          </div>
-          <p className="mt-4 text-xs text-gray-500">
-            Xem đầy đủ: <Link to="/chinh-sach-mua-hang" className="text-primary font-medium hover:underline">Chính sách mua hàng</Link>
-          </p>
-        </div>
-      </section>
+
 
       {/* Related products */}
       {related.length > 0 && (
