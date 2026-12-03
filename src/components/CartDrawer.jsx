@@ -1,9 +1,21 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { useCatalog } from '../context/CatalogContext'
 import { displayPrice } from '../lib/price'
 
 export default function CartDrawer({ open, onClose }) {
   const { items, totalQty, totalPrice, formatVND, remove, updateQty } = useCart()
+  const { products, loading: catalogLoading } = useCatalog()
+  // Cart keys whose product no longer exists in the live catalog (hidden
+  // by the shop, e.g. deactivated by admin) — checkout would reject them.
+  const goneKeys = useMemo(() => {
+    if (catalogLoading) return new Set()
+    const live = new Set((products || []).map((p) => p.slug))
+    return new Set(
+      items.filter((it) => it.slug && !live.has(it.slug)).map((it) => it.cartKey || it.slug),
+    )
+  }, [items, products, catalogLoading])
 
   return (
     <>
@@ -61,6 +73,11 @@ export default function CartDrawer({ open, onClose }) {
                     {item.variantLabel && (
                       <p className="text-xs text-gray-500 mt-0.5">
                         Vị/loại: <span className="font-semibold text-gray-700">{item.variantLabel}</span>
+                      </p>
+                    )}
+                    {goneKeys.has(item.cartKey || item.slug) && (
+                      <p className="text-xs text-amber-600 mt-1">
+                        Sản phẩm này hiện không còn bán — hãy xóa khỏi giỏ trước khi đặt hàng.
                       </p>
                     )}
                     <p className="text-primary font-bold text-sm mt-1">{displayPrice(item)}</p>

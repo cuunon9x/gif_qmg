@@ -7,6 +7,7 @@ import {
   adminHeaders,
   adminFetch,
   useConfirm,
+  AuditLine,
 } from '../components/AdminShared'
 import { reelIdFromUrl, newContentId } from '../lib/siteContent'
 
@@ -14,10 +15,19 @@ const EMPTY_VIDEO = { id: '', title: '', date: '', reelUrl: '', desc: '' }
 const EMPTY_PHOTO = { id: '', src: '', caption: '', date: '' }
 
 async function loadList(endpoint) {
-  const res = await adminFetch(`${API}${endpoint}`, { headers: adminHeaders() })
+  // Prefer the audit endpoint (items WITH created/updated IP + time,
+  // including deactivated ones); fall back to the public list when the
+  // admin session expired, so the list still loads.
+  const auditPath = endpoint.replace(/^\/api\//, '/api/admin/audit/')
+  let res = await adminFetch(`${API}${auditPath}`, { headers: adminHeaders() })
+  let audit = true
+  if (res.status === 401) {
+    audit = false
+    res = await adminFetch(`${API}${endpoint}`, { headers: adminHeaders() })
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const json = await res.json()
-  return Array.isArray(json) ? json : []
+  return { items: Array.isArray(json) ? json : [], audit }
 }
 
 async function saveList(endpoint, items) {
@@ -49,14 +59,18 @@ export default function AdminProjectsPage() {
   const [error, setError] = useState('')
   const [editingVideo, setEditingVideo] = useState(null)
   const [editingPhoto, setEditingPhoto] = useState(null)
+  // null = not loaded yet, true = audit endpoint (tracking available),
+  // false = public fallback (session expired, no tracking).
+  const [auditLoaded, setAuditLoaded] = useState(null)
 
   useEffect(() => {
     if (!authed) return
     setLoading(true)
     Promise.all([loadList('/api/projects'), loadList('/api/project-photos')])
-      .then(([v, p]) => {
+      .then(([{ items: v, audit: av }, { items: p, audit: ap }]) => {
         setVideos(v)
         setPhotos(p)
+        setAuditLoaded(av && ap)
         setError('')
       })
       .catch((err) => setError(`Không tải được dữ liệu: ${err.message}`))
@@ -120,16 +134,22 @@ export default function AdminProjectsPage() {
     persistVideos(next)
   }
 
+  // Soft delete (12/2026): "deleting" only sets deactivated=true — the
+  // video stays in Firestore and in this list (dimmed, restorable).
   async function deleteVideo(id) {
     const item = videos.find((v) => v.id === id)
     if (!item) return
     if (!(await askConfirm({
-      title: 'Xóa công trình?',
-      message: `"${item.title}" sẽ bị xóa khỏi website.`,
-      confirmLabel: 'Xóa',
+      title: 'Ẩn công trình?',
+      message: `"${item.title}" sẽ bị ẩn khỏi website (không bị xóa hẳn) và có thể hiện lại sau.`,
+      confirmLabel: 'Ẩn',
       danger: true,
     }))) return
-    persistVideos(videos.filter((v) => v.id !== id))
+    persistVideos(videos.map((v) => (v.id === id ? { ...v, deactivated: true } : v)))
+  }
+
+  async function restoreVideo(id) {
+    persistVideos(videos.map((v) => (v.id === id ? { ...v, deactivated: false } : v)))
   }
 
   async function savePhoto(form) {
@@ -156,16 +176,22 @@ export default function AdminProjectsPage() {
     persistPhotos(next)
   }
 
+  // Soft delete (12/2026): "deleting" only sets deactivated=true — the
+  // photo stays in Firestore and in this list (dimmed, restorable).
   async function deletePhoto(id) {
     const item = photos.find((p) => p.id === id)
     if (!item) return
     if (!(await askConfirm({
-      title: 'Xóa ảnh?',
-      message: `"${item.caption}" sẽ bị xóa khỏi website.`,
-      confirmLabel: 'Xóa',
+      title: 'Ẩn ảnh?',
+      message: `"${item.caption}" sẽ bị ẩn khỏi website (không bị xóa hẳn) và có thể hiện lại sau.`,
+      confirmLabel: 'Ẩn',
       danger: true,
     }))) return
-    persistPhotos(photos.filter((p) => p.id !== id))
+    persistPhotos(photos.map((p) => (p.id === id ? { ...p, deactivated: true } : p)))
+  }
+
+  async function restorePhoto(id) {
+    persistPhotos(photos.map((p) => (p.id === id ? { ...p, deactivated: false } : p)))
   }
 
   if (!authed) return <AdminLogin onAuth={handleAuth} />
@@ -207,15 +233,25 @@ export default function AdminProjectsPage() {
 
             <div className="space-y-3 mb-10">
               {videos.map((v, i) => (
-                <div key={v.id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex gap-4 items-start">
+                <div key={v.id} className={`bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex gap-4 items-start ${v.deactivated ? 'opacity-60' : ''}`}>
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-gray-800 text-sm">{v.title}</p>
+                    <p className="font-bold text-gray-800 text-sm">
+                      {v.title}{" "}
+                      {v.deactivated && (
+                        <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full align-middle">Đã ẩn</span>
+                      )}
+                    </p>
                     <p className="text-xs text-gray-400 mt-1">{v.date} · {v.reelUrl}</p>
                     <p className="text-xs text-gray-500 mt-1 line-clamp-2">{v.desc}</p>
+                    <AuditLine item={v} auditLoaded={auditLoaded} />
                   </div>
                   <div className="flex flex-col gap-1 shrink-0">
                     <button onClick={() => setEditingVideo({ ...v })} className="text-xs font-bold text-primary border border-primary rounded px-2 py-1 hover:bg-primary-light">Sửa</button>
-                    <button onClick={() => deleteVideo(v.id)} className="text-xs font-bold text-red-600 border border-red-200 rounded px-2 py-1 hover:bg-red-50">Xóa</button>
+                    {v.deactivated ? (
+                      <button onClick={() => restoreVideo(v.id)} className="text-xs font-bold text-green-700 border border-green-200 rounded px-2 py-1 hover:bg-green-50">Hiện lại</button>
+                    ) : (
+                      <button onClick={() => deleteVideo(v.id)} className="text-xs font-bold text-red-600 border border-red-200 rounded px-2 py-1 hover:bg-red-50">Ẩn</button>
+                    )}
                     <div className="flex gap-1">
                       <button onClick={() => persistVideos(moveItem(videos, i, -1))} disabled={i === 0} className="text-xs border rounded px-2 py-1 disabled:opacity-30">↑</button>
                       <button onClick={() => persistVideos(moveItem(videos, i, 1))} disabled={i === videos.length - 1} className="text-xs border rounded px-2 py-1 disabled:opacity-30">↓</button>
@@ -250,16 +286,26 @@ export default function AdminProjectsPage() {
 
             <div className="space-y-3">
               {photos.map((p, i) => (
-                <div key={p.id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex gap-4 items-start">
+                <div key={p.id} className={`bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex gap-4 items-start ${p.deactivated ? 'opacity-60' : ''}`}>
                   <img src={p.src} alt={p.caption} className="w-20 h-20 object-cover rounded-lg shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-gray-800 text-sm">{p.caption}</p>
+                    <p className="font-bold text-gray-800 text-sm">
+                      {p.caption}{" "}
+                      {p.deactivated && (
+                        <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full align-middle">Đã ẩn</span>
+                      )}
+                    </p>
                     <p className="text-xs text-gray-400 mt-1">{p.date}</p>
                     <p className="text-xs text-gray-400 truncate">{p.src}</p>
+                    <AuditLine item={p} auditLoaded={auditLoaded} />
                   </div>
                   <div className="flex flex-col gap-1 shrink-0">
                     <button onClick={() => setEditingPhoto({ ...p })} className="text-xs font-bold text-primary border border-primary rounded px-2 py-1 hover:bg-primary-light">Sửa</button>
-                    <button onClick={() => deletePhoto(p.id)} className="text-xs font-bold text-red-600 border border-red-200 rounded px-2 py-1 hover:bg-red-50">Xóa</button>
+                    {p.deactivated ? (
+                      <button onClick={() => restorePhoto(p.id)} className="text-xs font-bold text-green-700 border border-green-200 rounded px-2 py-1 hover:bg-green-50">Hiện lại</button>
+                    ) : (
+                      <button onClick={() => deletePhoto(p.id)} className="text-xs font-bold text-red-600 border border-red-200 rounded px-2 py-1 hover:bg-red-50">Ẩn</button>
+                    )}
                     <div className="flex gap-1">
                       <button onClick={() => persistPhotos(moveItem(photos, i, -1))} disabled={i === 0} className="text-xs border rounded px-2 py-1 disabled:opacity-30">↑</button>
                       <button onClick={() => persistPhotos(moveItem(photos, i, 1))} disabled={i === photos.length - 1} className="text-xs border rounded px-2 py-1 disabled:opacity-30">↓</button>

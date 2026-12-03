@@ -8,6 +8,7 @@ import {
   adminFetch,
   useConfirm,
   slugify,
+  AuditLine,
 } from '../components/AdminShared'
 import { ARTICLE_CATEGORIES } from '../lib/articles'
 
@@ -23,10 +24,19 @@ const EMPTY_ARTICLE = {
 }
 
 async function loadList(endpoint) {
-  const res = await adminFetch(`${API}${endpoint}`, { headers: adminHeaders() })
+  // Prefer the audit endpoint (items WITH created/updated IP + time,
+  // including deactivated ones); fall back to the public list when the
+  // admin session expired, so the list still loads.
+  const auditPath = endpoint.replace(/^\/api\//, '/api/admin/audit/')
+  let res = await adminFetch(`${API}${auditPath}`, { headers: adminHeaders() })
+  let audit = true
+  if (res.status === 401) {
+    audit = false
+    res = await adminFetch(`${API}${endpoint}`, { headers: adminHeaders() })
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const json = await res.json()
-  return Array.isArray(json) ? json : []
+  return { items: Array.isArray(json) ? json : [], audit }
 }
 
 async function saveList(endpoint, items) {
@@ -56,13 +66,17 @@ export default function AdminArticlesPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [editing, setEditing] = useState(null)
+  // null = not loaded yet, true = audit endpoint (tracking available),
+  // false = public fallback (session expired, no tracking).
+  const [auditLoaded, setAuditLoaded] = useState(null)
 
   useEffect(() => {
     if (!authed) return
     setLoading(true)
     loadList('/api/articles')
-      .then((r) => {
-        setArticles(r)
+      .then(({ items, audit }) => {
+        setArticles(items)
+        setAuditLoaded(audit)
         setError('')
       })
       .catch((err) => setError(`Không tải được dữ liệu: ${err.message}`))
@@ -117,16 +131,22 @@ export default function AdminArticlesPage() {
     persist(next)
   }
 
+  // Soft delete (12/2026): "deleting" only sets deactivated=true — the
+  // article stays in Firestore and in this list (dimmed, restorable).
   async function deleteArticle(id) {
     const item = articles.find((a) => a.id === id)
     if (!item) return
     if (!(await askConfirm({
-      title: 'Xóa bài viết?',
-      message: `"${item.title}" sẽ bị xóa khỏi website.`,
-      confirmLabel: 'Xóa',
+      title: 'Ẩn bài viết?',
+      message: `"${item.title}" sẽ bị ẩn khỏi website (không bị xóa hẳn) và có thể hiện lại sau.`,
+      confirmLabel: 'Ẩn',
       danger: true,
     }))) return
-    persist(articles.filter((a) => a.id !== id))
+    persist(articles.map((a) => (a.id === id ? { ...a, deactivated: true } : a)))
+  }
+
+  async function restoreArticle(id) {
+    persist(articles.map((a) => (a.id === id ? { ...a, deactivated: false } : a)))
   }
 
   if (!authed) return <AdminLogin onAuth={handleAuth} />
@@ -164,18 +184,28 @@ export default function AdminArticlesPage() {
 
             <div className="space-y-3">
               {articles.map((a, i) => (
-                <div key={a.id} className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex gap-4 items-start">
+                <div key={a.id} className={`bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex gap-4 items-start ${a.deactivated ? 'opacity-60' : ''}`}>
                   {a.image && (
                     <img src={a.image} alt={a.title} className="w-20 h-20 object-cover rounded-lg shrink-0" />
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-gray-800 text-sm">{a.title}</p>
+                    <p className="font-bold text-gray-800 text-sm">
+                      {a.title}{" "}
+                      {a.deactivated && (
+                        <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full align-middle">Đã ẩn</span>
+                      )}
+                    </p>
                     <p className="text-xs text-gray-400 mt-1">{a.category} · {a.date} · /tin-tuc/{a.slug}</p>
                     <p className="text-xs text-gray-500 mt-1 line-clamp-2">{a.excerpt}</p>
+                    <AuditLine item={a} auditLoaded={auditLoaded} />
                   </div>
                   <div className="flex flex-col gap-1 shrink-0">
                     <button onClick={() => setEditing({ ...a })} className="text-xs font-bold text-primary border border-primary rounded px-2 py-1 hover:bg-primary-light">Sửa</button>
-                    <button onClick={() => deleteArticle(a.id)} className="text-xs font-bold text-red-600 border border-red-200 rounded px-2 py-1 hover:bg-red-50">Xóa</button>
+                    {a.deactivated ? (
+                      <button onClick={() => restoreArticle(a.id)} className="text-xs font-bold text-green-700 border border-green-200 rounded px-2 py-1 hover:bg-green-50">Hiện lại</button>
+                    ) : (
+                      <button onClick={() => deleteArticle(a.id)} className="text-xs font-bold text-red-600 border border-red-200 rounded px-2 py-1 hover:bg-red-50">Ẩn</button>
+                    )}
                     <div className="flex gap-1">
                       <button onClick={() => persist(moveItem(articles, i, -1))} disabled={i === 0} className="text-xs border rounded px-2 py-1 disabled:opacity-30">↑</button>
                       <button onClick={() => persist(moveItem(articles, i, 1))} disabled={i === articles.length - 1} className="text-xs border rounded px-2 py-1 disabled:opacity-30">↓</button>

@@ -118,6 +118,47 @@ export function slugify(str) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
+// "03/12/2026 10:19" — local time, 24h. Null for missing/invalid input.
+export function fmtAuditTime(iso) {
+  if (!iso) return null
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return null
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+// Audit trail line for admin lists (12/2026): which machine IP created /
+// edited this item, and when. Items created before tracking shipped have
+// no record. auditLoaded: true = audit endpoint data, false = public
+// fallback (session expired — tracking unavailable), null = still loading.
+export function AuditLine({ item, auditLoaded }) {
+  if (auditLoaded === false) {
+    return <div className="text-[11px] text-amber-600 mt-1">Cần đăng nhập lại để xem lịch sử</div>
+  }
+  if (!auditLoaded) return null
+  if (!item?.createdAt && !item?.updatedByIp) {
+    return <div className="text-[11px] text-gray-400 mt-1">Chưa có lịch sử (tạo trước khi bật tracking)</div>
+  }
+  return (
+    <div className="text-[11px] text-gray-400 mt-1 leading-relaxed">
+      {item.createdAt ? (
+        <div>
+          Tạo: {fmtAuditTime(item.createdAt)}
+          {item.createdByIp ? ` • IP ${item.createdByIp}` : ''}
+        </div>
+      ) : (
+        <div>Tạo: — (trước khi bật tracking)</div>
+      )}
+      {item.updatedByIp && item.updatedAt && item.updatedAt !== item.createdAt && (
+        <div>
+          Sửa: {fmtAuditTime(item.updatedAt)}
+          {item.updatedByIp ? ` • IP ${item.updatedByIp}` : ''}
+        </div>
+      )}
+    </div>
+  )
+}
+
 /* ── Login ── */
 export function AdminLogin({ onAuth }) {
   const [pw, setPw] = useState('')

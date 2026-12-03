@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { API, AdminLogin, AdminNav, adminHeaders, adminFetch, ImageUploader, useConfirm } from '../components/AdminShared'
+import { API, AdminLogin, AdminNav, adminHeaders, adminFetch, ImageUploader, useConfirm, fmtAuditTime } from '../components/AdminShared'
 import { SALE_BANNER_THEMES, SALE_BANNER_THEME_KEYS, saleBannerTheme } from '../lib/saleBannerThemes'
 
 const EMPTY = { active: false, image: '', title: '', subtitle: '', ctaText: '', ctaLink: '', theme: 'red' }
@@ -48,6 +48,12 @@ export default function AdminSaleBannerPage() {
         body: JSON.stringify(form),
       })
       ok = res.ok
+      // Refresh the audit timestamps from the stamped response (the
+      // server is authoritative for createdAt/updatedAt).
+      if (ok) {
+        const j = await res.json().catch(() => null)
+        if (j) setForm((f) => ({ ...f, createdAt: j.createdAt ?? f.createdAt, updatedAt: j.updatedAt ?? f.updatedAt }))
+      }
     } catch { /* fall through */ }
     setSaving(false)
     if (ok) showToast('✅ Đã lưu!')
@@ -142,6 +148,15 @@ export default function AdminSaleBannerPage() {
         <p className="text-xs text-gray-400">
           Lưu xong, banner hiện ngay trên trang chủ (tối đa 1 phút do bộ nhớ đệm). Đổi mùa sale mới chỉ cần up ảnh + đổi tiêu đề rồi lưu lại — không cần sửa code.
         </p>
+
+        {/* Audit trail (12/2026): times only — the public GET strips the
+            IPs; the full record (with IPs) is stored server-side. */}
+        {(form.createdAt || form.updatedAt) && (
+          <p className="text-[11px] text-gray-400">
+            {form.createdAt ? `Tạo: ${fmtAuditTime(form.createdAt)}` : 'Tạo: — (trước khi bật tracking)'}
+            {form.updatedAt && form.updatedAt !== form.createdAt ? ` • Sửa: ${fmtAuditTime(form.updatedAt)}` : ''}
+          </p>
+        )}
 
         <div>
           <button type="submit" disabled={saving || loading} className="bg-primary text-white font-bold px-6 py-2.5 rounded-lg hover:bg-primary-dark transition-colors disabled:opacity-60">

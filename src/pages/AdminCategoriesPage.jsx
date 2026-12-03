@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { API, AdminLogin, AdminNav, ImageUploader, slugify, adminHeaders, adminFetch, checkApiHealth, useConfirm } from '../components/AdminShared'
+import { API, AdminLogin, AdminNav, ImageUploader, slugify, adminHeaders, adminFetch, checkApiHealth, useConfirm, AuditLine } from '../components/AdminShared'
 
 const COLOR_PRESETS = [
   { label: 'Đỏ Tết',     value: 'from-red-700 to-red-500' },
@@ -60,7 +60,7 @@ function SortTh({ sortKey, current, dir, onSort, className = '', children }) {
 }
 
 /* ── Category list ── */
-function CategoryList({ categories, loading, onAdd, onEdit, onDelete }) {
+function CategoryList({ categories, loading, onAdd, onEdit, onDelete, onRestore, auditLoaded }) {
   const [sortKey, setSortKey] = useState('label')
   const [sortDir, setSortDir] = useState('asc')
 
@@ -112,22 +112,32 @@ function CategoryList({ categories, loading, onAdd, onEdit, onDelete }) {
             </thead>
             <tbody>
               {sorted.map((c, i) => (
-                <tr key={c.slug} className={`border-b last:border-0 ${i % 2 ? 'bg-gray-50/50' : ''}`}>
+                <tr key={c.slug} className={`border-b last:border-0 ${i % 2 ? 'bg-gray-50/50' : ''} ${c.deactivated ? 'opacity-60' : ''}`}>
                   <td className="px-4 py-3">
                     <img src={c.image || ''} alt="" className="w-12 h-12 object-cover rounded-lg bg-gray-100"
                       onError={e => { e.target.src = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><rect fill='%23f3f4f6' width='48' height='48'/></svg>" }} />
                   </td>
                   <td className="px-4 py-3 text-2xl">{c.icon}</td>
                   <td className="px-4 py-3">
-                    <div className="font-medium text-gray-800">{c.label}</div>
+                    <div className="font-medium text-gray-800">
+                      {c.label}{" "}
+                      {c.deactivated && (
+                        <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full align-middle">Đã ẩn</span>
+                      )}
+                    </div>
                     {c.shortLabel && <div className="text-xs text-gray-400">{c.shortLabel}</div>}
+                    <AuditLine item={c} auditLoaded={auditLoaded} />
                   </td>
                   <td className="px-4 py-3 text-gray-400 text-xs font-mono">{c.slug}</td>
                   <td className="px-4 py-3 text-center text-gray-600">{c.count ?? '—'}</td>
                   <td className="px-4 py-3 text-center">{c.isService ? '✅' : '—'}</td>
                   <td className="px-4 py-3 text-right space-x-3">
                     <button onClick={() => onEdit(c)} className="text-blue-500 hover:underline font-medium">Sửa</button>
-                    <button onClick={() => onDelete(c.slug)} className="text-red-400 hover:underline font-medium">Xóa</button>
+                    {c.deactivated ? (
+                      <button onClick={() => onRestore(c.slug)} className="text-green-600 hover:underline font-medium">Hiện lại</button>
+                    ) : (
+                      <button onClick={() => onDelete(c.slug)} className="text-red-400 hover:underline font-medium">Ẩn</button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -250,7 +260,7 @@ function CategoryForm({ category, onSave, onCancel }) {
 }
 
 /* ── Subcategory list ── */
-function SubcategoryList({ subcategories, categories, loading, onAdd, onEdit, onDelete }) {
+function SubcategoryList({ subcategories, categories, loading, onAdd, onEdit, onDelete, onRestore, auditLoaded }) {
   const [sortKey, setSortKey] = useState('parentSlug')
   const [sortDir, setSortDir] = useState('asc')
 
@@ -306,10 +316,16 @@ function SubcategoryList({ subcategories, categories, loading, onAdd, onEdit, on
               {sorted.map((s, i) => {
                 const parent = categories.find(c => c.slug === s.parentSlug)
                 return (
-                  <tr key={s.slug} className={`border-b last:border-0 ${i % 2 ? 'bg-gray-50/50' : ''}`}>
+                  <tr key={s.slug} className={`border-b last:border-0 ${i % 2 ? 'bg-gray-50/50' : ''} ${s.deactivated ? 'opacity-60' : ''}`}>
                     <td className="px-4 py-3 text-2xl">{s.icon || '🏷️'}</td>
                     <td className="px-4 py-3">
-                      <div className="font-medium text-gray-800">{s.label}</div>
+                      <div className="font-medium text-gray-800">
+                        {s.label}{" "}
+                        {s.deactivated && (
+                          <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full align-middle">Đã ẩn</span>
+                        )}
+                      </div>
+                      <AuditLine item={s} auditLoaded={auditLoaded} />
                     </td>
                     <td className="px-4 py-3 text-gray-400 text-xs font-mono">{s.slug}</td>
                     <td className="px-4 py-3 text-gray-600 text-xs">
@@ -318,7 +334,11 @@ function SubcategoryList({ subcategories, categories, loading, onAdd, onEdit, on
                     <td className="px-4 py-3 text-center text-gray-500">{s.order ?? '—'}</td>
                     <td className="px-4 py-3 text-right space-x-3">
                       <button onClick={() => onEdit(s)} className="text-blue-500 hover:underline font-medium">Sửa</button>
-                      <button onClick={() => onDelete(s.slug)} className="text-red-400 hover:underline font-medium">Xóa</button>
+                      {s.deactivated ? (
+                        <button onClick={() => onRestore(s.slug)} className="text-green-600 hover:underline font-medium">Hiện lại</button>
+                      ) : (
+                        <button onClick={() => onDelete(s.slug)} className="text-red-400 hover:underline font-medium">Ẩn</button>
+                      )}
                     </td>
                   </tr>
                 )
@@ -441,16 +461,29 @@ export default function AdminCategoriesPage() {
   }, [editing, editingSub])
   const [loading,       setLoading]       = useState(false)
 
+  // null = not loaded yet, true = audit endpoint (tracking available),
+  // false = public fallback (session expired, no tracking).
+  const [auditLoaded, setAuditLoaded] = useState(null)
+
   useEffect(() => { if (authed) load() }, [authed])
 
   async function load() {
     setLoading(true)
     try {
       await checkApiHealth()
-      const [catRes, subRes] = await Promise.all([
-        adminFetch(`${API}/api/categories`, { headers: adminHeaders() }),
-        adminFetch(`${API}/api/subcategories`, { headers: adminHeaders() }),
+      // Prefer the audit endpoints (items WITH created/updated IP + time,
+      // including deactivated ones); fall back to the public lists when
+      // the admin session expired, so the list still loads.
+      const fetchAuditOrPublic = async (path) => {
+        const auditRes = await adminFetch(`${API}/api/admin/audit${path}`, { headers: adminHeaders() })
+        if (auditRes.status === 401) return { res: await adminFetch(`${API}${path}`, { headers: adminHeaders() }), audit: false }
+        return { res: auditRes, audit: true }
+      }
+      const [{ res: catRes, audit: catAudit }, { res: subRes, audit: subAudit }] = await Promise.all([
+        fetchAuditOrPublic('/api/categories'),
+        fetchAuditOrPublic('/api/subcategories'),
       ])
+      setAuditLoaded(catAudit && subAudit)
       if (!catRes.ok) throw new Error(`HTTP ${catRes.status}`)
       setCategories(await catRes.json())
       if (subRes.ok) setSubcategories(await subRes.json())
@@ -485,15 +518,21 @@ export default function AdminCategoriesPage() {
     return persistCats(updated)
   }
 
+  // Soft delete (12/2026): "deleting" only sets deactivated=true — the
+  // item stays in Firestore and in this list (dimmed, restorable).
   async function handleDeleteCat(slug) {
     const c = categories.find(c => c.slug === slug)
     if (!(await askConfirm({
-      title: 'Xóa danh mục?',
-      message: `"${c?.label}" sẽ bị xóa.\nCác sản phẩm trong danh mục này sẽ không bị xóa.`,
-      confirmLabel: 'Xóa',
+      title: 'Ẩn danh mục?',
+      message: `"${c?.label}" sẽ bị ẩn khỏi website (không bị xóa hẳn) và có thể hiện lại sau.\nCác sản phẩm trong danh mục này sẽ không bị ẩn theo.`,
+      confirmLabel: 'Ẩn',
       danger: true,
     }))) return
-    await persistCats(categories.filter(c => c.slug !== slug))
+    await persistCats(categories.map(c => c.slug === slug ? { ...c, deactivated: true } : c))
+  }
+
+  async function handleRestoreCat(slug) {
+    await persistCats(categories.map(c => c.slug === slug ? { ...c, deactivated: false } : c))
   }
 
   /* ─ Subcategory CRUD ─ */
@@ -530,17 +569,32 @@ export default function AdminCategoriesPage() {
   async function handleDeleteSub(slug) {
     const s = subcategories.find(s => s.slug === slug)
     if (!(await askConfirm({
-      title: 'Xóa thương hiệu?',
-      message: `"${s?.label}" sẽ bị xóa khỏi website.`,
-      confirmLabel: 'Xóa',
+      title: 'Ẩn thương hiệu?',
+      message: `"${s?.label}" sẽ bị ẩn khỏi website (không bị xóa hẳn) và có thể hiện lại sau.`,
+      confirmLabel: 'Ẩn',
       danger: true,
     }))) return
     const res = await adminFetch(`${API}/api/subcategories/${slug}`, {
       method: 'DELETE',
       headers: adminHeaders(),
     })
-    if (res.ok) setSubcategories(prev => prev.filter(s => s.slug !== slug))
-    else alert('Xóa thất bại – kiểm tra server')
+    // DELETE is a soft delete server-side (sets deactivated=true).
+    if (res.ok) setSubcategories(prev => prev.map(s => s.slug === slug ? { ...s, deactivated: true } : s))
+    else alert('Ẩn thất bại – kiểm tra server')
+  }
+
+  async function handleRestoreSub(slug) {
+    const s = subcategories.find(s => s.slug === slug)
+    if (!s) return
+    const res = await adminFetch(`${API}/api/subcategories/${slug}`, {
+      method: 'PUT',
+      headers: adminHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ ...s, deactivated: false }),
+    })
+    if (res.ok) {
+      const saved = await res.json()
+      setSubcategories(prev => prev.map(x => x.slug === slug ? saved : x))
+    } else alert('Hiện lại thất bại – kiểm tra server')
   }
 
   function handleAuth() { sessionStorage.setItem('qmg_admin', '1'); setAuthed(true) }
@@ -582,6 +636,8 @@ export default function AdminCategoriesPage() {
           onAdd={() => setEditing({ ...EMPTY_CAT })}
           onEdit={c => setEditing({ ...c })}
           onDelete={handleDeleteCat}
+          onRestore={handleRestoreCat}
+          auditLoaded={auditLoaded}
         />
       ) : (
         <SubcategoryList
@@ -589,6 +645,8 @@ export default function AdminCategoriesPage() {
           onAdd={() => setEditingSub({ ...EMPTY_SUB })}
           onEdit={s => setEditingSub({ ...s })}
           onDelete={handleDeleteSub}
+          onRestore={handleRestoreSub}
+          auditLoaded={auditLoaded}
         />
       )}
     </div>

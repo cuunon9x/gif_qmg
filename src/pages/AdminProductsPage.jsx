@@ -10,6 +10,7 @@ import {
   adminFetch,
   useConfirm,
   checkApiHealth,
+  AuditLine,
 } from "../components/AdminShared";
 import { displayPrice, formatVND } from "../lib/price";
 import { SHARED_SPEC_FIELDS, VARIANT_SPEC_FIELDS, cleanSpecValues, getSpecFields } from "../lib/compareSpecs";
@@ -183,15 +184,6 @@ function fromProductForm(f) {
 }
 
 /* ── Product list ── */
-// "03/12/2026 10:19" — local time, 24h. Null for missing/invalid input.
-function fmtAuditTime(iso) {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
 function ProductList({
   products,
   total,
@@ -213,6 +205,7 @@ visibleCount,
   onAdd,
   onEdit,
   onDelete,
+  onRestore,
 }) {
   // Filter tabs: parent categories only (6 tabs max)
   const parentCats = categories.filter((c) => !c.isService);
@@ -324,7 +317,7 @@ visibleCount,
                   {items.map((p, i) => (
                 <tr
                   key={p.id}
-                  className={`border-b last:border-0 ${i % 2 ? "bg-gray-50/50" : ""}`}
+                  className={`border-b last:border-0 ${i % 2 ? "bg-gray-50/50" : ""} ${p.deactivated ? "opacity-60" : ""}`}
                 >
                   <td className="px-4 py-3">
                     <img
@@ -338,43 +331,20 @@ visibleCount,
                     />
                   </td>
                   <td className="px-4 py-3">
-                    <div className="font-medium text-gray-800">{p.name}</div>
+                    <div className="font-medium text-gray-800">
+                      {p.name}{" "}
+                      {p.deactivated && (
+                        <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full align-middle">
+                          Đã ẩn
+                        </span>
+                      )}
+                    </div>
                     {p.badge && (
                       <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
                         {p.badge}
                       </span>
                     )}
-                    {/* Audit trail (12/2026): which machine IP created /
-                        edited this product, and when. Products created
-                        before tracking shipped have no record. */}
-                    {auditLoaded === false ? (
-                      <div className="text-[11px] text-amber-600 mt-1">
-                        Cần đăng nhập lại để xem lịch sử
-                      </div>
-                    ) : auditLoaded ? (
-                      <div className="text-[11px] text-gray-400 mt-1 leading-relaxed">
-                        {p.createdAt || p.updatedByIp ? (
-                          <>
-                            {p.createdAt ? (
-                              <div>
-                                Tạo: {fmtAuditTime(p.createdAt)}
-                                {p.createdByIp ? ` • IP ${p.createdByIp}` : ""}
-                              </div>
-                            ) : (
-                              <div>Tạo: — (trước khi bật tracking)</div>
-                            )}
-                            {p.updatedByIp && p.updatedAt && p.updatedAt !== p.createdAt && (
-                              <div>
-                                Sửa: {fmtAuditTime(p.updatedAt)}
-                                {p.updatedByIp ? ` • IP ${p.updatedByIp}` : ""}
-                              </div>
-                            )}
-                          </>
-                        ) : (
-                          <div>Chưa có lịch sử (tạo trước khi bật tracking)</div>
-                        )}
-                      </div>
-                    ) : null}
+                    <AuditLine item={p} auditLoaded={auditLoaded} />
                   </td>
                   <td className="px-4 py-3 text-gray-500 text-xs">
                     {catLabel(p)}
@@ -392,12 +362,21 @@ visibleCount,
                     >
                       Sửa
                     </button>
-                    <button
-                      onClick={() => onDelete(p.id)}
-                      className="text-red-400 hover:underline font-medium"
-                    >
-                      Xóa
-                    </button>
+                    {p.deactivated ? (
+                      <button
+                        onClick={() => onRestore(p.id)}
+                        className="text-green-600 hover:underline font-medium"
+                      >
+                        Hiện lại
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => onDelete(p.id)}
+                        className="text-red-400 hover:underline font-medium"
+                      >
+                        Ẩn
+                      </button>
+                    )}
                   </td>
                 </tr>
                   ))}
@@ -862,7 +841,7 @@ export default function AdminProductsPage() {
     // Prefer the audit endpoint (products WITH created/updated IP + time);
     // fall back to the public list when the admin session expired, so the
     // list still loads (just without tracking info).
-    let res = await adminFetch(`${API}/api/admin/products-audit`, {
+    let res = await adminFetch(`${API}/api/admin/audit/products`, {
       headers: adminHeaders(),
     });
     if (res.status === 401) {
@@ -1004,32 +983,49 @@ export default function AdminProductsPage() {
     return false;
   }
 
-  async function handleDelete(id) {
+  // Soft delete (12/2026): "deleting" a product only sets deactivated=true
+  // — it stays in Firestore and in this list (dimmed, restorable) and is
+  // hidden from the shop. The backend PUT is an upsert, so nothing is ever
+  // hard-deleted anymore.
+  async function setDeactivated(id, value) {
     let fullList = [];
     try {
       fullList = await fetchAllProductsRaw();
     } catch {
-      alert("Không tải được danh sách sản phẩm hiện tại để xóa.");
-      return;
+      alert("Không tải được danh sách sản phẩm hiện tại.");
+      return false;
     }
-    const p = fullList.find((pr) => pr.id === id);
-    if (
-      !(await askConfirm({
-        title: "Xóa sản phẩm?",
-        message: `"${p?.name}" sẽ bị xóa khỏi website.`,
-        confirmLabel: "Xóa",
-        danger: true,
-      }))
-    )
-      return;
-    const updated = fullList.filter((pr) => pr.id !== id);
+    const updated = fullList.map((pr) =>
+      pr.id === id ? { ...pr, deactivated: value } : pr,
+    );
     const res = await adminFetch(`${API}/api/products`, {
       method: "PUT",
       headers: adminHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify(updated),
     });
-    if (res.ok) await loadProducts();
-    else alert("Xóa thất bại – kiểm tra server");
+    if (res.ok) {
+      await loadProducts();
+      return true;
+    }
+    return false;
+  }
+
+  async function handleDelete(id) {
+    const p = products.find((pr) => pr.id === id);
+    if (
+      !(await askConfirm({
+        title: "Ẩn sản phẩm?",
+        message: `"${p?.name}" sẽ bị ẩn khỏi website (không bị xóa hẳn) và có thể hiện lại sau.`,
+        confirmLabel: "Ẩn",
+        danger: true,
+      }))
+    )
+      return;
+    if (!(await setDeactivated(id, true))) alert("Ẩn thất bại – kiểm tra server");
+  }
+
+  async function handleRestore(id) {
+    if (!(await setDeactivated(id, false))) alert("Hiện lại thất bại – kiểm tra server");
   }
 
   function handleAuth() {
@@ -1081,6 +1077,7 @@ export default function AdminProductsPage() {
         onAdd={() => setEditing({ ...EMPTY_PRODUCT })}
         onEdit={(p) => setEditing({ ...p })}
         onDelete={handleDelete}
+        onRestore={handleRestore}
       />
     </div>
   );
