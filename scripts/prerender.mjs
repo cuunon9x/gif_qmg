@@ -9,6 +9,13 @@
 //
 // The API may sleep on Render Free, so fetching retries several times.
 // Writes dist/<route>/index.html for every route and dist/sitemap.xml.
+//
+// NOTE: the static pages are a snapshot of the catalog AT BUILD TIME.
+// When staff add / remove / split products in admin, the new product URLs
+// have no static page until the next deploy — they fall back to the SPA
+// redirect and return HTTP 404 (bad for Google). So after a big catalog
+// change, push any commit to main to redeploy and regenerate the pages
+// (2026-12-05: catalog grew 67 -> 124 products, 65 without a static page).
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
