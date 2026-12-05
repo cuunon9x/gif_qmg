@@ -15,7 +15,9 @@
 // have no static page until the next deploy — they fall back to the SPA
 // redirect and return HTTP 404 (bad for Google). So after a big catalog
 // change, push any commit to main to redeploy and regenerate the pages
-// (2026-12-05: catalog grew 67 -> 124 products, 65 without a static page).
+// (2026-12-05: catalog grew 67 -> 124 products, then 124 -> 137
+// overnight — redeployed twice the same day to keep the static pages
+// fresh; 13 new products had no static page before the second redeploy).
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
