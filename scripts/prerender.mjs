@@ -59,7 +59,12 @@ async function loadCatalog() {
     console.log(`Using fixture catalog: ${fixturePath}`)
     return JSON.parse(fs.readFileSync(path.resolve(ROOT, fixturePath), 'utf8'))
   }
-  const apiUrl = (process.env.VITE_API_URL || 'https://api.dienmayqmg.com').replace(
+  // Build-time catalog fetch bypasses Cloudflare on purpose: Bot Fight Mode
+  // blocks the GitHub Actions runner (datacenter IP, non-browser fetch)
+  // with 403, so the prerender fetches the backend directly. Runtime
+  // traffic is unaffected — the live site still calls api.dienmayqmg.com
+  // (VITE_API_URL) through Cloudflare. Override with PRERENDER_API_URL.
+  const apiUrl = (process.env.PRERENDER_API_URL || 'https://admin-qmg-781411027770.asia-southeast1.run.app').replace(
     /\/$/,
     '',
   )
