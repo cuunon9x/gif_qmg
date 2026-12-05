@@ -16,6 +16,7 @@ export default function Navbar({ onCartOpen }) {
   const { totalQty } = useCart()
   const { categories, subcategories } = useCatalog()
   const megaRef = useRef(null)
+  const megaCloseTimer = useRef(null)
 
   // Build nav: parent product cats + service cat + static links
   const productCats = useMemo(
@@ -23,6 +24,19 @@ export default function Navbar({ onCartOpen }) {
     [categories],
   )
   const serviceCat = useMemo(() => categories.find((c) => c.isService), [categories])
+
+  // Đóng menu trễ 150ms sau khi chuột rời khỏi: cho phép di chuột chậm
+  // hoặc chéo từ nút xuống panel mà không bị tắt menu giữa chừng. Vào
+  // lại trong 150ms thì hủy lệnh đóng.
+  const openMega = () => {
+    if (megaCloseTimer.current) { clearTimeout(megaCloseTimer.current); megaCloseTimer.current = null }
+    setMegaOpen(true)
+    setHoveredCat(productCats[0]?.slug ?? null)
+  }
+  const scheduleMegaClose = () => {
+    if (megaCloseTimer.current) clearTimeout(megaCloseTimer.current)
+    megaCloseTimer.current = setTimeout(() => setMegaOpen(false), 150)
+  }
 
   const staticLinks = [
     { label: 'Giới Thiệu', to: '/gioi-thieu' },
@@ -53,6 +67,8 @@ export default function Navbar({ onCartOpen }) {
     document.addEventListener('mousedown', handleClick)
     return () => document.removeEventListener('mousedown', handleClick)
   }, [])
+
+  useEffect(() => () => { if (megaCloseTimer.current) clearTimeout(megaCloseTimer.current) }, [])
 
   function subsFor(parentSlug) {
     return subcategories.filter((s) => s.parentSlug === parentSlug)
@@ -91,8 +107,8 @@ export default function Navbar({ onCartOpen }) {
           <div
             ref={megaRef}
             className="relative"
-            onMouseEnter={() => { setMegaOpen(true); setHoveredCat(productCats[0]?.slug ?? null) }}
-            onMouseLeave={() => setMegaOpen(false)}
+            onMouseEnter={openMega}
+            onMouseLeave={scheduleMegaClose}
           >
             <button
               type="button"
@@ -109,7 +125,7 @@ export default function Navbar({ onCartOpen }) {
             </button>
 
             {megaOpen && (
-              <div className="absolute top-full left-0 mt-1 flex bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden min-w-[480px]">
+              <div className="absolute top-full left-0 pt-1 flex bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden min-w-[480px]">
                 {/* Left: parent categories list */}
                 <div className="w-52 bg-gray-50 border-r border-gray-100 py-2 flex-shrink-0">
                   {productCats.map((cat) => (
