@@ -18,6 +18,8 @@
 // (2026-12-05: catalog grew 67 -> 124 products, then 124 -> 137
 // overnight — redeployed twice the same day to keep the static pages
 // fresh; 13 new products had no static page before the second redeploy).
+// (2026-12-05: 4 Sanyo slugs changed so/si -> so-si so the product
+// route matches — redeploy to prerender the 4 new URLs).
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
