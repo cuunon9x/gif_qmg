@@ -20,6 +20,8 @@
 // fresh; 13 new products had no static page before the second redeploy).
 // (2026-12-05: 4 Sanyo slugs changed so/si -> so-si so the product
 // route matches — redeploy to prerender the 4 new URLs).
+// (2026-12-07: catalog grew 164 -> 168 products (2 Electrolux, 2 Samsung)
+// — redeploy to prerender the 4 new product pages and update the sitemap).
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
