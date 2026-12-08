@@ -55,7 +55,7 @@ function handleAdd(e) {
   return (
     <div className={`card-shimmer group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg border border-gray-100 hover:-translate-y-1 transition-all duration-300 ${className}`}>
       {/* Image */}
-      <Link to={`/san-pham/${slug}`} className="block relative overflow-hidden aspect-[4/3] bg-gray-50">
+      <Link to={`/san-pham/${slug}`} className="block relative overflow-hidden aspect-[5/4] bg-gray-50">
         <img
           src={primaryImage}
           alt={name}
@@ -84,13 +84,13 @@ function handleAdd(e) {
       </Link>
 
       {/* Info */}
-      <div className="p-2 sm:p-3">
+      <div className="p-3 sm:p-4">
         <Link to={`/san-pham/${slug}`}>
-          <h3 className="font-semibold text-gray-800 text-xs sm:text-[13px] leading-snug mb-1 hover:text-primary transition-colors line-clamp-2">
+          <h3 className="font-semibold text-gray-800 text-[13px] sm:text-sm leading-snug mb-1 hover:text-primary transition-colors line-clamp-2">
             {name}
           </h3>
         </Link>
-        <p className="text-primary font-bold text-sm sm:text-[15px] mb-1">{shownPrice}</p>
+        <p className="text-primary font-bold text-[15px] sm:text-base mb-1">{shownPrice}</p>
       {discount > 0 && (
         <p className="text-xs mb-1 sm:mb-1.5">
           <span className="text-gray-400 line-through mr-1">{formatVND(effectiveOriginalPriceNum)}</span>
@@ -115,14 +115,14 @@ function handleAdd(e) {
         {hasVariants ? (
           <Link
             to={`/san-pham/${slug}`}
-            className="block w-full text-center text-xs font-bold py-1 sm:py-1.5 rounded-full transition-all bg-primary text-white hover:bg-primary-dark"
+            className="block w-full text-center text-xs font-bold py-1.5 sm:py-2 rounded-full transition-all bg-primary text-white hover:bg-primary-dark"
           >
             Xem chi tiết
           </Link>
         ) : (
           <button
             onClick={handleAdd}
-            className={`w-full text-center text-xs font-bold py-1 sm:py-1.5 rounded-full transition-all ${
+            className={`w-full text-center text-xs font-bold py-1.5 sm:py-2 rounded-full transition-all ${
               added
                 ? 'bg-green-500 text-white'
                 : 'bg-primary text-white hover:bg-primary-dark'
@@ -134,7 +134,7 @@ function handleAdd(e) {
         <button
           type="button"
           onClick={() => toggle(product, defaultCompareVariantId(product))}
-          className={`mt-1.5 w-full text-center text-xs font-bold py-1 sm:py-1.5 rounded-full transition-all border ${
+          className={`mt-1.5 w-full text-center text-xs font-bold py-1.5 sm:py-2 rounded-full transition-all border ${
             inCompare
               ? 'bg-green-50 text-green-700 border-green-300'
               : 'bg-white text-primary border-primary/40 hover:bg-primary-light'
