@@ -43,17 +43,18 @@ export default function RoomAreaGuide() {
   }, [products, subcategories])
 
   return (
-    <section
-      className="relative py-10 overflow-hidden"
-      style={{
-        backgroundImage: "url('https://res.cloudinary.com/dflar7nvn/image/upload/v1785741825/qmg/products/ootquimzm1ch1owjcekx.png')",
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
-    >
-      {/* Light overlay so the banner photo stays visible as a backdrop
-          while the heading and cards stay readable. */}
-      <div className="absolute inset-0 bg-white/75" aria-hidden="true" />
+    <section className="relative py-10 overflow-hidden">
+      {/* Blurred banner photo as backdrop: the strong blur dissolves the
+          banner's own headline text into soft colour washes so it no
+          longer competes with this section's heading and cards.
+          scale-110 hides the transparent edge the blur filter creates. */}
+      <img
+        src="https://res.cloudinary.com/dflar7nvn/image/upload/v1785741825/qmg/products/ootquimzm1ch1owjcekx.png"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-cover blur-xl scale-110"
+      />
+      <div className="absolute inset-0 bg-white/60" aria-hidden="true" />
       <div className="relative max-w-7xl mx-auto px-4">
         <div ref={headRef} className={`text-center mb-8 fade-up ${headIn ? 'in-view' : ''}`}>
           <span className="text-primary font-semibold text-xs uppercase tracking-widest">Chọn theo diện tích</span>
