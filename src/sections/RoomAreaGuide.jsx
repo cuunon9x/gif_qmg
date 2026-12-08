@@ -43,8 +43,18 @@ export default function RoomAreaGuide() {
   }, [products, subcategories])
 
   return (
-    <section className="py-10 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4">
+    <section
+      className="relative py-10 overflow-hidden"
+      style={{
+        backgroundImage: "url('https://res.cloudinary.com/dflar7nvn/image/upload/v1785741825/qmg/products/ootquimzm1ch1owjcekx.png')",
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
+    >
+      {/* Light overlay so the banner photo stays visible as a backdrop
+          while the heading and cards stay readable. */}
+      <div className="absolute inset-0 bg-white/75" aria-hidden="true" />
+      <div className="relative max-w-7xl mx-auto px-4">
         <div ref={headRef} className={`text-center mb-8 fade-up ${headIn ? 'in-view' : ''}`}>
           <span className="text-primary font-semibold text-xs uppercase tracking-widest">Chọn theo diện tích</span>
           <h2 className="text-2xl md:text-3xl font-bold mt-1 text-gray-800">Chọn máy lạnh theo diện tích phòng</h2>
