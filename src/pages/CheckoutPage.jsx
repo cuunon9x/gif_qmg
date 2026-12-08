@@ -69,13 +69,13 @@ export default function CheckoutPage() {
     return (
       <main className="pt-20 min-h-screen flex items-center justify-center px-4">
         <div className="text-center max-w-md">
-          <div className="text-7xl mb-5">🎁</div>
+          <div className="text-7xl mb-5">✅</div>
           <h1 className="text-2xl font-extrabold text-gray-800 mb-3">Đặt hàng thành công!</h1>
           <p className="text-gray-500 text-sm leading-relaxed mb-2">
             Xin chào Quý khách 👋 QMG đã nhận được thông tin của bạn.
           </p>
           <p className="text-gray-500 text-sm leading-relaxed mb-6">
-            Đội ngũ tư vấn sẽ liên hệ trong 5–15 phút để gửi báo giá và hỗ trợ chi tiết. Cảm ơn bạn đã quan tâm đến QMG!
+            Đội ngũ tư vấn sẽ liên hệ trong 5–15 phút để xác nhận đơn hàng, tư vấn lắp đặt và giao hàng. Cảm ơn bạn đã quan tâm đến QMG!
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link to="/"
@@ -176,9 +176,9 @@ export default function CheckoutPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Yêu cầu thiết kế / Ghi chú</label>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Ghi chú / Yêu cầu lắp đặt</label>
                   <textarea name="note" rows={3} value={form.note} onChange={handleChange}
-                    placeholder="Logo thương hiệu, màu hộp, thời gian cần giao, yêu cầu đặc biệt..."
+                    placeholder="Ví dụ: lắp tại phòng ngủ tầng 2, muốn lắp vào cuối tuần, cần thêm ống đồng..."
                     className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-none" />
                 </div>
 
@@ -193,7 +193,7 @@ export default function CheckoutPage() {
                     {loading ? 'Đang gửi đơn...' : 'Xác nhận đặt hàng'}
                   </button>
                   <p className="text-xs text-gray-400 text-center mt-2">
-                    Nhân viên sẽ gọi xác nhận và báo giá chi tiết trong 5–15 phút (giờ làm việc 7h30–17h).
+                    Nhân viên sẽ gọi xác nhận đơn hàng và tư vấn lắp đặt trong 5–15 phút (giờ làm việc 7h30–17h).
                   </p>
                 </div>
               </form>

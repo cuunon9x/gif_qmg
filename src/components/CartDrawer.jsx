@@ -167,7 +167,7 @@ export default function CartDrawer({ open, onClose }) {
               </span>
             </div>
             <p className="text-xs text-gray-400 mb-4 text-center">
-              * Giá chưa bao gồm phí thiết kế & vận chuyển. Sẽ xác nhận khi thanh toán.
+              * Giá chưa bao gồm phí lắp đặt, vật tư & vận chuyển. Sẽ xác nhận khi thanh toán.
             </p>
             <Link
               to="/checkout"

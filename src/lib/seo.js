@@ -49,9 +49,9 @@ const STATIC_ROUTES = {
       'Dịch vụ thi công lắp đặt, bảo trì, vệ sinh máy lạnh và hệ thống HVAC toàn diện cho nhà ở, văn phòng và công trình.',
   },
   '/checkout': {
-    title: 'Nhận Báo Giá | QMG HVAC',
+    title: 'Xác nhận đơn hàng | QMG HVAC',
     description:
-      'Gửi yêu cầu nhận báo giá miễn phí tư vấn và lắp đặt hệ thống điện lạnh HVAC.',
+      'Xác nhận đơn hàng máy lạnh, tư vấn lắp đặt và giao hàng tận nơi bởi QMG HVAC.'
   },
   '/so-sanh': {
     title: 'So Sánh Máy Lạnh | QMG HVAC',
