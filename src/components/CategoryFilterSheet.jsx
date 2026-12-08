@@ -19,6 +19,8 @@ export default function CategoryFilterSheet({
   clearAll,
   hpOptions,
   showInverter,
+  areaOptions,
+  showArea,
   resultCount,
 }) {
   const [visible, setVisible] = useState(false)
@@ -105,6 +107,8 @@ export default function CategoryFilterSheet({
             update={update}
             hpOptions={hpOptions}
             showInverter={showInverter}
+            areaOptions={areaOptions}
+            showArea={showArea}
             idPrefix="m"
           />
         </div>

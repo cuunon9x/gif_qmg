@@ -118,6 +118,7 @@ const SECTIONS = [
         {[
           'Áp dụng theo chính sách đổi trả & bảo hành của Điện Lạnh QMG HVAC.',
           'QMG hỗ trợ xử lý nhanh chóng trong các trường hợp lỗi từ nhà sản xuất hoặc sai đơn hàng.',
+          'Đổi trả chỉ cần số điện thoại đã dùng khi mua hàng — không cần hóa đơn hay phiếu mua hàng.',
         ].map((t, i) => (
           <li key={i} className="flex items-start gap-2"><span className="text-primary mt-0.5">✓</span>{t}</li>
         ))}

@@ -35,11 +35,17 @@ export default function ProductCard({ product, className = '' }) {
   const saleTotal = saleVariant ? (Number(saleVariant.saleTotal) || 0) : (Number(product?.saleTotal) || 0)
   const saleClaimed = Math.min(saleVariant ? (Number(saleVariant.saleClaimed) || 0) : (Number(product?.saleClaimed) || 0), saleTotal)
 
-  // Spec chips overlaid on the card image: variant sizes (up to 2) + Inverter.
+  // Spec chips overlaid on the card image (up to 3, visible on mobile too):
+  // the first variant's label (the HP label for air conditioners), its
+  // room area from structuredSpecs, and "Inverter" when the name says so.
+  // Only chips with real values are shown; the overlay adds no card height.
   const specChips = (() => {
     const chips = []
     const variants = Array.isArray(product?.variants) ? product.variants : []
-    variants.slice(0, 2).forEach((v) => { if (v?.label) chips.push(v.label) })
+    const first = variants[0]
+    if (first?.label) chips.push(first.label)
+    const roomArea = String(first?.structuredSpecs?.roomArea || '').trim()
+    if (roomArea) chips.push(roomArea)
     if (/inverter/i.test(product?.name || '') && !chips.includes('Inverter')) chips.push('Inverter')
     return chips.slice(0, 3)
   })()
@@ -73,7 +79,7 @@ function handleAdd(e) {
           </span>
         )}
         {specChips.length > 0 && (
-          <span className="absolute bottom-2 left-2 hidden sm:flex flex-wrap gap-1.5">
+          <span className="absolute bottom-2 left-2 flex flex-wrap gap-1 sm:gap-1.5">
             {specChips.map((c) => (
               <span key={c} className="bg-white/90 text-gray-700 text-[10px] font-bold px-2 py-0.5 rounded-full shadow">
                 {c}

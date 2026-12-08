@@ -49,6 +49,59 @@ export function matchesHp(product, hpId) {
   })
 }
 
+/**
+ * Room-area buckets for air conditioners (may-lanh only). Boundaries match
+ * the buying guide on the category page (Dưới 15m² → 1HP, 15–20m² → 1.5HP,
+ * 20–30m² → 2HP, trên 30m² → 2.5HP).
+ * NOTE: there is no CSPF data in the specs — structuredSpecs has no CSPF
+ * field, so no CSPF filter is offered.
+ * Staff enter roomArea as free text ("Dưới 15m²", "15–20m²", "12–18m²",
+ * "30–40 m²", "40–60m²", "5–20m²", …), so each raw value is parsed to a
+ * representative number — midpoint of a range, half of a "Dưới X" ceiling,
+ * the number itself for a single value — and bucketed from that.
+ */
+export const AREA_BUCKETS = [
+  { id: 'under15', label: 'Dưới 15m²', min: 0, max: 15 },
+  { id: '15to20', label: '15–20m²', min: 15, max: 20 },
+  { id: '20to30', label: '20–30m²', min: 20, max: 30 },
+  { id: 'over30', label: 'Trên 30m²', min: 30, max: Infinity },
+]
+
+export function bucketOfArea(raw) {
+  const s = String(raw || '')
+    .toLowerCase()
+    .replace(/[–—]/g, '-')
+    .replace(/m²|m2/g, 'm')
+  const nums = (s.match(/\d+(?:[.,]\d+)?/g) || []).map((n) => parseFloat(n.replace(',', '.')))
+  if (!nums.length) return null
+  let rep
+  if (/dưới|duoi|</.test(s)) rep = nums[0] / 2 // "Dưới X" covers 0–X
+  else if (nums.length >= 2) rep = (nums[0] + nums[1]) / 2
+  else rep = nums[0]
+  if (rep < 15) return 'under15'
+  if (rep <= 20) return '15to20'
+  if (rep <= 30) return '20to30'
+  return 'over30'
+}
+
+/** Area buckets actually present in a product list, in bucket order. */
+export function areaOptions(products) {
+  const seen = new Set()
+  for (const p of products || []) {
+    for (const v of p?.variants || []) {
+      const b = bucketOfArea(v?.structuredSpecs?.roomArea)
+      if (b) seen.add(b)
+    }
+  }
+  return AREA_BUCKETS.filter((b) => seen.has(b.id))
+}
+
+export function matchesArea(product, areaId) {
+  return (product?.variants || []).some(
+    (v) => bucketOfArea(v?.structuredSpecs?.roomArea) === areaId,
+  )
+}
+
 /** Same detection as ProductCard's "Inverter" spec chip: the name says so. */
 export function hasInverter(product) {
   return /inverter/i.test(product?.name || '')
@@ -72,12 +125,16 @@ export function applySort(list, sort) {
   return list
 }
 
-export function filterProducts(list, { brand, band, hp, inverter }) {
+export function filterProducts(list, { brand, band, hp, inverter, area, min, max }) {
   return (list || []).filter((p) => {
     if (brand && brand !== 'all' && p.category !== brand) return false
     if (band && band !== 'all' && bandOf(minPriceNum(p)) !== band) return false
     if (hp && hp !== 'all' && !matchesHp(p, hp)) return false
     if (inverter && !hasInverter(p)) return false
+    if (area && area !== 'all' && !matchesArea(p, area)) return false
+    const price = minPriceNum(p)
+    if (min != null && price < min) return false
+    if (max != null && price > max) return false
     return true
   })
 }

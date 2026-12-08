@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useCatalog } from '../context/CatalogContext'
 import ProductCard from '../components/ProductCard'
 import { matchProducts, minPriceNum, saleInfo, brandOf } from '../lib/search'
+import { hasInverter, hpOptions, matchesHp } from '../lib/categoryFilters'
 
 const PAGE_SIZE = 20
 
@@ -41,6 +42,8 @@ export default function SearchPage() {
   const { products, categories, subcategories, loading } = useCatalog()
   const [brand, setBrand] = useState('all')
   const [band, setBand] = useState('all')
+  const [hp, setHp] = useState('all')
+  const [inverterOnly, setInverterOnly] = useState(false)
   const [sort, setSort] = useState('featured')
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
@@ -48,6 +51,8 @@ export default function SearchPage() {
   useEffect(() => {
     setBrand('all')
     setBand('all')
+    setHp('all')
+    setInverterOnly(false)
     setVisibleCount(PAGE_SIZE)
   }, [q])
 
@@ -65,10 +70,16 @@ export default function SearchPage() {
     return [...map.entries()].map(([slug, label]) => ({ slug, label }))
   }, [results, subcategories])
 
+  // HP + Inverter filters, same helpers as the category pages.
+  const hpOpts = useMemo(() => hpOptions(results), [results])
+  const showInverter = useMemo(() => results.some(hasInverter), [results])
+
   const filtered = useMemo(() => {
     const list = results.filter((p) => {
       if (brand !== 'all' && p.category !== brand) return false
       if (band !== 'all' && bandOf(minPriceNum(p)) !== band) return false
+      if (hp !== 'all' && !matchesHp(p, hp)) return false
+      if (inverterOnly && !hasInverter(p)) return false
       return true
     })
     if (sort === 'newest') return [...list].sort((a, b) => tsOf(b) - tsOf(a) || (Number(b.id) || 0) - (Number(a.id) || 0))
@@ -77,10 +88,10 @@ export default function SearchPage() {
     if (sort === 'priceDesc') return [...list].sort((a, b) => minPriceNum(b) - minPriceNum(a))
     if (sort === 'discount') return [...list].sort((a, b) => saleInfo(b).discount - saleInfo(a).discount)
     return list
-  }, [results, brand, band, sort])
+  }, [results, brand, band, hp, inverterOnly, sort])
 
   const visible = filtered.slice(0, visibleCount)
-  const hasActiveFilter = brand !== 'all' || band !== 'all'
+  const hasActiveFilter = brand !== 'all' || band !== 'all' || hp !== 'all' || inverterOnly
 
   return (
     <div className="max-w-7xl mx-auto px-4 pt-28 pb-16">
@@ -121,10 +132,42 @@ export default function SearchPage() {
             {b.label}
           </button>
         ))}
+        {hpOpts.length > 0 && (
+          <>
+            <span className="w-px h-6 bg-gray-200 mx-1 hidden sm:block" />
+            <button
+              type="button"
+              onClick={() => setHp('all')}
+              className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${hp === 'all' ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-primary-light hover:text-primary'}`}
+            >
+              Mọi công suất
+            </button>
+            {hpOpts.map((h) => (
+              <button
+                key={h.id}
+                type="button"
+                onClick={() => setHp(h.id)}
+                className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${hp === h.id ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-primary-light hover:text-primary'}`}
+              >
+                {h.label}
+              </button>
+            ))}
+          </>
+        )}
+        {showInverter && (
+          <button
+            type="button"
+            onClick={() => setInverterOnly((v) => !v)}
+            aria-pressed={inverterOnly}
+            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${inverterOnly ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-primary-light hover:text-primary'}`}
+          >
+            Chỉ máy Inverter
+          </button>
+        )}
         {hasActiveFilter && (
           <button
             type="button"
-            onClick={() => { setBrand('all'); setBand('all') }}
+            onClick={() => { setBrand('all'); setBand('all'); setHp('all'); setInverterOnly(false) }}
             className="px-3 py-1.5 text-sm font-semibold text-red-500 hover:text-red-600"
           >
             ✕ Xóa lọc

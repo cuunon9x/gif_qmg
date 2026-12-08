@@ -237,6 +237,89 @@ Gas lạnh chạy trong hệ thống kín, bình thường không tự hao hụt
 - Chi phí một lần bảo dưỡng thấp hơn nhiều so với chi phí nạp gas + sửa rò rỉ khi máy đã hỏng nặng.
 - Đặt lịch bảo dưỡng hoặc kiểm tra máy kém lạnh qua hotline 0938 777 888 — QMG HVAC phục vụ tận nơi.`,
   },
+  {
+    slug: 'so-sanh-may-lanh-funiki-hic-09tmu-va-casper-jc-09iu36-1hp',
+    title: 'So Sánh Máy Lạnh Funiki HIC-09TMU Và Casper JC-09IU36: Cùng 1HP Inverter, Nên Chọn Máy Nào?',
+    category: 'Máy Lạnh',
+    date: '08/12/2026',
+    excerpt:
+      'Funiki HIC-09TMU (5.250.000đ, đã bán 278 máy) và Casper JC-09IU36 (5.950.000đ, đã bán 144 máy) đều là máy lạnh 1HP Inverter bán chạy nhất tại QMG HVAC. So sánh chi tiết giá, công suất, độ ồn và tính năng để chọn đúng máy cho phòng dưới 15m².',
+    image: IMG('photo-1615874959474-d609969a20ed'),
+    order: 7,
+    body: `Phòng ngủ dưới 15m² cần một chiếc máy lạnh 1HP Inverter: vừa đủ mát, vừa tiết kiệm điện khi chạy qua đêm. Tại QMG HVAC, hai mẫu bán chạy nhất phân khúc này là Funiki Inverter 1HP HIC-09TMU và Casper Inverter 1HP JC-09IU36 — cùng là máy 1 chiều, gas R32, xuất xứ Thái Lan, bảo hành 12 tháng. Chênh lệch giá 700.000đ, vậy 700.000đ đó đổi lại được gì?
+
+## So sánh nhanh các tiêu chí chính
+- Giá bán tại QMG HVAC: Funiki HIC-09TMU 5.250.000đ — Casper JC-09IU36 5.950.000đ (chênh 700.000đ).
+- Công suất / HP: cả hai đều 1 HP, máy lạnh 1 chiều.
+- Công suất làm lạnh (BTU): Funiki 9.000 BTU — Casper 9.250 BTU.
+- Diện tích phòng phù hợp: cả hai đều dưới 15m².
+- Công nghệ Inverter: cả hai đều có Inverter.
+- Gas lạnh: cả hai đều dùng gas R32.
+- Độ ồn dàn lạnh: Funiki 38,5 / 33 / 27,5 dB — Casper 24 / 35 / 41 dB (Casper êm hơn ở mức gió thấp nhất).
+- Công suất tiêu thụ điện: Funiki 745 W — Casper 1.040 W.
+- Bảo hành: cả hai đều 12 tháng.
+- Xuất xứ: cả hai đều sản xuất tại Thái Lan.
+- Số máy đã bán tại QMG HVAC: Funiki 278 máy — Casper 144 máy.
+
+## Funiki HIC-09TMU mạnh ở điểm nào?
+- Giá thấp hơn 700.000đ nhưng vẫn đủ các tính năng cơ bản của máy Inverter: làm lạnh nhanh Turbo, tự làm sạch chống nấm mốc, chẩn đoán lỗi.
+- Dàn tản nhiệt phủ Golden Fin chống ăn mòn, bền hơn trong môi trường ẩm.
+- Tiêu thụ điện thấp hơn (745 W so với 1.040 W của Casper) nên tiền điện hàng tháng nhẹ hơn khi chạy dài.
+- Là mẫu máy lạnh bán chạy nhất tại QMG HVAC với 278 máy đã bán — được nhiều khách hàng lựa chọn nhất.
+
+## Casper JC-09IU36 mạnh ở điểm nào?
+- Công suất làm lạnh nhỉnh hơn một chút: 9.250 BTU so với 9.000 BTU của Funiki, mát nhanh hơn trong phòng có nắng hoặc nhiều người.
+- Độ ồn ở mức gió thấp chỉ 24 dB — êm hơn hẳn Funiki (27,5 dB), phù hợp người khó ngủ hoặc phòng có trẻ nhỏ.
+- Nhiều tính năng tiện ích hơn: cảm biến iFeel, chế độ BabyCare, đảo gió tự động, tự làm sạch IClean, dàn tản nhiệt mạ vàng và tính năng EasyCare dễ lắp đặt, tự khởi động lại khi có điện.
+- Kích thước dàn lạnh gọn hơn một chút (708 × 282 × 193 mm so với 715 × 285 × 194 mm của Funiki).
+
+## Nên chọn máy nào?
+- Chọn Funiki HIC-09TMU nếu ưu tiên tiết kiệm chi phí mua máy và tiền điện, phòng ngủ tiêu chuẩn dưới 15m², không yêu cầu nhiều tính năng phụ.
+- Chọn Casper JC-09IU36 nếu phòng ngủ có trẻ nhỏ hoặc người khó ngủ (cần máy chạy thật êm), phòng hơi nắng hoặc muốn thêm các tính năng như iFeel, BabyCare và đảo gió tự động.
+- Cả hai đều là máy 1 chiều Inverter gas R32, bảo hành 12 tháng, lắp đặt và bảo hành chính hãng tại QMG HVAC. Giá bán trên là giá niêm yết tại thời điểm viết bài và có thể thay đổi — liên hệ hotline 0938 777 888 để báo giá mới nhất.`,
+  },
+  {
+    slug: 'so-sanh-may-lanh-funiki-hic-12tmu-va-midea-msce-13crfn8-1-5hp',
+    title: 'So Sánh Máy Lạnh Funiki HIC-12TMU Và Midea MSCE-13CRFN8: Cùng 1.5HP Inverter, Nên Chọn Máy Nào?',
+    category: 'Máy Lạnh',
+    date: '08/12/2026',
+    excerpt:
+      'Funiki HIC-12TMU (6.200.000đ, đã bán 253 máy) và Midea MSCE-13CRFN8 (6.900.000đ, đã bán 143 máy) đều là máy lạnh 1.5HP Inverter bán chạy nhất cho phòng 15–20m² tại QMG HVAC. So sánh chi tiết giá, độ ồn, công nghệ tiết kiệm điện và tính năng để chọn đúng máy.',
+    image: IMG('photo-1600607687939-ce8a6c25118c'),
+    order: 8,
+    body: `Phòng khách hoặc phòng ngủ lớn 15–20m² cần máy 1.5HP mới đủ mát. Tại QMG HVAC, hai mẫu 1.5HP Inverter bán chạy nhất là Funiki HIC-12TMU và Midea MSCE-13CRFN8 — cùng công suất 12.000 BTU, cùng gas R32, cùng xuất xứ Thái Lan, cùng là máy 1 chiều Inverter. Chênh lệch giá 700.000đ, vậy nên chọn máy nào?
+
+## So sánh nhanh các tiêu chí chính
+- Giá bán tại QMG HVAC: Funiki HIC-12TMU 6.200.000đ — Midea MSCE-13CRFN8 6.900.000đ (chênh 700.000đ).
+- Công suất / HP: cả hai đều 1.5 HP, máy lạnh 1 chiều.
+- Công suất làm lạnh (BTU): cả hai đều 12.000 BTU.
+- Diện tích phòng phù hợp: cả hai đều 15–20m².
+- Công nghệ Inverter: cả hai đều có Inverter.
+- Gas lạnh: cả hai đều dùng gas R32.
+- Độ ồn dàn lạnh: Funiki 40,5 / 35 / 27,5 dB — Midea 34,5 / 30 / 30 dB (Midea êm hơn rõ rệt ở mức gió cao nhất).
+- Công suất tiêu thụ điện: Funiki 1.120 W — Midea 1.134 W (gần như tương đương).
+- Xuất xứ: cả hai đều sản xuất tại Thái Lan.
+- Số máy đã bán tại QMG HVAC: Funiki 253 máy — Midea 143 máy.
+- Lưu ý: thông tin bảo hành của hai mẫu này chưa được ghi trong dữ liệu sản phẩm của cửa hàng, vui lòng liên hệ hotline 0938 777 888 để xác nhận trước khi mua.
+
+## Funiki HIC-12TMU mạnh ở điểm nào?
+- Giá thấp hơn 700.000đ — rẻ nhất trong nhóm máy 1.5HP Inverter bán chạy tại QMG HVAC.
+- Là mẫu máy lạnh bán chạy thứ hai toàn cửa hàng với 253 máy đã bán, chỉ sau "người anh em" Funiki 1HP.
+- Có Wi-Fi điều khiển qua app, chế độ Eco tiết kiệm điện, lưới lọc Nano Bạc và Vitamin C+ kháng khuẩn, chế độ Turbo làm lạnh nhanh và tự làm sạch chống nấm mốc.
+- Dàn lạnh 805 × 285 × 194 mm, dàn nóng 720 × 495 × 270 mm.
+
+## Midea MSCE-13CRFN8 mạnh ở điểm nào?
+- Êm hơn rõ rệt: độ ồn tối đa chỉ 34,5 dB so với 40,5 dB của Funiki — khác biệt nghe được ngay khi máy chạy hết tải.
+- Công nghệ AI ECOMASTER tối ưu điện năng, tiết kiệm thêm đến 30% so với máy Inverter thông thường.
+- Làm mát nhanh Cool Flash: giảm khoảng 5°C trong 10 phút, kèm cảm biến Follow Me đo nhiệt độ ngay tại vị trí remote.
+- Tự làm sạch I-Clean trong 42 phút, dàn tản nhiệt Prime Guard và Hyper Grapfins chống ăn mòn tốt hơn.
+- Dàn lạnh 813 × 289 × 201 mm, dàn nóng 668 × 469 × 252 mm.
+
+## Nên chọn máy nào?
+- Chọn Funiki HIC-12TMU nếu ưu tiên giá tốt nhất và thương hiệu đã được nhiều khách hàng của QMG HVAC tin dùng nhất (253 máy đã bán), nhu cầu làm lạnh tiêu chuẩn cho phòng 15–20m².
+- Chọn Midea MSCE-13CRFN8 nếu phòng ngủ cần yên tĩnh (độ ồn thấp hơn hẳn), muốn tiết kiệm điện tối đa nhờ AI ECOMASTER, hoặc thích làm lạnh nhanh Cool Flash và cảm biến Follow Me.
+- Cả hai đều là máy 1 chiều Inverter gas R32, lắp đặt và bảo hành chính hãng tại QMG HVAC. Giá bán trên là giá niêm yết tại thời điểm viết bài và có thể thay đổi — liên hệ hotline 0938 777 888 để báo giá mới nhất.`,
+  },
 ]
 
 export const ARTICLE_CATEGORIES = [...new Set(ARTICLES.map((a) => a.category))]
