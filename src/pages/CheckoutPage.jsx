@@ -11,12 +11,13 @@ import { useTurnstile } from '../hooks/useTurnstile'
 export default function CheckoutPage() {
   const { items, totalQty, totalPrice, formatVND, clear } = useCart()
   const navigate = useNavigate()
-  const [form, setForm] = useState({ name: '', phone: '', email: '', company: '', address: '', province: '', note: '' })
+  const [form, setForm] = useState({ deliveryMethod: 'delivery', name: '', phone: '', email: '', company: '', address: '', province: '', note: '' })
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
   const [ref, inView] = useInView()
   const { containerRef: turnstileRef, ensureToken: ensureTurnstileToken, enabled: turnstileEnabled, reset: resetTurnstile } = useTurnstile()
   const ship = shippingInfo(form.province)
+  const isPickup = form.deliveryMethod === 'pickup'
 
   useEffect(() => { window.scrollTo(0, 0) }, [])
 
@@ -131,14 +132,42 @@ export default function CheckoutPage() {
                     className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Địa chỉ giao hàng *</label>
-                  <input name="address" required value={form.address} onChange={handleChange}
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Hình thức nhận hàng *</label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className={`flex items-start gap-2.5 border rounded-xl px-4 py-3 text-sm cursor-pointer transition-colors ${!isPickup ? 'border-primary bg-primary-light/40' : 'border-gray-200'}`}>
+                      <input type="radio" name="deliveryMethod" value="delivery" checked={!isPickup} onChange={handleChange}
+                        className="mt-0.5 accent-[#0057A8]" />
+                      <span>
+                        <span className="block font-semibold text-gray-700">Giao hàng tận nơi</span>
+                        <span className="block text-xs text-gray-500 mt-0.5">Giao đến địa chỉ của bạn</span>
+                      </span>
+                    </label>
+                    <label className={`flex items-start gap-2.5 border rounded-xl px-4 py-3 text-sm cursor-pointer transition-colors ${isPickup ? 'border-primary bg-primary-light/40' : 'border-gray-200'}`}>
+                      <input type="radio" name="deliveryMethod" value="pickup" checked={isPickup} onChange={handleChange}
+                        className="mt-0.5 accent-[#0057A8]" />
+                      <span>
+                        <span className="block font-semibold text-gray-700">Nhận tại cửa hàng</span>
+                        <span className="block text-xs text-gray-500 mt-0.5">Đến lấy trực tiếp tại QMG</span>
+                      </span>
+                    </label>
+                  </div>
+                  {isPickup && (
+                    <div className="mt-3 rounded-xl bg-primary-light/40 border border-primary/20 px-4 py-3 text-sm text-gray-700">
+                      <p className="font-semibold">Cửa hàng QMG</p>
+                      <p>3/49 Đường Thủ Khoa Huân – Thuận Giao</p>
+                      <p className="text-xs text-gray-500 mt-1">Nhân viên QMG sẽ gọi điện xác nhận thời gian nhận hàng với bạn.</p>
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-700 mb-1">{isPickup ? 'Địa chỉ liên hệ (không bắt buộc)' : 'Địa chỉ giao hàng *'}</label>
+                  <input name="address" required={!isPickup} value={form.address} onChange={handleChange}
                     placeholder="Số nhà, đường, phường, quận..."
                     className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary" />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Tỉnh / Thành phố *</label>
-                  <select name="province" required value={form.province} onChange={handleChange}
+                  <label className="block text-xs font-medium text-gray-700 mb-1">{isPickup ? 'Tỉnh / Thành phố (không bắt buộc)' : 'Tỉnh / Thành phố *'}</label>
+                  <select name="province" required={!isPickup} value={form.province} onChange={handleChange}
                     className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-white">
                     <option value="">Chọn tỉnh / thành phố</option>
                     {PROVINCES.map((p) => (
@@ -203,13 +232,15 @@ export default function CheckoutPage() {
               <div className="border-t border-gray-100 pt-4 space-y-2">
                 <div className="flex justify-between text-sm text-gray-500">
                   <span>Phí vận chuyển</span>
-                  {form.province ? (
+                  {isPickup ? (
+                    <span className="text-green-600 font-medium">Nhận tại cửa hàng — miễn phí</span>
+                  ) : form.province ? (
                     <span className={ship.freeShip ? 'text-green-600 font-medium' : 'text-amber-600 font-medium'}>{ship.label}</span>
                   ) : (
                     <span className="text-gray-400">Chọn tỉnh/thành</span>
                   )}
                 </div>
-                {form.province && !ship.freeShip && (
+                {!isPickup && form.province && !ship.freeShip && (
                   <p className="text-xs text-amber-600 -mt-1">{ship.note}</p>
                 )}
                 <div className="flex justify-between font-bold text-gray-800 pt-2 border-t border-gray-100">
