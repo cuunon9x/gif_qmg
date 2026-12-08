@@ -28,6 +28,7 @@ import AdminReelsPage from './pages/AdminReelsPage'
 import AdminArticlesPage from './pages/AdminArticlesPage'
 import AdminSaleBannerPage from './pages/AdminSaleBannerPage'
 import GlobalLoading from './components/GlobalLoading'
+import RegionGate from './components/RegionGate'
 import NewsPage from './pages/NewsPage'
 import ArticlePage from './pages/ArticlePage'
 import SearchPage from './pages/SearchPage'
@@ -56,11 +57,12 @@ export function Layout() {
   const isAdmin = pathname.startsWith('/admin')
 
   return (
-    <div className="font-sans bg-white text-gray-800">
-      <ScrollToTop />
-      <SeoHead />
-      {!isAdmin && <Navbar onCartOpen={() => setCartOpen(true)} />}
-      <Routes>
+    <RegionGate>
+      <div className="font-sans bg-white text-gray-800">
+        <ScrollToTop />
+        <SeoHead />
+        {!isAdmin && <Navbar onCartOpen={() => setCartOpen(true)} />}
+        <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/thiet-ke-rieng" element={<Navigate to="/dich-vu" replace />} />
         <Route path="/san-pham/:slug" element={<ProductDetailPage onCartOpen={() => setCartOpen(true)} />} />
@@ -95,7 +97,8 @@ export function Layout() {
         </>
       )}
       <GlobalLoading />
-    </div>
+      </div>
+    </RegionGate>
   )
 }
 
