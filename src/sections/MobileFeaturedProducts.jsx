@@ -5,7 +5,9 @@ import { saleInfo } from '../lib/search'
 
 export default function MobileFeaturedProducts() {
   const { products, loading } = useCatalog()
-  const featured = products.filter(p => p.featured && saleInfo(p).discount <= 0).slice(0, 3)
+  // Mobile shows 3 rows of the 2-column grid (12/2026, user request):
+  // 6 products, instead of the old 3-item horizontal swipe.
+  const featured = products.filter(p => p.featured && saleInfo(p).discount <= 0).slice(0, 6)
 
   return (
     <section className="sm:hidden py-10 bg-white border-b border-gray-100">
@@ -23,14 +25,12 @@ export default function MobileFeaturedProducts() {
         {loading ? (
           <div className="text-center text-sm text-gray-500 py-10">Đang tải sản phẩm...</div>
         ) : (
-          <div className="-mx-4 px-4 flex gap-3 overflow-x-auto pb-3 snap-x snap-mandatory">
+          <div className="grid grid-cols-2 gap-3">
             {featured.map(p => (
-              <div key={p.id} className="snap-start shrink-0 w-[46%]">
-                <ProductCard product={p} className="shadow-sm" />
-              </div>
+              <ProductCard key={p.id} product={p} className="shadow-sm" />
             ))}
             {featured.length === 0 && (
-              <div className="text-center text-sm text-gray-500 py-10 w-full">Chưa có sản phẩm nổi bật.</div>
+              <div className="col-span-full text-center text-sm text-gray-500 py-10">Chưa có sản phẩm nổi bật.</div>
             )}
           </div>
         )}
