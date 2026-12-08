@@ -22,7 +22,7 @@ export default function StickyBuyBar({
         <div className="flex-1 min-w-0">
           <p className="hidden sm:block font-bold text-sm text-gray-800 truncate">{name}</p>
           <p className="flex items-baseline gap-2">
-            <span className="text-base sm:text-lg font-extrabold text-red-500 whitespace-nowrap">{price}</span>
+            <span className="text-base sm:text-lg font-extrabold text-primary whitespace-nowrap">{price}</span>
             {discount > 0 && originalPrice && (
               <span className="hidden sm:inline text-gray-400 line-through text-xs whitespace-nowrap">{originalPrice}</span>
             )}
@@ -40,7 +40,7 @@ export default function StickyBuyBar({
           type="button"
           onClick={onBuyNow}
           disabled={disabled}
-          className="shrink-0 bg-red-500 text-white font-bold px-3 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm shadow hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="shrink-0 bg-primary text-white font-bold px-3 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm shadow hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Mua ngay
         </button>
