@@ -44,8 +44,40 @@ const QA_ITEMS = [
   },
 ]
 
-export function PdpQA({ product }) {
+// B2 — Hỏi & đáp: accordion with 3 pre-written Q&As from policy text.
+// The "Đặt câu hỏi" form is PdpAskForm (right column of the PDP Q&A
+// section) and the satisfaction survey is PdpSurvey.
+export function PdpQA() {
   const [openIndex, setOpenIndex] = useState(0)
+
+  return (
+    <div>
+      <h2 className="text-xl font-bold text-gray-800 mb-6">Hỏi &amp; đáp</h2>
+      <div className="space-y-3">
+        {QA_ITEMS.map((item, i) => (
+          <div key={item.q} className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setOpenIndex(openIndex === i ? null : i)}
+              className="w-full flex items-center justify-between gap-3 text-left px-4 sm:px-5 py-4"
+              aria-expanded={openIndex === i}
+            >
+              <span className="font-semibold text-sm text-gray-800">{item.q}</span>
+              <span className="text-primary font-bold shrink-0">{openIndex === i ? '▲' : '▼'}</span>
+            </button>
+            {openIndex === i && (
+              <p className="px-4 sm:px-5 pb-4 text-sm text-gray-600 leading-relaxed">{item.a}</p>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// B2 — "Đặt câu hỏi" form (right column of the PDP Q&A section).
+// Sends via Web3Forms; the 3 pre-written Q&As live in PdpQA.
+export function PdpAskForm({ product }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [question, setQuestion] = useState('')
@@ -81,78 +113,54 @@ export function PdpQA({ product }) {
   }
 
   return (
-    <section className="py-10">
-      <div className="max-w-7xl mx-auto px-4">
-        <h2 className="text-xl font-bold text-gray-800 mb-6">Hỏi &amp; đáp</h2>
-        <div className="space-y-3 mb-8">
-          {QA_ITEMS.map((item, i) => (
-            <div key={item.q} className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setOpenIndex(openIndex === i ? null : i)}
-                className="w-full flex items-center justify-between gap-3 text-left px-4 sm:px-5 py-4"
-                aria-expanded={openIndex === i}
-              >
-                <span className="font-semibold text-sm text-gray-800">{item.q}</span>
-                <span className="text-primary font-bold shrink-0">{openIndex === i ? '▲' : '▼'}</span>
-              </button>
-              {openIndex === i && (
-                <p className="px-4 sm:px-5 pb-4 text-sm text-gray-600 leading-relaxed">{item.a}</p>
-              )}
-            </div>
-          ))}
-        </div>
-
-        <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 max-w-2xl">
-          <h3 className="font-bold text-gray-800 text-sm mb-1">Đặt câu hỏi</h3>
-          <p className="text-xs text-gray-500 mb-4">
-            Bạn còn thắc mắc về sản phẩm này? Gửi câu hỏi, QMG sẽ liên hệ lại để tư vấn.
-          </p>
-          {status === 'sent' ? (
-            <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl px-4 py-3">
-              ✓ Cảm ơn bạn đã gửi câu hỏi! QMG sẽ liên hệ lại để tư vấn cho bạn.
-            </p>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Họ tên (không bắt buộc)"
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
-                />
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="Số điện thoại (không bắt buộc)"
-                  className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
-                />
-              </div>
-              <textarea
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                placeholder="Câu hỏi của bạn về sản phẩm này *"
-                rows={3}
-                required
-                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30 resize-y"
-              />
-              {status === 'error' && error && (
-                <p className="text-sm text-red-600">{error}</p>
-              )}
-              <button
-                type="submit"
-                disabled={status === 'sending'}
-                className="bg-primary text-white font-bold py-2.5 px-6 rounded-full text-sm shadow hover:bg-primary-dark transition-colors disabled:opacity-60"
-              >
-                {status === 'sending' ? 'Đang gửi...' : 'Gửi câu hỏi'}
-              </button>
-            </form>
+    <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+      <h3 className="font-bold text-gray-800 text-sm mb-1">Đặt câu hỏi</h3>
+      <p className="text-xs text-gray-500 mb-4">
+        Bạn còn thắc mắc về sản phẩm này? Gửi câu hỏi, QMG sẽ liên hệ lại để tư vấn.
+      </p>
+      {status === 'sent' ? (
+        <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl px-4 py-3">
+          ✓ Cảm ơn bạn đã gửi câu hỏi! QMG sẽ liên hệ lại để tư vấn cho bạn.
+        </p>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Họ tên (không bắt buộc)"
+              className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
+            />
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="Số điện thoại (không bắt buộc)"
+              className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30"
+            />
+          </div>
+          <textarea
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Câu hỏi của bạn về sản phẩm này *"
+            rows={3}
+            required
+            className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30 resize-y"
+          />
+          {status === 'error' && error && (
+            <p className="text-sm text-red-600">{error}</p>
           )}
-        </div>
-      </div>
-    </section>
+          <button
+            type="submit"
+            disabled={status === 'sending'}
+            className="bg-primary text-white font-bold py-2.5 px-6 rounded-full text-sm shadow hover:bg-primary-dark transition-colors disabled:opacity-60"
+          >
+            {status === 'sending' ? 'Đang gửi...' : 'Gửi câu hỏi'}
+          </button>
+        </form>
+      )}
+    </div>
   )
 }
 
@@ -201,10 +209,8 @@ export function PdpSurvey({ product }) {
   }
 
   return (
-    <section className="pb-10">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 max-w-2xl">
-          {voted ? (
+    <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
+      {voted ? (
             <p className="text-sm text-gray-700">
               ✓ Cảm ơn bạn đã chia sẻ ý kiến! Phản hồi của bạn giúp QMG cải thiện trang sản phẩm tốt hơn.
             </p>
@@ -234,9 +240,7 @@ export function PdpSurvey({ product }) {
               {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
             </>
           )}
-        </div>
-      </div>
-    </section>
+    </div>
   )
 }
 
