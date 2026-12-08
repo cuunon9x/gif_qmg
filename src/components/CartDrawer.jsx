@@ -5,7 +5,7 @@ import { useCatalog } from '../context/CatalogContext'
 import { displayPrice } from '../lib/price'
 
 export default function CartDrawer({ open, onClose }) {
-  const { items, totalQty, totalPrice, formatVND, remove, updateQty } = useCart()
+  const { items, totalQty, totalPrice, formatVND, remove, updateQty, changeVariant } = useCart()
   const { products, loading: catalogLoading } = useCatalog()
   // Cart keys whose product no longer exists in the live catalog (hidden
   // by the shop, e.g. deactivated by admin) — checkout would reject them.
@@ -16,6 +16,11 @@ export default function CartDrawer({ open, onClose }) {
       items.filter((it) => it.slug && !live.has(it.slug)).map((it) => it.cartKey || it.slug),
     )
   }, [items, products, catalogLoading])
+  const productBySlug = useMemo(() => {
+    const map = new Map()
+    for (const p of products || []) if (p?.slug) map.set(p.slug, p)
+    return map
+  }, [products])
 
   return (
     <>
@@ -70,11 +75,29 @@ export default function CartDrawer({ open, onClose }) {
                         {item.name}
                       </p>
                     </Link>
-                    {item.variantLabel && (
-                      <p className="text-xs text-gray-500 mt-0.5">
-                        Vị/loại: <span className="font-semibold text-gray-700">{item.variantLabel}</span>
-                      </p>
-                    )}
+                    {(() => {
+                      const product = productBySlug.get(item.slug)
+                      const variants = Array.isArray(product?.variants) ? product.variants : []
+                      if (variants.length > 1) {
+                        return (
+                          <select
+                            value={item.variantId || ''}
+                            onChange={(e) => changeVariant(item.cartKey || item.slug, product, e.target.value)}
+                            className="mt-1 max-w-full text-xs font-medium text-gray-700 border border-gray-200 rounded-lg px-2 py-1 bg-white outline-none focus:ring-2 focus:ring-primary/30"
+                            aria-label="Đổi loại sản phẩm"
+                          >
+                            {variants.map(v => (
+                              <option key={v.id} value={v.id}>{v.label}</option>
+                            ))}
+                          </select>
+                        )
+                      }
+                      return item.variantLabel ? (
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          Vị/loại: <span className="font-semibold text-gray-700">{item.variantLabel}</span>
+                        </p>
+                      ) : null
+                    })()}
                     {goneKeys.has(item.cartKey || item.slug) && (
                       <p className="text-xs text-amber-600 mt-1">
                         Sản phẩm này hiện không còn bán — hãy xóa khỏi giỏ trước khi đặt hàng.

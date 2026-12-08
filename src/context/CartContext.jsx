@@ -36,6 +36,28 @@ function reducer(state, action) {
     case 'UPDATE_QTY':
       if (action.qty <= 0) return state.filter(i => i.cartKey !== action.cartKey)
       return state.map(i => i.cartKey === action.cartKey ? { ...i, qty: clampQtyForItem(i, action.qty) } : i)
+    case 'CHANGE_VARIANT': {
+      const item = state.find(i => i.cartKey === action.cartKey)
+      if (!item || !action.variant?.id) return state
+      const newKey = buildCartKey({ slug: item.slug, variantId: action.variant.id })
+      if (newKey === action.cartKey) return state
+      const target = state.find(i => i.cartKey === newKey)
+      if (target) {
+        // Biến thể đích đã có sẵn một dòng riêng: gộp số lượng vào dòng đó, bỏ dòng cũ.
+        return state
+          .filter(i => i.cartKey !== action.cartKey)
+          .map(i => i.cartKey === newKey ? { ...i, qty: clampQtyForItem(i, i.qty + item.qty) } : i)
+      }
+      return state.map(i => i.cartKey === action.cartKey ? {
+        ...i,
+        cartKey: newKey,
+        variantId: action.variant.id,
+        variantLabel: action.variant.label,
+        priceNum: action.variant.priceNum,
+        price: action.variant.price,
+        originalPriceNum: action.variant.originalPriceNum,
+      } : i)
+    }
     case 'CLEAR':
       return []
     case 'LOAD':
@@ -77,10 +99,30 @@ export function CartProvider({ children }) {
   }
   const remove = (cartKey) => dispatch({ type: 'REMOVE', cartKey })
   const updateQty = (cartKey, qty) => dispatch({ type: 'UPDATE_QTY', cartKey, qty })
+  // Đổi biến thể của một dòng trong giỏ (cùng sản phẩm): tính giá theo
+  // biến thể mới (rơi về giá sản phẩm nếu biến thể không có giá riêng),
+  // giống logic buildProductForCart ở ProductDetailPage.
+  const changeVariant = (cartKey, product, newVariantId) => {
+    const variants = Array.isArray(product?.variants) ? product.variants : []
+    const variant = variants.find(v => v?.id === newVariantId)
+    if (!variant) return
+    const variantPriceNum = Number(variant.priceNum) || 0
+    dispatch({
+      type: 'CHANGE_VARIANT',
+      cartKey,
+      variant: {
+        id: variant.id,
+        label: variant.label || '',
+        priceNum: variantPriceNum > 0 ? variantPriceNum : (Number(product?.priceNum) || 0),
+        price: variantPriceNum > 0 ? (typeof variant.price === 'string' ? variant.price : product?.price) : product?.price,
+        originalPriceNum: Number(variant.originalPriceNum) || Number(product?.originalPriceNum) || 0,
+      },
+    })
+  }
   const clear = () => dispatch({ type: 'CLEAR' })
 
   return (
-    <CartContext.Provider value={{ items, totalQty, totalPrice, formatVND, add, remove, updateQty, clear, buildCartKey }}>
+    <CartContext.Provider value={{ items, totalQty, totalPrice, formatVND, add, remove, updateQty, changeVariant, clear, buildCartKey }}>
       {children}
     </CartContext.Provider>
   )

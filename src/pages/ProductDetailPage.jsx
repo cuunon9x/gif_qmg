@@ -6,6 +6,7 @@ import ProductCard from '../components/ProductCard'
 import FlashSaleStrip from '../components/FlashSaleStrip'
 import StickyBuyBar from '../components/StickyBuyBar'
 import FacebookReels from '../sections/FacebookReels'
+import { QmgCommitment, PdpQA, PdpSurvey, PriceAlert } from '../components/PdpExtras'
 import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
 import { parseDescription } from '../lib/description'
@@ -330,6 +331,9 @@ export default function ProductDetailPage({ onCartOpen }) {
                 ))}
               </div>
             )}
+
+            {/* B1 — "QMG cam kết" compact box, right under the gallery (12/2026) */}
+            <QmgCommitment />
             </div>
 
             {/* Chính sách bảo trì — thay mục "QMG HVAC cam kết" (12/2026, nội dung từ poster chính sách) */}
@@ -392,6 +396,8 @@ export default function ProductDetailPage({ onCartOpen }) {
             {detailSoldText && <span>Đã bán {detailSoldText}</span>}
           </p>
         )}
+        {/* B4 — "Báo khi giảm giá" under the price area (12/2026) */}
+        <PriceAlert product={product} />
             {/* Quick info chips */}
             <div className="flex flex-wrap gap-2 mb-4">
               {product.subcatLabel && (
@@ -583,6 +589,9 @@ export default function ProductDetailPage({ onCartOpen }) {
           </div>
         </section>
       )}
+      {/* B2 + B3 — Hỏi & đáp + khảo sát hài lòng (12/2026) */}
+      <PdpQA product={product} />
+      <PdpSurvey product={product} />
       <FacebookReels />
       <StickyBuyBar
         image={images[0]}
