@@ -25,6 +25,11 @@
 // (2026-12-07: catalog grew 168 -> 188 products (12 Mitsubishi Electric,
 // 7 Mitsubishi Heavy, 1 Samsung) — redeploy to prerender the 20 new
 // product pages and update the sitemap).
+// (2026-12-08: 2 brand slugs fixed 'mitsubishi electric' and 'mitsubishi
+// heavy industries' -> hyphenated; catalog grew 191 -> 196 products
+// (3 Mitsubishi Heavy YZP, 4 Mitsubishi Heavy YXS, 1 Reetech) — redeploy
+// to prerender the 2 fixed brand pages, the 8 new product pages, and
+// update the sitemap).
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
