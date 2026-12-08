@@ -94,7 +94,7 @@ export default function CartDrawer({ open, onClose }) {
                       }
                       return item.variantLabel ? (
                         <p className="text-xs text-gray-500 mt-0.5">
-                          Vị/loại: <span className="font-semibold text-gray-700">{item.variantLabel}</span>
+                          Loại: <span className="font-semibold text-gray-700">{item.variantLabel}</span>
                         </p>
                       ) : null
                     })()}
