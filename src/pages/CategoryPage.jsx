@@ -21,6 +21,9 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
   const [searchParams, setSearchParams] = useSearchParams()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  // Buying guide (AC only): collapsed by default — shows up to the
+  // 20–30m² row, the rest behind "Xem thêm".
+  const [guideExpanded, setGuideExpanded] = useState(false)
 
   useEffect(() => { window.scrollTo(0, 0) }, [category])
 
@@ -342,9 +345,9 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
       {isAC && (
         <section className="py-12 bg-gray-50">
           <div className="max-w-7xl mx-auto px-4">
-            <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-2">Hướng dẫn chọn máy lạnh</h2>
-            <p className="text-gray-500 text-sm mb-6">Vài điểm nhanh giúp bạn chọn đúng máy cho phòng của mình.</p>
-            <div className="max-w-3xl">
+            <h2 className="text-xl md:text-2xl font-bold text-gray-800 mb-2 text-center">Hướng dẫn chọn máy lạnh</h2>
+            <p className="text-gray-500 text-sm mb-6 text-center">Vài điểm nhanh giúp bạn chọn đúng máy cho phòng của mình.</p>
+            <div className="max-w-3xl mx-auto">
               <h3 className="text-lg font-bold text-gray-800 mt-8 mb-2 first:mt-0">Chọn công suất theo diện tích phòng</h3>
               <p className="text-sm text-gray-600 leading-relaxed mb-3">
                 Công suất máy lạnh nên vừa với diện tích phòng: máy nhỏ hơn phòng phải chạy hết công suất mà vẫn không đủ mát,
@@ -362,10 +365,14 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
                     <tr className="border-t border-gray-100"><td className="px-4 py-2.5">Dưới 15m²</td><td className="px-4 py-2.5 font-semibold text-gray-800">1HP</td></tr>
                     <tr className="border-t border-gray-100"><td className="px-4 py-2.5">15–20m²</td><td className="px-4 py-2.5 font-semibold text-gray-800">1.5HP</td></tr>
                     <tr className="border-t border-gray-100"><td className="px-4 py-2.5">20–30m²</td><td className="px-4 py-2.5 font-semibold text-gray-800">2HP</td></tr>
-                    <tr className="border-t border-gray-100"><td className="px-4 py-2.5">30–40m²</td><td className="px-4 py-2.5 font-semibold text-gray-800">2.5HP</td></tr>
+                    {guideExpanded && (
+                      <tr className="border-t border-gray-100"><td className="px-4 py-2.5">30–40m²</td><td className="px-4 py-2.5 font-semibold text-gray-800">2.5HP</td></tr>
+                    )}
                   </tbody>
                 </table>
               </div>
+              {guideExpanded && (
+                <>
               <p className="text-sm text-gray-600 leading-relaxed">
                 Phòng nhiều nắng hoặc đông người nên chọn dư một nấc. Bạn cũng có thể lọc nhanh theo diện tích ở bộ lọc bên trên.
               </p>
@@ -419,6 +426,17 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
               <p className="text-sm text-gray-600 leading-relaxed mt-8">
                 QMG khảo sát vị trí, lắp đặt tận nơi và hỗ trợ bảo hành. Gọi 0938 777 888 để được tư vấn công suất và báo giá.
               </p>
+                </>
+              )}
+              <div className="text-center mt-6">
+                <button
+                  type="button"
+                  onClick={() => setGuideExpanded((v) => !v)}
+                  className="inline-flex items-center gap-1.5 border-2 border-primary text-primary font-bold px-5 py-2 rounded-full text-sm hover:bg-primary-light transition-colors"
+                >
+                  {guideExpanded ? 'Thu gọn ▲' : 'Xem thêm ▼'}
+                </button>
+              </div>
             </div>
           </div>
         </section>
