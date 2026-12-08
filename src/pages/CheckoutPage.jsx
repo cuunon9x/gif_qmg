@@ -217,7 +217,7 @@ export default function CheckoutPage() {
                       <p className="text-xs font-semibold text-gray-700 line-clamp-2 leading-snug">{item.name}</p>
                       {item.variantLabel && (
                         <p className="text-[11px] text-gray-500 mt-0.5">
-                          Vị/loại: <span className="font-semibold text-gray-700">{item.variantLabel}</span>
+                          Loại: <span className="font-semibold text-gray-700">{item.variantLabel}</span>
                         </p>
                       )}
                       <p className="text-xs text-gray-400 mt-0.5">SL: {item.qty}</p>
