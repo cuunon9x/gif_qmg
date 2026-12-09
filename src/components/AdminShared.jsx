@@ -118,6 +118,25 @@ export function slugify(str) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
+// Canonical product-slug shape: lowercase letters/digits, single '-'
+// separators, no leading/trailing '-'. Underscores, spaces, slashes,
+// uppercase and diacritics are all invalid.
+export const VALID_PRODUCT_SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
+export function isValidProductSlug(slug) {
+  return VALID_PRODUCT_SLUG_RE.test(String(slug || ''))
+}
+// Mirror of the backend rule (admin_qmg/index.js): keep a valid slug
+// exactly as-is; otherwise (re)generate it from the product name. Falls
+// back to 'san-pham-<id>' when the name yields nothing usable (empty id
+// returns '' so the backend — which knows the real id — fills it in).
+export function normalizeProductSlug(slug, name, id) {
+  const raw = String(slug || '').trim()
+  if (isValidProductSlug(raw)) return raw
+  const base = slugify(String(name || ''))
+  if (base) return base
+  return id ? `san-pham-${id}` : ''
+}
+
 // "03/12/2026 10:19" — local time, 24h. Null for missing/invalid input.
 export function fmtAuditTime(iso) {
   if (!iso) return null

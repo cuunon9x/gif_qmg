@@ -6,6 +6,7 @@ import {
   ImagesUploader,
   VideosUploader,
   slugify,
+  normalizeProductSlug,
   adminHeaders,
   adminFetch,
   useConfirm,
@@ -119,7 +120,9 @@ function toProductForm(p) {
 
 function fromProductForm(f) {
   const id = f.id || null;
-  const slug = f.slug.trim() || slugify(f.name);
+  // Same rule as the backend (admin_qmg/index.js): keep a valid slug
+  // exactly as-is; otherwise (re)generate it from the product name.
+  const slug = normalizeProductSlug(f.slug, f.name, id);
   const images = Array.isArray(f.images) ? f.images.filter(Boolean) : (f.image ? [f.image] : []);
   const videos = Array.isArray(f.videos)
     ? f.videos.filter(Boolean)
@@ -552,6 +555,20 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
   function set(k, v) {
     setForm((f) => ({ ...f, [k]: v }));
   }
+  // Auto-fill the slug from the product name while staff type — but only
+  // while the slug is still empty or still the auto-generated value for
+  // the previous name, so a slug staff deliberately customised is never
+  // overwritten. (The backend re-normalises on save regardless.)
+  function setName(value) {
+    setForm((f) => {
+      const prevAuto = slugify(f.name);
+      const slug =
+        !String(f.slug || '').trim() || String(f.slug || '').trim() === prevAuto
+          ? slugify(value)
+          : f.slug;
+      return { ...f, name: value, slug };
+    });
+  }
   function showToast(msg) {
     setToast(msg);
     setTimeout(() => setToast(""), 2500);
@@ -603,7 +620,7 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
               required
               className={inp}
               value={form.name}
-              onChange={(e) => set("name", e.target.value)}
+              onChange={(e) => setName(e.target.value)}
             />
           </div>
           <div>
@@ -724,13 +741,14 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
             />
           </div>
           <div>
-            <label className={label}>Slug URL (tự tạo nếu trống)</label>
+            <label className={label}>Slug URL (tự tạo từ tên — có thể sửa)</label>
             <input
               className={inp}
-              placeholder="hop-qua-tet-phu-quy"
+              placeholder="may-lanh-lg-inverter-1-5hp-iec-12g1"
               value={form.slug}
               onChange={(e) => set("slug", e.target.value)}
             />
+            <p className="text-[11px] text-gray-400 mt-1">Tự điền theo tên sản phẩm; chỉ dùng chữ thường, số và dấu gạch ngang — không khoảng trắng, dấu gạch chéo hay dấu tiếng Việt.</p>
           </div>
           <div className="flex items-center gap-2 pt-5">
             <input
