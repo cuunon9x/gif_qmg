@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { minPriceNum } from '../lib/search'
 import { displayPrice } from '../lib/price'
 import { fetchProductPage, FETCH_DEBOUNCE_MS } from '../lib/productApi'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 // Header search with live product suggestions. Used twice in Navbar:
 // desktop (in the nav row) and mobile (expandable row under the nav).
@@ -99,7 +100,7 @@ export default function NavbarSearch({ className = '', autoFocus = false, onDone
                 onClick={() => goProduct(p.slug)}
                 className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-primary-light text-left transition-colors"
               >
-                {img && <img src={img} alt="" className="w-10 h-10 object-cover rounded-lg flex-shrink-0" />}
+                {img && <img src={cloudinaryOptimized(img, 200)} alt="" className="w-10 h-10 object-cover rounded-lg flex-shrink-0" loading="lazy" />}
                 <span className="flex-1 min-w-0">
                   <span className="block text-sm font-medium text-gray-800 truncate">{p.name}</span>
                   <span className="block text-xs text-primary font-semibold">Từ {displayPrice({ ...p, priceNum: minPriceNum(p) })}</span>

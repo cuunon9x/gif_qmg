@@ -5,6 +5,7 @@ import { useCatalog } from '../context/CatalogContext'
 import { minPriceNum } from '../lib/search'
 import { formatVND } from '../lib/price'
 import { fetchProductPage } from '../lib/productApi'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 const CAT_STYLES = {
   'may-lanh':  { bg: 'from-blue-500 to-cyan-400',    text: 'text-blue-50' },
@@ -112,7 +113,7 @@ export default function CategoryNav() {
                     p-4 sm:p-5 aspect-square shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300`}
                 >
                   {photo && (
-                    <img src={photo} alt={cat.label} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                    <img src={cloudinaryOptimized(photo, 800)} alt={cat.label} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent" aria-hidden="true" />
                   <h3 className="relative font-bold text-xs sm:text-sm leading-tight line-clamp-2 text-white">{cat.label}</h3>

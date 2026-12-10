@@ -9,6 +9,7 @@ import { formatVND } from '../lib/price'
 import { fetchProductPage, buildProductQuery, FETCH_DEBOUNCE_MS } from '../lib/productApi'
 import { subIntId, categoryKeysOf } from '../lib/subcategory'
 import UiIcon from '../components/UiIcon'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 // "Load more" batch size (12/2026): 20 = 10 full rows on mobile (2 cols)
 // and 4 full rows on desktop (xl: 5 cols), so the first batch — and every
@@ -293,7 +294,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
           )}
           {isParent && parentCat?.image && (
             <img
-              src={parentCat.image}
+              src={cloudinaryOptimized(parentCat.image, 1200)}
               alt={catInfo.label || category}
               className="mt-6 w-full rounded-2xl"
             />
@@ -315,7 +316,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
                 className="flex h-7 w-[calc(20%-6.4px)] items-center justify-center rounded-md border border-gray-200 bg-white transition-colors hover:border-primary sm:h-[50px] sm:w-[130px] sm:rounded-lg"
               >
                 <img
-                  src={b.image}
+                  src={cloudinaryOptimized(b.image, 200)}
                   alt={b.label}
                   loading="lazy"
                   className="max-h-5 max-w-[85%] object-contain sm:max-h-7 sm:max-w-[76px]"

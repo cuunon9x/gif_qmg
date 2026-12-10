@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext'
 import { displayPrice } from '../lib/price'
 import { fetchProductsBySlugs } from '../lib/productApi'
 import UiIcon from './UiIcon'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 export default function CartDrawer({ open, onClose }) {
   const { items, totalQty, totalPrice, formatVND, remove, updateQty, changeVariant } = useCart()
@@ -81,7 +82,7 @@ export default function CartDrawer({ open, onClose }) {
                   {/* Image */}
                   <Link to={`/san-pham/${item.slug}`} onClick={onClose}
                     className="shrink-0 w-20 h-20 rounded-xl overflow-hidden bg-gray-100">
-                    <img src={item.images?.[0] || item.image} alt={item.name} className="w-full h-full object-cover" />
+                    <img src={cloudinaryOptimized(item.images?.[0] || item.image, 200)} alt={item.name} className="w-full h-full object-cover" loading="lazy" />
                   </Link>
 
                   {/* Info */}

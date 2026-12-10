@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import useInView from '../hooks/useInView'
 import UiIcon from '../components/UiIcon'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 // Hero banner (12/2026): QMG installation poster, shown full-width at its
 // natural aspect ratio — never cropped.
@@ -52,7 +53,7 @@ export default function AboutPage() {
       {/* ── Hero banner ── */}
       <section>
         <img
-          src={ABOUT_BANNER}
+          src={cloudinaryOptimized(ABOUT_BANNER, 1600)}
           alt="QMG HVAC – Lắp đặt, thi công máy lạnh trọn gói, chuyên nghiệp, uy tín"
           className="w-full h-auto block"
         />

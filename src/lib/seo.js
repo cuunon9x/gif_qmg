@@ -2,6 +2,7 @@ import { formatVND } from './price.js'
 import { minPriceNum } from './search.js'
 import { getArticle } from './articles.js'
 import { subOfProduct, subBySlug, parentSlugOfProduct, productInSub } from './subcategory.js'
+import { cloudinaryOptimized } from './cloudinary.js'
 
 // Shared SEO metadata for one route. Pure functions (no React, no DOM) so
 // both the client SeoHead and the Node prerender script can use them.
@@ -69,14 +70,14 @@ const STATIC_ROUTES = {
     description:
       'Chính sách đặt hàng, thanh toán, giao hàng, bảo hành và đổi trả của Quang Minh Group HVAC.',
     ogImage:
-      'https://res.cloudinary.com/dflar7nvn/image/upload/v1785810842/qmg/products/w9upjxixuqhaqh3reboa.png',
+      cloudinaryOptimized('https://res.cloudinary.com/dflar7nvn/image/upload/v1785810842/qmg/products/w9upjxixuqhaqh3reboa.png', 1200),
   },
   '/gioi-thieu': {
     title: 'Giới Thiệu Công Ty | QMG HVAC – Quang Minh Group',
     description:
       'Quang Minh Group HVAC – chuyên gia giải pháp điều hòa không khí: cung cấp, thi công, bảo trì hệ thống HVAC chính hãng tại Bình Dương và toàn quốc.',
     ogImage:
-      'https://res.cloudinary.com/dflar7nvn/image/upload/v1785740294/qmg/products/owkwpgq0kxwu3xvwyqbk.png',
+      cloudinaryOptimized('https://res.cloudinary.com/dflar7nvn/image/upload/v1785740294/qmg/products/owkwpgq0kxwu3xvwyqbk.png', 1200),
   },
   '/cong-trinh-da-thi-cong': {
     title: 'Các Công Trình Đã Thi Công | QMG HVAC',
@@ -126,7 +127,7 @@ export function metaForRoute(pathname, catalog = {}) {
   const base = {
     canonical,
     robots: INDEX_ROBOTS,
-    ogImage: OG_IMAGE_DEFAULT,
+    ogImage: cloudinaryOptimized(OG_IMAGE_DEFAULT, 1200),
     ogType: 'website',
     jsonLd: null,
   }
@@ -195,7 +196,7 @@ export function metaForRoute(pathname, catalog = {}) {
     }
     const price = minPriceNum(product)
     const brand = subOfProduct(subcategories, product)
-    const image = productImage(product) || OG_IMAGE_DEFAULT
+    const image = cloudinaryOptimized(productImage(product), 1200) || cloudinaryOptimized(OG_IMAGE_DEFAULT, 1200)
     const priceText =
       price > 0 ? `Giá từ ${formatVND(price)}` : 'Liên hệ báo giá'
     const desc = product.description
@@ -240,7 +241,7 @@ export function metaForRoute(pathname, catalog = {}) {
       description:
         parentCat.description ||
         `${parentCat.label} chính hãng: cung cấp, lắp đặt, bảo trì tận nơi. Tư vấn miễn phí, bảo hành chính hãng. Hotline: 0938 777 888.`,
-      ogImage: img || OG_IMAGE_DEFAULT,
+      ogImage: cloudinaryOptimized(img, 1200) || cloudinaryOptimized(OG_IMAGE_DEFAULT, 1200),
     }
   }
 
@@ -255,7 +256,7 @@ export function metaForRoute(pathname, catalog = {}) {
       description:
         brand.description ||
         `Cung cấp, lắp đặt ${parentLabel.toLowerCase()} ${brand.label} chính hãng. Tư vấn miễn phí, bảo hành chính hãng, thi công chuẩn kỹ thuật HVAC.`,
-      ogImage: img || OG_IMAGE_DEFAULT,
+      ogImage: cloudinaryOptimized(img, 1200) || cloudinaryOptimized(OG_IMAGE_DEFAULT, 1200),
     }
   }
 

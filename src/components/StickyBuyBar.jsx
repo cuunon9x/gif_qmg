@@ -1,4 +1,5 @@
 import UiIcon from './UiIcon'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 // Sticky bottom buy bar on the product detail page, in the style of
 // Dien May Xanh: always visible, with thumbnail, name, price and the
@@ -19,7 +20,7 @@ export default function StickyBuyBar({
     <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
       <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center gap-2 sm:gap-3">
         {image && (
-          <img src={image} alt="" className="hidden sm:block w-12 h-12 rounded-lg object-cover shrink-0" />
+          <img src={cloudinaryOptimized(image, 200)} alt="" className="hidden sm:block w-12 h-12 rounded-lg object-cover shrink-0" />
         )}
         <div className="flex-1 min-w-0">
           <p className="hidden sm:block font-bold text-sm text-gray-800 truncate">{name}</p>

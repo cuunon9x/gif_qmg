@@ -4,6 +4,7 @@ import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
 import { hpOptions } from '../lib/categoryFilters'
 import { fetchProductPage } from '../lib/productApi'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 // Room-size → capacity mapping, same as the buying guide on /may-lanh:
 // under 15m² → 1HP, 15–20m² → 1.5HP, 20–30m² → 2HP, over 30m² → 2.5HP+.
@@ -64,10 +65,10 @@ export default function RoomAreaGuide() {
           longer competes with this section's heading and cards.
           scale-110 hides the transparent edge the blur filter creates. */}
       <img
-        src="https://res.cloudinary.com/dflar7nvn/image/upload/v1785741825/qmg/products/ootquimzm1ch1owjcekx.png"
+        src={cloudinaryOptimized('https://res.cloudinary.com/dflar7nvn/image/upload/v1785741825/qmg/products/ootquimzm1ch1owjcekx.png', 1200)}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover blur-xl scale-110"
+        className="absolute inset-0 h-full w-full object-cover blur-xl scale-110" loading="lazy"
       />
       <div className="absolute inset-0 bg-white/60" aria-hidden="true" />
       <div className="relative max-w-7xl mx-auto px-4">

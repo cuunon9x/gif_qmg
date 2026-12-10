@@ -4,6 +4,7 @@ import { useCatalog } from '../context/CatalogContext'
 import { saleInfo } from '../lib/search'
 import { saleBannerTheme } from '../lib/saleBannerThemes'
 import { fetchProductPage } from '../lib/productApi'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 export default function SaleCountdown() {
   const { products, loading, saleBanner } = useCatalog()
@@ -104,7 +105,7 @@ export default function SaleCountdown() {
           <div className={`relative ${theme.panel} p-4 sm:p-5 flex`}>
             <div className="relative flex-1 min-h-[200px] sm:min-h-[260px] rounded-xl overflow-hidden">
               {image && (
-                <img src={image} alt={title} className="absolute inset-0 w-full h-full object-cover" />
+                <img src={cloudinaryOptimized(image, 1200)} alt={title} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
               )}
             </div>
           </div>

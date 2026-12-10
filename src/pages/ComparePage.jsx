@@ -10,6 +10,7 @@ import {
 } from '../context/CompareContext'
 import { SHARED_SPEC_FIELDS, VARIANT_SPEC_FIELDS } from '../lib/compareSpecs'
 import { parseDescription } from '../lib/description'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 import { displayPrice, discountPercent, formatSoldCount, formatVND } from '../lib/price'
 import { fetchProductsBySlugs } from '../lib/productApi'
 import UiIcon from '../components/UiIcon'
@@ -471,7 +472,7 @@ export default function ComparePage() {
                   ✕
                 </button>
                 <Link to={`/san-pham/${product.slug}`}>
-                  <img src={product.image} alt={product.name} className="w-full aspect-square object-cover rounded-lg bg-gray-50" />
+                  <img src={cloudinaryOptimized(product.image, 800)} alt={product.name} className="w-full aspect-square object-cover rounded-lg bg-gray-50" loading="lazy" />
                   <span className="block font-semibold text-gray-800 text-sm leading-snug mt-2 line-clamp-2">{product.name}</span>
                 </Link>
                 <div className="mt-1.5">
@@ -655,7 +656,7 @@ export default function ComparePage() {
                       </button>
                     </div>
                     <Link to={`/san-pham/${product.slug}`}>
-                      <img src={product.image} alt={product.name} className="w-full max-w-[180px] mx-auto aspect-square object-cover rounded-lg bg-gray-50" />
+                      <img src={cloudinaryOptimized(product.image, 800)} alt={product.name} className="w-full max-w-[180px] mx-auto aspect-square object-cover rounded-lg bg-gray-50" loading="lazy" />
                       <span className="block font-semibold text-gray-800 leading-snug mt-2 hover:text-primary line-clamp-2">{product.name}</span>
                     </Link>
                     <div className="hidden print:block text-sm text-gray-600 mt-1">Loại: {variant?.label || '—'}</div>

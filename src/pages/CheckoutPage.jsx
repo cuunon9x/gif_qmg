@@ -8,6 +8,7 @@ import { PROVINCES, shippingInfo } from '../lib/shipping'
 import { trackBeginCheckout, trackPurchase } from '../lib/analytics'
 import { useTurnstile } from '../hooks/useTurnstile'
 import UiIcon from '../components/UiIcon'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 export default function CheckoutPage() {
   const { items, totalQty, totalPrice, formatVND, clear } = useCart()
@@ -212,7 +213,7 @@ export default function CheckoutPage() {
                 {items.map(item => (
                   <div key={item.cartKey || item.slug} className="flex gap-3 items-start">
                     <div className="w-14 h-14 rounded-xl overflow-hidden bg-gray-100 shrink-0">
-                      <img src={item.images?.[0] || item.image} alt={item.name} className="w-full h-full object-cover" />
+                      <img src={cloudinaryOptimized(item.images?.[0] || item.image, 200)} alt={item.name} className="w-full h-full object-cover" loading="lazy" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-gray-700 line-clamp-2 leading-snug">{item.name}</p>

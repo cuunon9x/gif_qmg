@@ -21,6 +21,7 @@ import useInView from '../hooks/useInView'
 
 import { useCatalog } from '../context/CatalogContext'
 import { fetchProductBySlug, fetchProductPage } from '../lib/productApi'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 import { subOfProduct } from '../lib/subcategory'
 
 import { parseDescription } from '../lib/description'
@@ -615,7 +616,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
                 <img
 
-                  src={images[activeImg]}
+                  src={cloudinaryOptimized(images[activeImg], 1200)}
 
                   alt={product.name}
 
@@ -671,7 +672,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
                   >
 
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <img src={cloudinaryOptimized(img, 200)} alt="" className="w-full h-full object-cover" loading="lazy" />
 
                   </button>
 
@@ -1371,7 +1372,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
           <img
 
-            src={images[lightboxIndex]}
+            src={cloudinaryOptimized(images[lightboxIndex], 1200)}
 
             alt={product.name}
 

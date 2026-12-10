@@ -4,10 +4,11 @@ import { useCart } from '../context/CartContext'
 import { defaultCompareVariantId, useCompare } from '../context/CompareContext'
 import { displayPrice, formatVND, discountPercent, formatSoldCount } from '../lib/price'
 import UiIcon from './UiIcon'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 export default function ProductCard({ product, className = '' }) {
   const { slug, name, image, images, badge } = product
-  const primaryImage = (Array.isArray(images) && images.length ? images[0] : null) || image
+  const primaryImage = cloudinaryOptimized((Array.isArray(images) && images.length ? images[0] : null) || image, 800)
   const { add, items } = useCart()
   const { toggle, has } = useCompare()
   const inCompare = has(slug)

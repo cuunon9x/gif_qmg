@@ -222,6 +222,9 @@ async function main() {
   const { metaForRoute, OG_IMAGE_DEFAULT } = await import(
     pathToFileURL(path.join(ROOT, 'src', 'lib', 'seo.js')).href
   )
+  const { cloudinaryOptimized } = await import(
+    pathToFileURL(path.join(ROOT, 'src', 'lib', 'cloudinary.js')).href
+  )
   const { minPriceNum, saleInfo } = await import(
     pathToFileURL(path.join(ROOT, 'src', 'lib', 'search.js')).href
   )
@@ -407,7 +410,10 @@ async function main() {
   // Sanity: the default og image must be the banner, and no page may still
   // contain the client loading placeholder as its only content.
   const home = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8')
-  if (!home.includes(OG_IMAGE_DEFAULT)) {
+  // The default og image is served optimized (f_auto,q_auto,w_1200), so
+  // the homepage must contain the optimized default banner URL.
+  const defaultOg = cloudinaryOptimized(OG_IMAGE_DEFAULT, 1200)
+  if (!home.includes(defaultOg)) {
     throw new Error('Homepage is missing the default og image')
   }
   console.log('Done.')

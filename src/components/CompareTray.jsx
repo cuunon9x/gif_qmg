@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { COMPARE_MIN, compareUrl, useCompare } from '../context/CompareContext'
 import { fetchProductsBySlugs } from '../lib/productApi'
 import UiIcon from './UiIcon'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 // Fixed bottom compare tray (FPT Shop style): after the first product
 // is added, a dark bar appears with a mini card per product
@@ -79,7 +80,7 @@ export default function CompareTray() {
                   const variant = (p?.variants || []).find((v) => v?.id === it.variantId)
                   return (
                     <div key={it.slug} className="flex items-center gap-2 bg-white/10 rounded-xl pl-1.5 pr-1 py-1 shrink-0 max-w-[220px]">
-                      <img src={p?.image} alt="" className="w-9 h-9 rounded object-cover bg-white shrink-0" />
+                      <img src={cloudinaryOptimized(p?.image, 200)} alt="" className="w-9 h-9 rounded object-cover bg-white shrink-0" loading="lazy" />
                       <span className="text-xs leading-tight line-clamp-2 min-w-0">
                         {p?.name}
                         {variant?.label ? ` (${variant.label})` : ''}

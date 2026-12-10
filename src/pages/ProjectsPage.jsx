@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
 import { DEFAULT_PROJECTS, DEFAULT_PHOTOS } from '../lib/siteContent'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 function FacebookReel({ url, title }) {
   const src = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&width=500`
@@ -82,7 +83,7 @@ export default function ProjectsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             {photos.map((photo) => (
               <figure key={photo.id || photo.src} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <img src={photo.src} alt={photo.caption} className="w-full aspect-square object-cover" loading="lazy" decoding="async" />
+                <img src={cloudinaryOptimized(photo.src, 800)} alt={photo.caption} className="w-full aspect-square object-cover" loading="lazy" decoding="async" />
                 <figcaption className="p-4">
                   <p className="font-semibold text-sm text-gray-800">{photo.caption}</p>
                   <p className="text-xs text-gray-400 mt-1">{photo.date}</p>

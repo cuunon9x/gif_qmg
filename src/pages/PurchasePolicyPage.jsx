@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import UiIcon from '../components/UiIcon'
+import { cloudinaryOptimized } from '../lib/cloudinary'
 
 // Policy poster (12/2026): the full delivery / installation / warranty
 // policy as a poster image — shown at its natural (square) ratio, centered.
@@ -176,7 +177,7 @@ export default function PurchasePolicyPage() {
           </p>
           <a href={POLICY_POSTER} target="_blank" rel="noreferrer" title="Xem ảnh cỡ lớn">
             <img
-              src={POLICY_POSTER}
+              src={cloudinaryOptimized(POLICY_POSTER, 1200)}
               alt="Chính sách giao hàng, lắp đặt và bảo trì của QMG HVAC áp dụng cho sản phẩm máy lạnh"
               className="w-full h-auto block rounded-2xl shadow-md border border-gray-100"
             />
