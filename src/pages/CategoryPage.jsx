@@ -17,7 +17,7 @@ import { fetchProductPage, buildProductQuery, FETCH_DEBOUNCE_MS } from '../lib/p
 const PAGE_SIZE = 20
 
 export default function CategoryPage({ category, childSlugs, parentCat, subCat }) {
-  const { subcategories } = useCatalog()
+  const { products: initialProducts, categoryStats, subcategories } = useCatalog()
   const [searchParams, setSearchParams] = useSearchParams()
   const [sheetOpen, setSheetOpen] = useState(false)
   // Buying guide (AC only): collapsed by default — shows up to the
@@ -28,11 +28,27 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
   // (paginated) instead of slicing the full in-memory catalog, so the page
   // only downloads the products it shows. Filter facet options come from
   // the server too (facets), computed from the whole category.
-  const [items, setItems] = useState([])
-  const [total, setTotal] = useState(0)
+  // First paint uses the prerendered first-20 products (per-page
+  // initialData) so the grid is visible immediately; the fetch below
+  // then refreshes them from the live API for price freshness.
+  const initialItems = (() => {
+    const list = Array.isArray(initialProducts) ? initialProducts : []
+    if (!list.length) return []
+    const allowed = new Set(childSlugs && childSlugs.length ? [...childSlugs, category] : [category])
+    return list.every((p) => allowed.has(p?.category)) ? list : []
+  })()
+  const [items, setItems] = useState(initialItems)
+  const [total, setTotal] = useState(() => {
+    const statCount = categoryStats?.[category]?.count
+    if (typeof statCount === 'number' && statCount > 0) return statCount
+    // Brand page (no parent stat): if the embedded list is short of a
+    // full page it is the whole brand, so its length is the total.
+    if (initialItems.length > 0 && initialItems.length < PAGE_SIZE) return initialItems.length
+    return 0
+  })
   const [facets, setFacets] = useState({ hp: [], area: [], hasInverter: false, brands: [], priceByHp: [] })
   const [page, setPage] = useState(1)
-  const [listLoading, setListLoading] = useState(true)
+  const [listLoading, setListLoading] = useState(initialItems.length === 0)
   const [loadingMore, setLoadingMore] = useState(false)
   const [listError, setListError] = useState('')
   const [retryTick, setRetryTick] = useState(0)

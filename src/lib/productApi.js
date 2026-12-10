@@ -20,6 +20,7 @@ export function buildProductQuery(params) {
   if (params.q) q.set('q', params.q)
   if (params.hp) q.set('hp', params.hp)
   if (params.inverter) q.set('inverter', 'true')
+  if (params.featured) q.set('featured', 'true')
   if (params.area) q.set('area', params.area)
   if (params.band) q.set('band', params.band)
   if (params.min != null) q.set('min', String(params.min))
@@ -55,4 +56,26 @@ export async function fetchProductBySlug(slug, signal) {
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`Product detail failed: ${res.status}`)
   return res.json()
+}
+
+// Several products by slug, fetched in parallel (compare page / tray /
+// cart: at most a handful of slugs, so individual detail calls are cheaper
+// than downloading the whole catalog). Returns a Map slug → product;
+// slugs that 404 are simply absent. A single failed fetch does not fail
+// the rest.
+export async function fetchProductsBySlugs(slugs, signal) {
+  const list = [...new Set((slugs || []).filter(Boolean))]
+  const out = new Map()
+  if (!list.length) return out
+  const results = await Promise.all(
+    list.map((slug) =>
+      fetchProductBySlug(slug, signal)
+        .then((p) => ({ slug, product: p }))
+        .catch(() => ({ slug, product: null })),
+    ),
+  )
+  for (const { slug, product } of results) {
+    if (product) out.set(slug, product)
+  }
+  return out
 }

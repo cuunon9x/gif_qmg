@@ -10,6 +10,15 @@ function apiHeaders(extra = {}) {
 
 const CatalogContext = createContext(null)
 
+// Lazy catalog (12/2026): the context NO LONGER downloads the full product
+// catalog (~600KB) on app mount. `products` is only the per-page data the
+// prerender embedded for first paint (e.g. one product on a detail page,
+// the first 20 on a category page, featured/bestsellers on the homepage).
+// Pages that need more products fetch them themselves via src/lib/productApi
+// (single product by slug, or a paginated/filtered list). Categories and
+// subcategories are small (6 + 43 items) and are still refreshed on mount
+// so the nav stays fresh. Site content (projects/reels/photos/articles/
+// sale banner) is refreshed by the pages that show it, as before.
 export function CatalogProvider({ children, initialData }) {
   const [products, setProducts] = useState(initialData?.products ?? [])
   const [categories, setCategories] = useState(initialData?.categories ?? [])
@@ -19,6 +28,10 @@ export function CatalogProvider({ children, initialData }) {
   const [reels, setReels] = useState(initialData?.reels ?? [])
   const [projectPhotos, setProjectPhotos] = useState(initialData?.projectPhotos ?? [])
   const [articles, setArticles] = useState(initialData?.articles ?? [])
+  // Per-parent-category stats for the homepage CategoryNav
+  // ({ [parentSlug]: { count, minPrice, photo } }), embedded by the
+  // prerender for first paint and refreshed by CategoryNav.
+  const [categoryStats, setCategoryStats] = useState(initialData?.categoryStats ?? {})
   const SALE_BANNER_DEFAULT = { active: false, image: '', title: '', subtitle: '', ctaText: '', ctaLink: '' }
   function normSaleBanner(v) {
     return v && typeof v === 'object' && !Array.isArray(v) ? { ...SALE_BANNER_DEFAULT, ...v } : SALE_BANNER_DEFAULT
@@ -27,12 +40,14 @@ export function CatalogProvider({ children, initialData }) {
   const [loading, setLoading] = useState(!initialData)
   const [error, setError] = useState('')
 
-  async function loadCatalog() {
+  // Load the small, non-product data (categories/subcategories + site
+  // content). Used on SPA-only routes where there is no prerendered
+  // initialData. It never fetches the product catalog.
+  async function loadSiteData() {
     setLoading(true)
     setError('')
     try {
-      const [productsRes, categoriesRes, subcatsRes, projectsRes, reelsRes, photosRes, articlesRes, saleBannerRes] = await Promise.all([
-        fetch(`${API_BASE}/api/products`, { headers: apiHeaders() }),
+      const [categoriesRes, subcatsRes, projectsRes, reelsRes, photosRes, articlesRes, saleBannerRes] = await Promise.all([
         fetch(`${API_BASE}/api/categories`, { headers: apiHeaders() }),
         fetch(`${API_BASE}/api/subcategories`, { headers: apiHeaders() }),
         fetch(`${API_BASE}/api/projects`, { headers: apiHeaders() }),
@@ -41,11 +56,10 @@ export function CatalogProvider({ children, initialData }) {
         fetch(`${API_BASE}/api/articles`, { headers: apiHeaders() }),
         fetch(`${API_BASE}/api/sale-banner`, { headers: apiHeaders() }),
       ])
-      if (!productsRes.ok || !categoriesRes.ok) {
-        throw new Error(`Catalog API failed: ${productsRes.status}/${categoriesRes.status}`)
+      if (!categoriesRes.ok) {
+        throw new Error(`Catalog API failed: ${categoriesRes.status}`)
       }
-      const [productsJson, categoriesJson, subcatsJson, projectsJson, reelsJson, photosJson, articlesJson, saleBannerJson] = await Promise.all([
-        productsRes.json(),
+      const [categoriesJson, subcatsJson, projectsJson, reelsJson, photosJson, articlesJson, saleBannerJson] = await Promise.all([
         categoriesRes.json(),
         subcatsRes.ok ? subcatsRes.json() : Promise.resolve([]),
         projectsRes.ok ? projectsRes.json() : Promise.resolve([]),
@@ -54,7 +68,6 @@ export function CatalogProvider({ children, initialData }) {
         articlesRes.ok ? articlesRes.json() : Promise.resolve([]),
         saleBannerRes.ok ? saleBannerRes.json() : Promise.resolve(null),
       ])
-      setProducts(Array.isArray(productsJson) ? productsJson : [])
       setCategories(Array.isArray(categoriesJson) ? categoriesJson : [])
       setSubcategories(Array.isArray(subcatsJson) ? subcatsJson : [])
       setProjects(Array.isArray(projectsJson) ? projectsJson : [])
@@ -63,7 +76,6 @@ export function CatalogProvider({ children, initialData }) {
       setArticles(Array.isArray(articlesJson) ? articlesJson : [])
       setSaleBanner(normSaleBanner(saleBannerJson))
     } catch (err) {
-      setProducts([])
       setCategories([])
       setSubcategories([])
       setError(err.message || 'Failed to load catalog')
@@ -72,35 +84,33 @@ export function CatalogProvider({ children, initialData }) {
     }
   }
 
-  // Refresh only the prerender-only catalog data (products / categories /
-  // subcategories) in the background. Unlike loadCatalog, a failed refresh
-  // keeps the prerendered data instead of clearing it, and it never touches
-  // the loading flag, so the first paint never flickers. Public pages get
-  // fresh prices on every load — no redeploy needed after an admin edit.
-  async function refreshCatalog() {
+  // Refresh only categories/subcategories in the background (small).
+  // Unlike the old refreshCatalog, this never touches the product list,
+  // so it can never trigger a full-catalog download. A failed refresh
+  // keeps the prerendered data instead of clearing it, and it never
+  // touches the loading flag, so the first paint never flickers.
+  async function refreshTaxonomy() {
     try {
-      const [productsRes, categoriesRes, subcatsRes] = await Promise.all([
-        fetch(`${API_BASE}/api/products`, { headers: apiHeaders() }),
+      const [categoriesRes, subcatsRes] = await Promise.all([
         fetch(`${API_BASE}/api/categories`, { headers: apiHeaders() }),
         fetch(`${API_BASE}/api/subcategories`, { headers: apiHeaders() }),
       ])
-      if (!productsRes.ok || !categoriesRes.ok) return
-      const [productsJson, categoriesJson, subcatsJson] = await Promise.all([
-        productsRes.json(),
+      if (!categoriesRes.ok) return
+      const [categoriesJson, subcatsJson] = await Promise.all([
         categoriesRes.json(),
         subcatsRes.ok ? subcatsRes.json() : Promise.resolve(null),
       ])
-      if (Array.isArray(productsJson)) setProducts(productsJson)
       if (Array.isArray(categoriesJson)) setCategories(categoriesJson)
       if (Array.isArray(subcatsJson)) setSubcategories(subcatsJson)
     } catch {
-      // Keep the prerendered catalog on failure.
+      // Keep the prerendered taxonomy on failure.
     }
   }
 
   useEffect(() => {
-    if (initialData) refreshCatalog()
-    else loadCatalog()
+    if (initialData) refreshTaxonomy()
+    else loadSiteData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Refresh only the admin-managed site content (projects / reels / photos /
@@ -134,8 +144,8 @@ export function CatalogProvider({ children, initialData }) {
   }
 
   const value = useMemo(
-    () => ({ products, categories, subcategories, projects, reels, projectPhotos, articles, saleBanner, loading, error, reloadCatalog: loadCatalog, refreshCatalog, refreshSiteContent }),
-    [products, categories, subcategories, projects, reels, projectPhotos, articles, saleBanner, loading, error],
+    () => ({ products, categories, subcategories, projects, reels, projectPhotos, articles, saleBanner, categoryStats, setCategoryStats, loading, error, reloadCatalog: loadSiteData, refreshCatalog: refreshTaxonomy, refreshSiteContent }),
+    [products, categories, subcategories, projects, reels, projectPhotos, articles, saleBanner, categoryStats, loading, error],
   )
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>

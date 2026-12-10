@@ -19,7 +19,7 @@ import { QmgCommitment, PdpQA, PdpAskForm, PdpSurvey, PriceAlert } from '../comp
 import useInView from '../hooks/useInView'
 
 import { useCatalog } from '../context/CatalogContext'
-import { fetchProductBySlug } from '../lib/productApi'
+import { fetchProductBySlug, fetchProductPage } from '../lib/productApi'
 
 import { parseDescription } from '../lib/description'
 
@@ -129,15 +129,15 @@ export default function ProductDetailPage({ onCartOpen }) {
 
   const { products, categories, subcategories, loading } = useCatalog()
 
-  // Single-product API (12/2026): when the product is not already in the
-  // loaded catalog (e.g. a new product with no prerendered page yet), fetch
-  // just that one product instead of waiting for the whole catalog. The
-  // catalog lookup stays the first choice so prerendered pages render
-  // instantly.
+  // Single-product API (12/2026) + lazy catalog: the prerendered product
+  // (from the per-page initialData) renders instantly on first paint; a
+  // background single-product fetch then refreshes the live price/name,
+  // so a change saved in admin shows up on the next page load. The same
+  // fetch also covers a new product with no prerendered page yet.
   const [fetchedProduct, setFetchedProduct] = useState(null)
   const [fetchingSingle, setFetchingSingle] = useState(false)
   const catalogProduct = products.find(p => p.slug === slug) || null
-  const product = catalogProduct || fetchedProduct
+  const product = fetchedProduct || catalogProduct
 
   useEffect(() => {
     // New slug: drop any previously fetched product.
@@ -146,16 +146,16 @@ export default function ProductDetailPage({ onCartOpen }) {
   }, [slug])
 
   useEffect(() => {
-    if (catalogProduct || !slug) return
+    if (!slug) return undefined
     const ctrl = new AbortController()
     let cancelled = false
     setFetchingSingle(true)
     fetchProductBySlug(slug, ctrl.signal)
-      .then((p) => { if (!cancelled) setFetchedProduct(p) })
-      .catch((err) => { if (!cancelled && err?.name !== 'AbortError') setFetchedProduct(null) })
+      .then((p) => { if (!cancelled && p) setFetchedProduct(p) })
+      .catch(() => {})
       .finally(() => { if (!cancelled) setFetchingSingle(false) })
     return () => { cancelled = true; ctrl.abort() }
-  }, [slug, catalogProduct])
+  }, [slug])
 
   // Breadcrumb: Trang chủ / <danh mục cha> / <hãng> / <tên sản phẩm> (12/2026)
 
@@ -420,11 +420,27 @@ export default function ProductDetailPage({ onCartOpen }) {
 
 
 
-  const related = products
-
-    .filter(p => p.category === product.category && p.slug !== product.slug)
-
-    .slice(0, 4)
+  // Related products: first paint uses the prerendered same-brand products
+  // (embedded per-page); a background fetch refreshes them from the live
+  // API (same category) instead of reading the whole catalog.
+  const [related, setRelated] = useState(() =>
+    (products || [])
+      .filter(p => p.category === product.category && p.slug !== product.slug)
+      .slice(0, 4),
+  )
+  useEffect(() => {
+    if (!product?.category) return undefined
+    const ctrl = new AbortController()
+    fetchProductPage({ category: product.category, limit: 5 }, ctrl.signal)
+      .then((data) =>
+        setRelated(
+          data.products.filter(p => p.slug !== product.slug).slice(0, 4),
+        ),
+      )
+      .catch(() => {})
+    return () => ctrl.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.category, product?.slug])
 
   const selectedVariant = variants.find((v) => v?.id === variantId) || null
 

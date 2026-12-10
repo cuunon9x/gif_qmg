@@ -1,8 +1,10 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
 import { minPriceNum } from '../lib/search'
 import { formatVND } from '../lib/price'
+import { fetchProductPage } from '../lib/productApi'
 
 const CAT_STYLES = {
   'may-lanh':  { bg: 'from-blue-500 to-cyan-400',    text: 'text-blue-50' },
@@ -25,20 +27,51 @@ const STOCK_PHOTOS = {
     'dich-vu': 'https://images.unsplash.com/photo-1792799888905-8696bd32a11a?fm=jpg&q=80&w=1200&auto=format&fit=crop',
 }
 
-// Photo for a category card: the first product photo of a brand in this
-// category, else the stock photo for the category, else null (gradient only).
-function photoForCategory(slug, products, subcategories) {
-    const brandParent = {}
-    subcategories.forEach((s) => { brandParent[s.slug] = s.parentSlug })
-    const product = (products || []).find(
-        (p) => brandParent[p.brand || p.category] === slug || p.category === slug,
-    )
-    return (product && (product.images?.[0] || product.image)) || STOCK_PHOTOS[slug] || null
+// Photo for a category card: the cheapest product's photo (from the
+// per-category stats), else the stock photo, else null (gradient only).
+function photoForCategory(slug, categoryStats) {
+  return categoryStats?.[slug]?.photo || STOCK_PHOTOS[slug] || null
 }
 
 export default function CategoryNav() {
   const [ref, inView] = useInView()
-  const { categories, subcategories, products, loading } = useCatalog()
+  const { categories, subcategories, categoryStats, setCategoryStats, loading } = useCatalog()
+
+  // Lazy catalog (12/2026): count / min price / photo per parent category
+  // come from the prerendered categoryStats (first paint). A background
+  // refresh keeps them fresh without downloading the whole catalog — one
+  // tiny request per parent category (cheapest product + total count).
+  useEffect(() => {
+    const parents = (categories || []).filter((c) => !c.isService)
+    if (!parents.length) return
+    const ctrl = new AbortController()
+    Promise.all(
+      parents.map((cat) =>
+        fetchProductPage({ category: cat.slug, limit: 1, sort: 'priceAsc' }, ctrl.signal)
+          .then((data) => {
+            const cheapest = (data.products || [])[0] || null
+            if (!cheapest) return null
+            return {
+              slug: cat.slug,
+              stat: {
+                count: data.total,
+                minPrice: minPriceNum(cheapest),
+                photo: (Array.isArray(cheapest.images) && cheapest.images[0]) || cheapest.image || null,
+              },
+            }
+          })
+          .catch(() => null),
+      ),
+    ).then((results) => {
+      const next = {}
+      for (const r of results) if (r) next[r.slug] = r.stat
+      if (Object.keys(next).length) {
+        setCategoryStats((cur) => ({ ...(cur || {}), ...next }))
+      }
+    })
+    return () => ctrl.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categories.length])
 
   // Only non-service parent cats + service at end
   const productCats = categories.filter(c => !c.isService).sort((a, b) => (a.order ?? 99) - (b.order ?? 99))
@@ -66,12 +99,10 @@ export default function CategoryNav() {
             {ordered.map((cat, i) => {
               const style = CAT_STYLES[cat.slug] || DEFAULT_STYLE
               const subCount = subcategories.filter(s => s.parentSlug === cat.slug).length
-              const photo = photoForCategory(cat.slug, products, subcategories)
-              const catProducts = (products || []).filter(
-                (p) => subcategories.find((s) => s.slug === (p.brand || p.category))?.parentSlug === cat.slug || p.category === cat.slug,
-              )
-              const minPrices = catProducts.map((p) => minPriceNum(p)).filter((n) => n > 0)
-              const minPrice = minPrices.length ? Math.min(...minPrices) : 0
+              const photo = photoForCategory(cat.slug, categoryStats)
+              const stat = categoryStats?.[cat.slug] || null
+              const catCount = stat ? stat.count : 0
+              const minPrice = stat ? (Number(stat.minPrice) || 0) : 0
               return (
                 <Link
                   key={cat.slug}
@@ -90,12 +121,12 @@ export default function CategoryNav() {
                       {subCount} thương hiệu
                     </span>
                   )}
-                  {!cat.isService && catProducts.length > 0 && (
+                  {!cat.isService && catCount > 0 && (
                     <span className="relative text-[10px] sm:text-xs opacity-90 font-semibold hidden sm:block">
-                      {catProducts.length} sản phẩm{minPrice > 0 ? ` · Từ ${formatVND(minPrice)}` : ''}
+                      {catCount} sản phẩm{minPrice > 0 ? ` · Từ ${formatVND(minPrice)}` : ''}
                     </span>
                   )}
-                  {!cat.isService && catProducts.length === 0 && (
+                  {!cat.isService && catCount === 0 && (
                     <span className="relative text-[10px] sm:text-xs opacity-75 hidden sm:block">
                       Sắp có hàng
                     </span>

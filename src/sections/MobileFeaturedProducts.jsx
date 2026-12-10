@@ -1,13 +1,30 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalog } from '../context/CatalogContext'
 import ProductCard from '../components/ProductCard'
 import { saleInfo } from '../lib/search'
+import { fetchProductPage } from '../lib/productApi'
 
 export default function MobileFeaturedProducts() {
   const { products, loading } = useCatalog()
   // Mobile shows 3 rows of the 2-column grid (12/2026, user request):
   // 6 products, instead of the old 3-item horizontal swipe.
-  const featured = products.filter(p => p.featured && saleInfo(p).discount <= 0).slice(0, 6)
+  // Lazy catalog (12/2026): first paint uses the prerendered featured
+  // products; a background fetch keeps prices fresh without downloading
+  // the whole catalog.
+  const [featured, setFeatured] = useState(() =>
+    (products || []).filter((p) => p.featured && saleInfo(p).discount <= 0).slice(0, 6),
+  )
+  useEffect(() => {
+    const ctrl = new AbortController()
+    fetchProductPage({ featured: true, limit: 20 }, ctrl.signal)
+      .then((data) =>
+        setFeatured(data.products.filter((p) => saleInfo(p).discount <= 0).slice(0, 6)),
+      )
+      .catch(() => {})
+    return () => ctrl.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <section className="sm:hidden py-10 bg-white border-b border-gray-100">
@@ -38,4 +55,3 @@ export default function MobileFeaturedProducts() {
     </section>
   )
 }
-

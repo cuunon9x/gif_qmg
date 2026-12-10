@@ -1,26 +1,41 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
-import { useCatalog } from '../context/CatalogContext'
 import { displayPrice } from '../lib/price'
+import { fetchProductsBySlugs } from '../lib/productApi'
 
 export default function CartDrawer({ open, onClose }) {
   const { items, totalQty, totalPrice, formatVND, remove, updateQty, changeVariant } = useCart()
-  const { products, loading: catalogLoading } = useCatalog()
+  // Lazy catalog (12/2026): the cart items' products are fetched
+  // individually by slug (only while the drawer is open) instead of
+  // downloading the whole catalog. The fetch powers the variant
+  // dropdown and the 'no longer sold' check.
+  const [productBySlug, setProductBySlug] = useState(new Map())
+  const [checking, setChecking] = useState(false)
+  const [hasChecked, setHasChecked] = useState(false)
+  const itemSlugs = items.map((it) => it.slug).filter(Boolean).join(',')
+  useEffect(() => {
+    if (!open || !items.length) return undefined
+    const ctrl = new AbortController()
+    let cancelled = false
+    setChecking(true)
+    fetchProductsBySlugs(items.map((it) => it.slug), ctrl.signal)
+      .then((map) => { if (!cancelled) { setProductBySlug(map); setHasChecked(true) } })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setChecking(false) })
+    return () => { cancelled = true; ctrl.abort() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, itemSlugs])
   // Cart keys whose product no longer exists in the live catalog (hidden
   // by the shop, e.g. deactivated by admin) — checkout would reject them.
+  // Only flagged after the check finishes, so a slow fetch never
+  // falsely marks items as gone.
   const goneKeys = useMemo(() => {
-    if (catalogLoading) return new Set()
-    const live = new Set((products || []).map((p) => p.slug))
+    if (checking || !hasChecked) return new Set()
     return new Set(
-      items.filter((it) => it.slug && !live.has(it.slug)).map((it) => it.cartKey || it.slug),
+      items.filter((it) => it.slug && !productBySlug.has(it.slug)).map((it) => it.cartKey || it.slug),
     )
-  }, [items, products, catalogLoading])
-  const productBySlug = useMemo(() => {
-    const map = new Map()
-    for (const p of products || []) if (p?.slug) map.set(p.slug, p)
-    return map
-  }, [products])
+  }, [items, productBySlug, checking, hasChecked])
 
   return (
     <>

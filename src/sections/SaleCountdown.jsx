@@ -1,14 +1,36 @@
+import { useEffect, useState } from 'react'
 import ProductCard from '../components/ProductCard'
 import { useCatalog } from '../context/CatalogContext'
 import { saleInfo } from '../lib/search'
 import { saleBannerTheme } from '../lib/saleBannerThemes'
+import { fetchProductPage } from '../lib/productApi'
 
 export default function SaleCountdown() {
   const { products, loading, saleBanner } = useCatalog()
 
-  const saleProducts = products
-    .filter((p) => saleInfo(p).discount > 0)
-    .sort((a, b) => saleInfo(b).discount - saleInfo(a).discount)
+  // Lazy catalog (12/2026): first paint uses the prerendered on-sale
+  // products; a background fetch keeps the sale list fresh without
+  // downloading the whole catalog. The sale is currently on hold
+  // (0 products on sale), so this renders nothing until a sale runs.
+  const [saleProducts, setSaleProducts] = useState(() =>
+    (products || [])
+      .filter((p) => saleInfo(p).discount > 0)
+      .sort((a, b) => saleInfo(b).discount - saleInfo(a).discount),
+  )
+  useEffect(() => {
+    const ctrl = new AbortController()
+    fetchProductPage({ sort: 'discount', limit: 50 }, ctrl.signal)
+      .then((data) =>
+        setSaleProducts(
+          data.products
+            .filter((p) => saleInfo(p).discount > 0)
+            .sort((a, b) => saleInfo(b).discount - saleInfo(a).discount),
+        ),
+      )
+      .catch(() => {})
+    return () => ctrl.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   if (loading || saleProducts.length === 0) return null
 

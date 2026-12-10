@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useCatalog } from '../context/CatalogContext'
 import { metaForRoute } from '../lib/seo'
+import { fetchProductBySlug } from '../lib/productApi'
 
 function setMetaContent(selector, content) {
   const el = document.head.querySelector(selector)
@@ -27,9 +28,33 @@ function setJsonLd(jsonLd) {
 export default function SeoHead() {
   const { pathname } = useLocation()
   const { products, categories, subcategories } = useCatalog()
+  // Lazy catalog (12/2026): the context only holds the per-page products,
+  // so on a detail page reached by client-side navigation the product may
+  // not be in `products` (e.g. it was on page 2 of a category). Fetch it
+  // by slug so the tab title / meta tags stay correct instead of falling
+  // back to 'Không tìm thấy sản phẩm'. (On a full page load the
+  // prerendered product is already in `products`, so no fetch runs.)
+  const [detailProduct, setDetailProduct] = useState(null)
+  const detailSlug = pathname.startsWith('/san-pham/')
+    ? pathname.slice('/san-pham/'.length).split('/')[0] : ''
+  useEffect(() => {
+    setDetailProduct(null)
+    if (!detailSlug) return undefined
+    if ((products || []).some((p) => p.slug === detailSlug)) return undefined
+    const ctrl = new AbortController()
+    fetchProductBySlug(detailSlug, ctrl.signal)
+      .then((p) => { if (p) setDetailProduct(p) })
+      .catch(() => {})
+    return () => ctrl.abort()
+  }, [detailSlug, products])
+  const effectiveProducts = useMemo(() => {
+    if (!detailProduct) return products
+    if ((products || []).some((p) => p.slug === detailProduct.slug)) return products
+    return [...(products || []), detailProduct]
+  }, [products, detailProduct])
   const meta = useMemo(
-    () => metaForRoute(pathname, { products, categories, subcategories }),
-    [pathname, products, categories, subcategories],
+    () => metaForRoute(pathname, { products: effectiveProducts, categories, subcategories }),
+    [pathname, effectiveProducts, categories, subcategories],
   )
 
   useEffect(() => {

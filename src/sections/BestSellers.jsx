@@ -1,15 +1,29 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ProductCard from '../components/ProductCard'
 import { useCatalog } from '../context/CatalogContext'
+import { fetchProductPage } from '../lib/productApi'
 
 export default function BestSellers() {
   const { products, loading } = useCatalog()
   const trackRef = useRef(null)
 
-  const best = [...products]
-    .filter((p) => (Number(p.soldCount) || 0) > 0)
-    .sort((a, b) => (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0))
-    .slice(0, 8)
+  // Lazy catalog (12/2026): first paint uses the prerendered bestsellers;
+  // a background fetch keeps prices fresh without downloading the whole
+  // catalog.
+  const [best, setBest] = useState(() =>
+    [...(products || [])]
+      .filter((p) => (Number(p.soldCount) || 0) > 0)
+      .sort((a, b) => (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0))
+      .slice(0, 8),
+  )
+  useEffect(() => {
+    const ctrl = new AbortController()
+    fetchProductPage({ sort: 'bestseller', limit: 8 }, ctrl.signal)
+      .then((data) => setBest(data.products))
+      .catch(() => {})
+    return () => ctrl.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   if (loading || best.length === 0) return null
 

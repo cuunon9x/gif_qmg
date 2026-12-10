@@ -222,6 +222,116 @@ async function main() {
   const { metaForRoute, OG_IMAGE_DEFAULT } = await import(
     pathToFileURL(path.join(ROOT, 'src', 'lib', 'seo.js')).href
   )
+  const { minPriceNum, saleInfo } = await import(
+    pathToFileURL(path.join(ROOT, 'src', 'lib', 'search.js')).href
+  )
+  const { hpOptions } = await import(
+    pathToFileURL(path.join(ROOT, 'src', 'lib', 'categoryFilters.js')).href
+  )
+
+  // Per-route catalog (lazy catalog, 12/2026): the static HTML used to embed
+  // the FULL catalog (~600KB) in window.__CATALOG__ on every page, and the
+  // client re-downloaded it via the API on mount. Now each route embeds
+  // only the products it needs for first paint; the client fetches the
+  // rest on demand (single product / paginated list). Categories,
+  // subcategories and site content are small and stay whole.
+  const byIdAsc = (a, b) => (Number(a?.id) || 0) - (Number(b?.id) || 0)
+  const subBySlug = new Map(subcategories.map((s) => [s.slug, s]))
+  const parentOf = (p) => subBySlug.get(p?.category)?.parentSlug || p?.category || ''
+  // Cheapest product (by min price) in a parent category, for the homepage
+  // CategoryNav photo + "Từ ..." price.
+  function cheapestInParent(parentSlug) {
+    const list = products.filter((p) => parentOf(p) === parentSlug)
+    if (!list.length) return null
+    return [...list].sort((a, b) => minPriceNum(a) - minPriceNum(b))[0] || null
+  }
+  // Per-parent-category stats for the homepage CategoryNav
+  // ({ [parentSlug]: { count, minPrice, photo } }).
+  const categoryStats = {}
+  for (const c of categories) {
+    if (c.isService) continue
+    const list = products.filter((p) => parentOf(p) === c.slug)
+    if (!list.length) continue
+    const cheapest = [...list].sort((a, b) => minPriceNum(a) - minPriceNum(b))[0]
+    const minPrice = minPriceNum(cheapest)
+    const photo = (Array.isArray(cheapest.images) && cheapest.images[0]) || cheapest.image || null
+    categoryStats[c.slug] = { count: list.length, minPrice, photo }
+  }
+  function pageCatalogFor(routePath) {
+    const base = {
+      categories,
+      subcategories,
+      projects: catalog.projects || [],
+      reels: catalog.reels || [],
+      projectPhotos: catalog.projectPhotos || [],
+      articles: catalog.articles || [],
+      saleBanner: catalog.saleBanner || null,
+      categoryStats,
+    }
+    // Homepage: featured (all) + top bestsellers + on-sale products +
+    // one cheapest per parent category + one may-lanh product per HP
+    // (so the room-area guide links are correct on first paint).
+    if (routePath === '/') {
+      const byId = new Map()
+      const add = (p) => { if (p && p.slug && !byId.has(p.slug)) byId.set(p.slug, p) }
+      for (const p of products.filter((p) => p.featured)) add(p)
+      const best = [...products]
+        .filter((p) => (Number(p.soldCount) || 0) > 0)
+        .sort((a, b) => (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0))
+        .slice(0, 8)
+      for (const p of best) add(p)
+      for (const p of products.filter((p) => saleInfo(p).discount > 0)) add(p)
+      for (const c of categories) {
+        if (c.isService) continue
+        add(cheapestInParent(c.slug))
+      }
+      const mayLanhBrands = new Set(
+        subcategories.filter((s) => s.parentSlug === 'may-lanh').map((s) => s.slug),
+      )
+      const mayLanh = products.filter((p) => mayLanhBrands.has(p.category))
+      // One may-lanh product per HP value present (room-area guide).
+      const hpIds = hpOptions(mayLanh).map((h) => h.id)
+      for (const hpId of hpIds) {
+        const one = mayLanh.find((p) => hpOptions([p]).some((h) => h.id === hpId))
+        add(one)
+      }
+      return { ...base, products: [...byId.values()].sort(byIdAsc) }
+    }
+    // Product detail: the product itself + up to 4 same-brand products
+    // (the "related" row).
+    if (routePath.startsWith('/san-pham/')) {
+      const slug = routePath.slice('/san-pham/'.length)
+      const product = products.find((p) => p.slug === slug)
+      const related = product
+        ? products.filter((p) => p.category === product.category && p.slug !== slug).slice(0, 4)
+        : []
+      return { ...base, products: product ? [product, ...related] : [] }
+    }
+    // Category / brand page: the first 20 products in that category, in
+    // the same order the API returns for page 1 (default sort = id order).
+    const catSlug = routePath.slice(1)
+    const isCategoryRoute =
+      categories.some((c) => c.slug === catSlug) ||
+      subcategories.some((s) => s.slug === catSlug)
+    if (isCategoryRoute) {
+      const allowed = new Set()
+      const parent = categories.find((c) => c.slug === catSlug)
+      if (parent) {
+        for (const s of subcategories) if (s.parentSlug === catSlug) allowed.add(s.slug)
+        allowed.add(catSlug)
+      } else {
+        allowed.add(catSlug)
+      }
+      const list = products
+        .filter((p) => allowed.has(p?.category) || p?.category === catSlug)
+        .sort(byIdAsc)
+        .slice(0, 20)
+      return { ...base, products: list }
+    }
+    // All other routes (compare, news, articles, projects, about,
+    // policies, checkout): no products needed for first paint.
+    return { ...base, products: [] }
+  }
 
   // Routes to prerender. /tim-kiem (query-driven, noindex) and /admin/* stay
   // SPA-only via the 404.html fallback.
@@ -264,9 +374,14 @@ async function main() {
 
   let count = 0
   for (const route of routes) {
+    // Per-route catalog for first paint (lazy catalog): the SSR render and
+    // the embedded window.__CATALOG__ get only this route's products, not
+    // the full ~600KB catalog. Meta tags still use the full catalog so
+    // og:image / JSON-LD stay correct for every route.
+    const pageCatalog = pageCatalogFor(route.path)
     const meta = metaForRoute(route.path, catalog)
-    const rendered = render(route.path, catalog)
-    const page = injectPage(template, rendered, meta, catalog, OG_IMAGE_DEFAULT)
+    const rendered = render(route.path, pageCatalog)
+    const page = injectPage(template, rendered, meta, pageCatalog, OG_IMAGE_DEFAULT)
     const outPath =
       route.path === '/'
         ? path.join(DIST, 'index.html')

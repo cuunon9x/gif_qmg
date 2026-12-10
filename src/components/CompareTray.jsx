@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useCatalog } from '../context/CatalogContext'
 import { COMPARE_MIN, compareUrl, useCompare } from '../context/CompareContext'
+import { fetchProductsBySlugs } from '../lib/productApi'
 
 // Fixed bottom compare tray (FPT Shop style): after the first product
 // is added, a dark bar appears with a mini card per product
@@ -16,12 +16,24 @@ import { COMPARE_MIN, compareUrl, useCompare } from '../context/CompareContext'
 // text; the product mini card is rounded-xl too.
 export default function CompareTray() {
   const { items, remove, clear, notice } = useCompare()
-  const { products } = useCatalog()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [collapsed, setCollapsed] = useState(false)
 
-  const bySlug = new Map((products || []).map((p) => [p.slug, p]))
+  // Lazy catalog (12/2026): the tray's products (at most 3) are fetched
+  // individually by slug instead of downloading the whole catalog.
+  const [bySlug, setBySlug] = useState(new Map())
+  useEffect(() => {
+    const slugs = items.map((it) => it.slug).filter(Boolean)
+    if (!slugs.length) { setBySlug(new Map()); return undefined }
+    const ctrl = new AbortController()
+    let cancelled = false
+    fetchProductsBySlugs(slugs, ctrl.signal)
+      .then((map) => { if (!cancelled) setBySlug(map) })
+      .catch(() => {})
+    return () => { cancelled = true; ctrl.abort() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items.map((it) => it.slug).join(',')])
   const shown = items.filter((it) => bySlug.has(it.slug))
 
   // No tray on the compare page itself — the page IS the comparison

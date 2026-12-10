@@ -11,6 +11,7 @@ import {
 import { SHARED_SPEC_FIELDS, VARIANT_SPEC_FIELDS } from '../lib/compareSpecs'
 import { parseDescription } from '../lib/description'
 import { displayPrice, discountPercent, formatSoldCount, formatVND } from '../lib/price'
+import { fetchProductsBySlugs } from '../lib/productApi'
 
 // Compare page (FPT Shop style): /so-sanh?sp=slug:variantId-vs-slug:variantId
 // Products are COLUMNS, attributes are ROWS. The URL is the source of
@@ -97,12 +98,30 @@ function MobileSpecRow({ label, columns, get }) {
 }
 
 export default function ComparePage() {
-  const { products, subcategories, loading } = useCatalog()
+  const { subcategories } = useCatalog()
   const { items: trayItems, setItems } = useCompare()
   const { add, buildCartKey } = useCart()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const sp = searchParams.get('sp') || ''
+  // Lazy catalog (12/2026): the compared products (at most 3, from the
+  // ?sp= URL) are fetched individually by slug instead of downloading
+  // the whole catalog. Subcategories (parent/brand labels) still come
+  // from the context — they are small.
+  const [fetchedBySlug, setFetchedBySlug] = useState(new Map())
+  const [fetching, setFetching] = useState(false)
+  useEffect(() => {
+    const slugs = parseCompareParam(sp).map((it) => it.slug).filter(Boolean)
+    if (!slugs.length) { setFetchedBySlug(new Map()); setFetching(false); return undefined }
+    const ctrl = new AbortController()
+    let cancelled = false
+    setFetching(true)
+    fetchProductsBySlugs(slugs, ctrl.signal)
+      .then((map) => { if (!cancelled) setFetchedBySlug(map) })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setFetching(false) })
+    return () => { cancelled = true; ctrl.abort() }
+  }, [sp])
   const [diffOnly, setDiffOnly] = useState(false)
   const [addedSlug, setAddedSlug] = useState('')
   // Mobile (FPT style): active spec tab + compact sticky header.
@@ -114,7 +133,7 @@ export default function ComparePage() {
   const tableHeadRef = useRef(null)
   const today = new Date().toLocaleDateString('vi-VN')
 
-  const bySlug = useMemo(() => new Map((products || []).map((p) => [p.slug, p])), [products])
+  const bySlug = fetchedBySlug
   const parentOf = useMemo(() => {
     const m = new Map((subcategories || []).map((s) => [s.slug, s.parentSlug || '']))
     return (product) => m.get(product?.category) || ''
@@ -369,7 +388,7 @@ export default function ComparePage() {
   )
 
   if (!columns.length) {
-    if (loading && !products.length) {
+    if (fetching) {
       return <div className="max-w-6xl mx-auto px-4 pt-28 pb-16 text-center text-gray-500">Đang tải sản phẩm…</div>
     }
     return (

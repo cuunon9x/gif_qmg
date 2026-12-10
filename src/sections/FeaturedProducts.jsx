@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react'
 import ProductCard from '../components/ProductCard'
 import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
+import { fetchProductPage } from '../lib/productApi'
 
 export default function FeaturedProducts() {
   const [headRef, headIn] = useInView()
@@ -9,7 +11,20 @@ export default function FeaturedProducts() {
   // Homepage shows at most 10 featured products (12/2026, user request):
   // 2 full rows of the 5-column grid. The rest stay featured in admin and
   // are still reachable from the category pages.
-  const featuredProducts = products.filter(p => p.featured).slice(0, 10)
+  // Lazy catalog (12/2026): first paint uses the prerendered featured
+  // products; a background fetch keeps prices fresh without downloading
+  // the whole catalog.
+  const [featuredProducts, setFeaturedProducts] = useState(() =>
+    (products || []).filter((p) => p.featured).slice(0, 10),
+  )
+  useEffect(() => {
+    const ctrl = new AbortController()
+    fetchProductPage({ featured: true, limit: 10 }, ctrl.signal)
+      .then((data) => setFeaturedProducts(data.products))
+      .catch(() => {})
+    return () => ctrl.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <section className="py-10 bg-white">

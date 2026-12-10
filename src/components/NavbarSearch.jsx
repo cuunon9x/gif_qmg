@@ -1,29 +1,43 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useCatalog } from '../context/CatalogContext'
-import { matchProducts, minPriceNum } from '../lib/search'
+import { minPriceNum } from '../lib/search'
 import { displayPrice } from '../lib/price'
+import { fetchProductPage, FETCH_DEBOUNCE_MS } from '../lib/productApi'
 
 // Header search with live product suggestions. Used twice in Navbar:
 // desktop (in the nav row) and mobile (expandable row under the nav).
+// Lazy catalog (12/2026): suggestions come from the server search API
+// (q + limit 6) instead of filtering the whole in-memory catalog, so the
+// header never triggers a full-catalog download. Typed input is debounced
+// 500ms (user decision) and superseded requests are cancelled.
 export default function NavbarSearch({ className = '', autoFocus = false, onDone }) {
   const navigate = useNavigate()
-  const { products, subcategories, categories } = useCatalog()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [suggestions, setSuggestions] = useState([])
   const wrapRef = useRef(null)
+  const requestIdRef = useRef(0)
 
   useEffect(() => {
+    const text = query.trim()
+    if (!text) {
+      setSuggestions([])
+      return undefined
+    }
+    const reqId = ++requestIdRef.current
+    const ctrl = new AbortController()
     const t = setTimeout(() => {
-      if (!query.trim()) {
-        setSuggestions([])
-        return
-      }
-      setSuggestions(matchProducts(products, subcategories, categories, query).slice(0, 6))
-    }, 200)
-    return () => clearTimeout(t)
-  }, [query, products, subcategories, categories])
+      fetchProductPage({ q: text, limit: 6 }, ctrl.signal)
+        .then((data) => {
+          if (requestIdRef.current === reqId) setSuggestions(data.products)
+        })
+        .catch(() => {})
+    }, FETCH_DEBOUNCE_MS)
+    return () => {
+      clearTimeout(t)
+      ctrl.abort()
+    }
+  }, [query])
 
   useEffect(() => {
     function handleClick(e) {

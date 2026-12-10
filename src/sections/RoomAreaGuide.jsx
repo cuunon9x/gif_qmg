@@ -1,8 +1,9 @@
-import { useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import useInView from '../hooks/useInView'
 import { useCatalog } from '../context/CatalogContext'
 import { hpOptions } from '../lib/categoryFilters'
+import { fetchProductPage } from '../lib/productApi'
 
 // Room-size → capacity mapping, same as the buying guide on /may-lanh:
 // under 15m² → 1HP, 15–20m² → 1.5HP, 20–30m² → 2HP, over 30m² → 2.5HP+.
@@ -32,15 +33,29 @@ export default function RoomAreaGuide() {
   const { products, subcategories } = useCatalog()
 
   // HP values actually present on may-lanh products (brand slugs are the
-  // subcategories whose parentSlug is 'may-lanh').
-  const availableHps = useMemo(() => {
+  // subcategories whose parentSlug is 'may-lanh'). First paint uses the
+  // prerendered products; a background fetch reads the authoritative HP
+  // list from the server facets, so the links stay correct without
+  // downloading the whole catalog.
+  const [availableHps, setAvailableHps] = useState(() => {
     const brandSlugs = new Set(
       (subcategories || []).filter((s) => s.parentSlug === 'may-lanh').map((s) => s.slug),
     )
     if (!brandSlugs.size) return []
     const mayLanhProducts = (products || []).filter((p) => brandSlugs.has(p.category))
     return hpOptions(mayLanhProducts).map((h) => h.id)
-  }, [products, subcategories])
+  })
+  useEffect(() => {
+    const ctrl = new AbortController()
+    fetchProductPage({ category: 'may-lanh', limit: 1 }, ctrl.signal)
+      .then((data) => {
+        const hps = (data.facets?.hp || []).map((h) => h.id).filter(Boolean)
+        if (hps.length) setAvailableHps(hps)
+      })
+      .catch(() => {})
+    return () => ctrl.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <section className="relative py-10 overflow-hidden">
