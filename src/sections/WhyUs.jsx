@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import useInView from '../hooks/useInView'
 import postImg from '../assets/post/post.png'
+import UiIcon from '../components/UiIcon'
 
 const PROCESS = [
   { step: '01', title: 'Tiếp nhận yêu cầu', desc: 'Tiếp nhận thông tin từ khách hàng, tư vấn nhu cầu sử dụng, loại công trình, diện tích và ngân sách để đưa ra giải pháp phù hợp.' },
@@ -10,9 +11,9 @@ const PROCESS = [
 ]
 
 const STANDARDS = [
-  { icon: '📝', title: 'Báo giá minh bạch', desc: 'Báo giá chi tiết theo từng hạng mục, thiết bị và vẫt tư. Cam kết không phát sinh chi phí ngoài thỏa thuận.' },
-  { icon: '✅', title: 'Thi công đúng kỹ thuật', desc: 'Đội ngũ kỹ thuật viên giàu kinh nghiệm, thi công theo tiêu chuẩn HVAC, đảm bảo an toàn và thẩm mỹ.' },
-  { icon: '🚚', title: 'Đúng tiến độ', desc: 'Cung cấp thiết bị và hoàn thành lắp đặt đúng thời gian cam kết, đáp ứng tiến độ cho mọi công trình.' },
+  { icon: 'memo', title: 'Báo giá minh bạch', desc: 'Báo giá chi tiết theo từng hạng mục, thiết bị và vẫt tư. Cam kết không phát sinh chi phí ngoài thỏa thuận.' },
+  { icon: 'check-circle', title: 'Thi công đúng kỹ thuật', desc: 'Đội ngũ kỹ thuật viên giàu kinh nghiệm, thi công theo tiêu chuẩn HVAC, đảm bảo an toàn và thẩm mỹ.' },
+  { icon: 'truck', title: 'Đúng tiến độ', desc: 'Cung cấp thiết bị và hoàn thành lắp đặt đúng thời gian cam kết, đáp ứng tiến độ cho mọi công trình.' },
 ]
 
 export default function WhyUs() {
@@ -56,7 +57,7 @@ export default function WhyUs() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {STANDARDS.map((s, i) => (
                   <div key={s.title} className="why-card rounded-2xl bg-gray-50/60 p-5 border border-gray-100" style={{ transitionDelay: `${i * 70}ms` }}>
-                    <div className="text-2xl">{s.icon}</div>
+                    <div><UiIcon name={s.icon} className="h-7 w-7" /></div>
                     <div className="mt-3 font-bold text-gray-800 text-sm">{s.title}</div>
                     <div className="mt-1 text-gray-600 text-sm leading-relaxed">{s.desc}</div>
                   </div>

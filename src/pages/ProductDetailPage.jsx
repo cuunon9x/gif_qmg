@@ -1,4 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react'
+import UiIcon from '../components/UiIcon'
 
 import { useParams, Link, useNavigate } from 'react-router-dom'
 
@@ -732,7 +733,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
             <div className="lg:mt-5 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 order-4">
 
-              <h3 className="font-bold text-gray-800 text-sm mb-3">🛡️ Chính sách bảo trì</h3>
+              <h3 className="font-bold text-gray-800 text-sm mb-3"><UiIcon name="shield" className="mr-1.5 h-4 w-4" />Chính sách bảo trì</h3>
 
               <ol className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
 
@@ -758,7 +759,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
                 <Link to="/chinh-sach-mua-hang" className="text-primary hover:underline font-medium">
 
-                  📋 Chính sách mua hàng
+                  <UiIcon name="clipboard" className="mr-1 h-3.5 w-3.5" />Chính sách mua hàng
 
                 </Link>
 
@@ -778,7 +779,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
             <div className="lg:mt-5 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 order-5">
 
-              <h3 className="font-bold text-gray-800 text-sm mb-3">🔧 Chính sách lắp đặt</h3>
+              <h3 className="font-bold text-gray-800 text-sm mb-3"><UiIcon name="wrench" className="mr-1.5 h-4 w-4" />Chính sách lắp đặt</h3>
 
               <ol className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
 
@@ -886,7 +887,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
               <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-amber-300 to-amber-500" style={{ width: `${Math.round((detailSaleClaimed / detailSaleTotal) * 100)}%` }} />
 
-              <span className="relative flex items-center justify-center h-full text-xs font-bold text-amber-800">🔥 {detailSaleClaimed}/{detailSaleTotal} Suất</span>
+              <span className="relative flex items-center justify-center h-full text-xs font-bold text-amber-800"><UiIcon name="flame" className="mr-0.5 h-3.5 w-3.5" />{detailSaleClaimed}/{detailSaleTotal} Suất</span>
 
             </div>
 
@@ -924,7 +925,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
               <div className="bg-primary-light rounded-xl p-5 lg:mb-6">
 
-                <h3 className="font-bold text-gray-700 text-sm mb-3">📋 Tính năng nổi bật</h3>
+                <h3 className="font-bold text-gray-700 text-sm mb-3"><UiIcon name="clipboard" className="mr-1.5 h-4 w-4" />Tính năng nổi bật</h3>
 
                 <ul className="space-y-1.5">
 
@@ -1084,7 +1085,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
                 <div className="rounded-2xl border border-gray-200 p-5">
 
-                  <h3 className="font-bold text-gray-800 text-sm mb-3">🚚 Nhà bán tự vận chuyển</h3>
+                  <h3 className="font-bold text-gray-800 text-sm mb-3"><UiIcon name="truck" className="mr-1.5 h-4 w-4" />Nhà bán tự vận chuyển</h3>
 
                   <ul className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
 
@@ -1102,7 +1103,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
                 <div className="rounded-2xl border border-gray-200 p-5">
 
-                  <h3 className="font-bold text-gray-800 text-sm mb-3">🛍️ ĐVVC Shopee – Giao hàng cồng kềnh</h3>
+                  <h3 className="font-bold text-gray-800 text-sm mb-3"><UiIcon name="shopping-bag" className="mr-1.5 h-4 w-4" />ĐVVC Shopee – Giao hàng cồng kềnh</h3>
 
                   <ul className="space-y-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed">
 
@@ -1146,7 +1147,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
               >
 
-                {addedMsg ? '✓ Đã thêm vào giỏ hàng!' : '🛒 Thêm vào giỏ hàng'}
+                {addedMsg ? '✓ Đã thêm vào giỏ hàng!' : (<><UiIcon name="cart" className="mr-1.5 h-4 w-4" />Thêm vào giỏ hàng</>)}
 
               </button>
 
@@ -1168,7 +1169,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
               >
 
-                {inCompare ? '✓ Đã thêm vào so sánh' : '⚖️ Thêm vào so sánh'}
+                {inCompare ? '✓ Đã thêm vào so sánh' : (<><UiIcon name="scale" className="mr-1.5 h-4 w-4" />Thêm vào so sánh</>)}
 
               </button>
 
@@ -1178,7 +1179,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
                   className="flex-1 text-center border-2 border-primary text-primary font-bold py-2.5 rounded-full hover:bg-primary-light transition-colors text-sm">
 
-                  💬 Zalo
+                  <UiIcon name="message-circle" className="mr-1.5 h-4 w-4" />Zalo
 
                 </a>
 
@@ -1186,7 +1187,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
                   className="flex-1 text-center border-2 border-gray-300 text-gray-700 font-bold py-2.5 rounded-full hover:bg-gray-50 transition-colors text-sm">
 
-                  📞 Gọi ngay
+                  <UiIcon name="phone" className="mr-1.5 h-4 w-4" />Gọi ngay
 
                 </a>
 
@@ -1194,7 +1195,7 @@ export default function ProductDetailPage({ onCartOpen }) {
 
             </div>
 
-            <p className="text-xs text-gray-400 text-center border-t border-gray-100 pt-3 order-3">✨ Thiết bị chính hãng – Bảo hành chính hãng – Hỗ trợ tận nơi</p>
+            <p className="text-xs text-gray-400 text-center border-t border-gray-100 pt-3 order-3"><UiIcon name="sparkles" className="mr-1 h-3.5 w-3.5" />Thiết bị chính hãng – Bảo hành chính hãng – Hỗ trợ tận nơi</p>
 
             </div>
 

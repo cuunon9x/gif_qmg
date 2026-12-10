@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { defaultCompareVariantId, useCompare } from '../context/CompareContext'
 import { displayPrice, formatVND, discountPercent, formatSoldCount } from '../lib/price'
+import UiIcon from './UiIcon'
 
 export default function ProductCard({ product, className = '' }) {
   const { slug, name, image, images, badge } = product
@@ -114,7 +115,7 @@ function handleAdd(e) {
         <div className="mb-1.5 sm:mb-2">
           <div className="relative h-4 rounded-full bg-amber-100 overflow-hidden">
             <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-amber-300 to-amber-500" style={{ width: `${Math.round((saleClaimed / saleTotal) * 100)}%` }} />
-            <span className="relative flex items-center justify-center h-full text-[10px] font-bold text-amber-800">🔥 {saleClaimed}/{saleTotal} Suất</span>
+            <span className="relative flex items-center justify-center h-full text-[10px] font-bold text-amber-800"><UiIcon name="flame" className="mr-0.5 h-3 w-3" />{saleClaimed}/{saleTotal} Suất</span>
           </div>
         </div>
       )}
@@ -134,7 +135,7 @@ function handleAdd(e) {
                 : 'bg-primary text-white hover:bg-primary-dark'
             }`}
           >
-            {added ? '✓ Đã Thêm' : '🛒 Thêm Vào Giỏ'}
+            {added ? '✓ Đã Thêm' : (<><UiIcon name="cart" className="mr-1 h-3.5 w-3.5" />Thêm Vào Giỏ</>)}
           </button>
         )}
         <button

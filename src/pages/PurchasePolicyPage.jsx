@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import UiIcon from '../components/UiIcon'
 
 // Policy poster (12/2026): the full delivery / installation / warranty
 // policy as a poster image — shown at its natural (square) ratio, centered.
@@ -7,7 +8,7 @@ const POLICY_POSTER = 'https://res.cloudinary.com/dflar7nvn/image/upload/v178581
 const SECTIONS = [
   {
     title: '1. Sản phẩm & Dịch vụ',
-    icon: '❄️',
+    icon: 'ac',
     content: (
       <>
         <h3 className="font-semibold text-gray-800 mb-2">Giải pháp điều hòa không khí toàn diện cho mọi công trình</h3>
@@ -22,7 +23,7 @@ const SECTIONS = [
   },
   {
     title: '2. Đặt hàng & Xác nhận',
-    icon: '📋',
+    icon: 'clipboard',
     content: (
       <>
         <p className="mb-3">
@@ -42,7 +43,7 @@ const SECTIONS = [
   },
   {
     title: '3. Chính sách thanh toán',
-    icon: '💳',
+    icon: 'credit-card',
     content: (
       <>
         <p className="mb-4">Để tạo sự thuận tiện cho khách hàng, QMG HVAC hỗ trợ nhiều hình thức thanh toán.</p>
@@ -62,7 +63,7 @@ const SECTIONS = [
           </div>
         </div>
         <div className="mt-4 rounded-xl border border-yellow-200 bg-yellow-50 p-4">
-          <div className="font-semibold text-gray-800 mb-2">⚠️ Lưu ý khi thanh toán</div>
+          <div className="font-semibold text-gray-800 mb-2"><UiIcon name="alert-triangle" className="mr-1.5 h-4 w-4 text-yellow-600" />Lưu ý khi thanh toán</div>
           <ul className="space-y-1.5">
             {[
               'Kiểm tra đầy đủ thông tin sản phẩm, số lượng và giá trị đơn hàng trước khi thanh toán.',
@@ -79,7 +80,7 @@ const SECTIONS = [
   },
   {
     title: '4. Cam kết của QMG HVAC',
-    icon: '🏆',
+    icon: 'trophy',
     content: (
       <ul className="space-y-2">
         {[
@@ -95,7 +96,7 @@ const SECTIONS = [
   },
   {
     title: '5. Giao hàng & Kiểm nhận',
-    icon: '🚚',
+    icon: 'truck',
     content: (
       <ul className="space-y-2">
         {[
@@ -112,7 +113,7 @@ const SECTIONS = [
   },
   {
     title: '6. Đổi trả & Bảo hành',
-    icon: '🔧',
+    icon: 'wrench',
     content: (
       <ul className="space-y-2">
         {[
@@ -127,7 +128,7 @@ const SECTIONS = [
   },
   {
     title: '7. Giới hạn trách nhiệm',
-    icon: '⚖️',
+    icon: 'scale',
     content: (
       <ul className="space-y-2">
         {[
@@ -141,7 +142,7 @@ const SECTIONS = [
   },
   {
     title: '8. Bảo mật thông tin',
-    icon: '🔒',
+    icon: 'lock',
     content: (
       <>
         <ul className="space-y-2 mb-3">
@@ -189,7 +190,7 @@ export default function PurchasePolicyPage() {
         {SECTIONS.map((s) => (
           <div key={s.title} className="rounded-2xl border border-gray-100 p-6 shadow-sm">
             <h2 className="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="text-xl">{s.icon}</span>
+              <UiIcon name={s.icon} className="h-5 w-5" />
               {s.title}
             </h2>
             <div className="text-sm text-gray-600 leading-relaxed">
@@ -205,11 +206,11 @@ export default function PurchasePolicyPage() {
           <div className="flex justify-center gap-3 flex-wrap">
             <a href="tel:0938777888"
               className="inline-flex items-center gap-2 bg-white text-primary font-bold px-6 py-2.5 rounded-full text-sm hover:bg-primary-light transition-colors">
-              📞 0938 777 888
+              <UiIcon name="phone" className="h-4 w-4" />0938 777 888
             </a>
             <a href="https://zalo.me/0938777888" target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-2 border-2 border-white text-white font-bold px-6 py-2.5 rounded-full text-sm hover:bg-white/10 transition-colors">
-              💬 Zalo
+              <UiIcon name="message-circle" className="h-4 w-4" />Zalo
             </a>
           </div>
         </div>

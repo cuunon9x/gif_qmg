@@ -3,6 +3,7 @@ import useInView from '../hooks/useInView'
 import { submitResendEmail } from '../lib/resend'
 import { trackGenerateLead } from '../lib/analytics'
 import { useTurnstile } from '../hooks/useTurnstile'
+import UiIcon from '../components/UiIcon'
 
 const SERVICE_OPTIONS = [
   'Cung cấp máy lạnh chính hãng',
@@ -68,7 +69,7 @@ export default function CTAForm() {
         <div className="bg-white rounded-3xl p-8 shadow-2xl">
           {sent ? (
             <div className="text-center py-8 max-w-md mx-auto">
-              <div className="text-5xl mb-3">👋</div>
+              <div className="mb-3 text-primary"><UiIcon name="hand" className="h-12 w-12" /></div>
               <h3 className="text-xl font-bold text-gray-800 mb-3">Xin chào Quý khách</h3>
               <p className="text-gray-600 text-sm leading-relaxed mb-2">
                 QMG đã nhận được thông tin của bạn.

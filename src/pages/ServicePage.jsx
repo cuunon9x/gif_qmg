@@ -1,29 +1,30 @@
 import { useState, useEffect } from 'react'
 import useInView from '../hooks/useInView'
 import { submitWeb3Forms } from '../lib/web3forms'
+import UiIcon from '../components/UiIcon'
 
 const STEPS = [
   {
     step: '01',
-    icon: '📩',
+    icon: 'inbox',
     title: 'Tiếp Nhận Yêu Cầu',
     desc: 'Gọi điện hoặc nhắn Zalo để đội kỹ thuật QMG HVAC tư vấn miễn phí về loại thiết bị, công suất và giải pháp phù hợp.',
   },
   {
     step: '02',
-    icon: '📍',
+    icon: 'map-pin',
     title: 'Khảo Sát & Báo Giá',
     desc: 'Kỹ thuật viên khảo sát thực tế (miễn phí), lên bản vẽ mặt bằng và gửi báo giá chi tiết, minh bạch trong 24h.',
   },
   {
     step: '03',
-    icon: '🛠️',
+    icon: 'tools',
     title: 'Thi Công & Lắp Đặt',
     desc: 'Đội thi công giàu kinh nghiệm, thiết bị chính hãng, tuân thủ đúng quy trình kỹ thuật HVAC đảm bảo an toàn.',
   },
   {
     step: '04',
-    icon: '✅',
+    icon: 'check-circle',
     title: 'Nghiệm Thu & Bảo Hành',
     desc: 'Chạy thử, kiểm tra toàn bộ hệ thống trước bàn giao. Bảo hành theo nhà sản xuất, hỗ trợ bảo trì định kỳ.',
   },
@@ -31,32 +32,32 @@ const STEPS = [
 
 const SERVICES = [
   {
-    icon: '❄️',
+    icon: 'ac',
     title: 'Cung Cấp Máy Lạnh Chính Hãng',
     desc: 'Đại lý chính hãng Daikin, Mitsubishi, Panasonic, Toshiba, LG, Samsung và nhiều thương hiệu khác. Giá cạnh tranh, bảo hành đầy đủ theo hãng.',
   },
   {
-    icon: '🏗️',
+    icon: 'hard-hat',
     title: 'Thi Công Lắp Đặt Điều Hòa',
     desc: 'Lắp đặt điều hòa dân dụng, văn phòng, nhà xưởng, trung tâm thương mại. Đi dây, lắp đặt đúng kỹ thuật – thi công gọn gàng, sạch sẽ.',
   },
   {
-    icon: '🧼',
+    icon: 'sparkles',
     title: 'Bảo Trì – Vệ Sinh Định Kỳ',
     desc: 'Vệ sinh dàn lạnh, dàn nóng, kiểm tra gas, bảo dưỡng tổng thể giúp máy vận hành hiệu quả và tiết kiệm điện.',
   },
   {
-    icon: '⚙️',
+    icon: 'settings',
     title: 'Sửa Chữa & Nạp Gas',
     desc: 'Xử lý sự cố, nạp gas, thay linh kiện chính hãng. Phản hồi trong 5–15 phút, khắc phục nhanh chóng tận nơi.',
   },
   {
-    icon: '🏢',
+    icon: 'building',
     title: 'Hệ Thống HVAC Trung Tâm',
     desc: 'Thiết kế, thi công hệ thống điều hòa trung tâm VRV/VRF cho tòa nhà, khách sạn, bệnh viện, nhà máy quy mô lớn.',
   },
   {
-    icon: '🔌',
+    icon: 'plug',
     title: 'Tủ Lạnh, Máy Giặt & Điện Lạnh',
     desc: 'Cung cấp và lắp đặt tủ lạnh, máy giặt, tivi các thương hiệu lớn. Giao hàng tận nơi, lắp đặt chuyên nghiệp.',
   },
@@ -64,22 +65,22 @@ const SERVICES = [
 
 const WHY = [
   {
-    icon: '🏆',
+    icon: 'trophy',
     title: 'Thương Hiệu Uy Tín',
     desc: 'Hơn 10 năm kinh nghiệm trong ngành điện lạnh HVAC tại Bình Dương.',
   },
   {
-    icon: '🧾',
+    icon: 'receipt',
     title: 'Chính Hãng 100%',
     desc: 'Tất cả thiết bị đều nhập từ nhà phân phối chính thức, có tem CO/CQ đầy đủ.',
   },
   {
-    icon: '⚡',
+    icon: 'zap',
     title: 'Phản Hồi Nhanh',
     desc: 'Đội kỹ thuật túc trực 24/7, tiếp nhận và xử lý yêu cầu trong vòng 15 phút.',
   },
   {
-    icon: '🛡️',
+    icon: 'shield',
     title: 'Bảo Hành Chắc Chắn',
     desc: 'Bảo hành thi công 12 tháng + bảo hành hãng lên đến 5 năm cho máy lạnh.',
   },
@@ -140,13 +141,13 @@ export default function ServicePage() {
               href="tel:0938777888"
               className="inline-flex items-center justify-center gap-2 bg-white text-primary font-bold px-7 py-3 rounded-full hover:bg-primary-light transition-colors text-sm shadow-lg"
             >
-              📞 Gọi Ngay: 0938 777 888
+              <UiIcon name="phone" className="h-4 w-4" />Gọi Ngay: 0938 777 888
             </a>
             <a
               href="#dat-lich"
               className="inline-flex items-center justify-center gap-2 border-2 border-white/50 text-white font-semibold px-7 py-3 rounded-full hover:bg-white/10 transition-colors text-sm"
             >
-              🗓️ Đặt Lịch Dịch Vụ
+              <UiIcon name="calendar" className="h-4 w-4" />Đặt Lịch Dịch Vụ
             </a>
           </div>
         </div>
@@ -168,7 +169,7 @@ export default function ServicePage() {
                 className="group bg-gray-50 hover:bg-primary-light rounded-2xl p-6 flex gap-4 transition-colors border border-transparent hover:border-primary/20"
                 style={{ transitionDelay: `${i * 60}ms` }}
               >
-                <div className="text-4xl shrink-0 mt-0.5">{s.icon}</div>
+                <div className="shrink-0 mt-0.5"><UiIcon name={s.icon} className="h-9 w-9" /></div>
                 <div>
                   <h3 className="font-bold text-gray-800 mb-1.5 group-hover:text-primary transition-colors">{s.title}</h3>
                   <p className="text-gray-500 text-sm leading-relaxed">{s.desc}</p>
@@ -186,7 +187,7 @@ export default function ServicePage() {
           <div ref={whyRef} className={`grid grid-cols-2 md:grid-cols-4 gap-5 fade-up ${whyIn ? 'in-view' : ''}`}>
             {WHY.map((w, i) => (
               <div key={i} className="bg-white rounded-2xl p-5 text-center shadow-sm" style={{ transitionDelay: `${i * 70}ms` }}>
-                <div className="text-4xl mb-3">{w.icon}</div>
+                <div className="mb-3"><UiIcon name={w.icon} className="h-9 w-9" /></div>
                 <div className="font-bold text-gray-800 text-sm mb-1.5">{w.title}</div>
                 <p className="text-gray-500 text-xs leading-relaxed">{w.desc}</p>
               </div>
@@ -206,8 +207,8 @@ export default function ServicePage() {
                 {i < STEPS.length - 1 && (
                   <div className="hidden lg:block absolute top-8 left-[calc(50%+36px)] w-full h-0.5 bg-primary/20" />
                 )}
-                <div className="w-16 h-16 rounded-full bg-primary/10 border-2 border-primary flex items-center justify-center text-2xl mx-auto mb-4">
-                  {s.icon}
+                <div className="w-16 h-16 rounded-full bg-primary/10 border-2 border-primary flex items-center justify-center mx-auto mb-4">
+                  <UiIcon name={s.icon} className="h-7 w-7 text-primary" />
                 </div>
                 <div className="text-xs text-primary font-bold mb-1">Bước {s.step}</div>
                 <h3 className="font-bold text-gray-800 text-sm mb-2">{s.title}</h3>
@@ -229,7 +230,7 @@ export default function ServicePage() {
           <div ref={formRef} className={`bg-white rounded-3xl shadow-sm border border-gray-100 p-8 fade-up ${formIn ? 'in-view' : ''}`}>
             {sent ? (
               <div className="text-center py-8">
-                <div className="text-6xl mb-4">✅</div>
+                <div className="mb-4 text-green-500"><UiIcon name="check-circle" className="h-14 w-14" /></div>
                 <h3 className="font-bold text-gray-800 text-lg mb-2">Yêu cầu đã gửi!</h3>
                 <p className="text-gray-500 text-sm mb-6">QMG HVAC sẽ liên hệ với bạn trong 5–15 phút.</p>
                 <button
@@ -313,7 +314,7 @@ export default function ServicePage() {
                   disabled={submitting}
                   className="w-full rounded-xl bg-primary text-white font-bold py-3 text-sm hover:bg-primary-dark transition-colors disabled:opacity-60"
                 >
-                  {submitting ? 'Đang gửi...' : '📨 Gửi Yêu Cầu Dịch Vụ'}
+                  {submitting ? 'Đang gửi...' : (<><UiIcon name="send" className="mr-1.5 h-4 w-4" />Gửi Yêu Cầu Dịch Vụ</>)}
                 </button>
 
                 <p className="text-xs text-gray-400 text-center">

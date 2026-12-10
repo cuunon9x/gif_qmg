@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { displayPrice } from '../lib/price'
 import { fetchProductsBySlugs } from '../lib/productApi'
+import UiIcon from './UiIcon'
 
 export default function CartDrawer({ open, onClose }) {
   const { items, totalQty, totalPrice, formatVND, remove, updateQty, changeVariant } = useCart()
@@ -50,7 +51,7 @@ export default function CartDrawer({ open, onClose }) {
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 bg-primary-light">
           <h2 className="font-bold text-gray-800 text-lg flex items-center gap-2">
-            🛒 Giỏ Hàng
+            <UiIcon name="cart" className="h-5 w-5" /> Giỏ Hàng
             {totalQty > 0 && (
               <span className="bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full">{totalQty}</span>
             )}
@@ -66,7 +67,7 @@ export default function CartDrawer({ open, onClose }) {
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {items.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center gap-3">
-              <div className="text-6xl">🛒</div>
+              <div className="text-gray-300"><UiIcon name="cart" className="h-14 w-14" /></div>
               <p className="text-gray-500 text-sm">Giỏ hàng đang trống</p>
               <button onClick={onClose}
                 className="text-primary text-sm font-semibold hover:underline">

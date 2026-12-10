@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { submitWeb3Forms } from '../lib/web3forms'
+import UiIcon from './UiIcon'
 
 // B1 — "QMG cam kết": compact box, ONLY facts already stated in the
 // policy blocks on the PDP (warranty / install / shipping). No prices,
@@ -14,7 +15,7 @@ const COMMITMENTS = [
 export function QmgCommitment() {
   return (
     <div className="mt-4 rounded-2xl border border-primary/20 bg-primary-light/60 p-4">
-      <h3 className="font-bold text-gray-800 text-sm mb-2.5">✅ QMG cam kết</h3>
+      <h3 className="font-bold text-gray-800 text-sm mb-2.5"><UiIcon name="check-circle" className="mr-1.5 h-4 w-4 text-primary" />QMG cam kết</h3>
       <ul className="space-y-2">
         {COMMITMENTS.map((item) => (
           <li key={item} className="flex items-start gap-2 text-xs sm:text-sm text-gray-700 leading-relaxed">
@@ -226,7 +227,7 @@ export function PdpSurvey({ product }) {
                   disabled={sending}
                   className="bg-primary text-white font-bold py-2.5 px-6 rounded-full text-sm shadow hover:bg-primary-dark transition-colors disabled:opacity-60"
                 >
-                  👍 Hài lòng
+                  <UiIcon name="thumbs-up" className="mr-1.5 h-4 w-4" />Hài lòng
                 </button>
                 <button
                   type="button"
@@ -234,7 +235,7 @@ export function PdpSurvey({ product }) {
                   disabled={sending}
                   className="bg-white text-gray-700 font-bold py-2.5 px-6 rounded-full text-sm border-2 border-gray-300 hover:border-primary hover:text-primary transition-colors disabled:opacity-60"
                 >
-                  👎 Không hài lòng
+                  <UiIcon name="thumbs-down" className="mr-1.5 h-4 w-4" />Không hài lòng
                 </button>
               </div>
               {error && <p className="text-sm text-red-600 mt-3">{error}</p>}
@@ -301,7 +302,7 @@ export function PriceAlert({ product }) {
           onClick={() => setOpen(true)}
           className="inline-flex items-center gap-2 text-sm font-semibold text-primary border border-primary/40 bg-white hover:bg-primary-light rounded-full px-4 py-2 transition-colors"
         >
-          🔔 Báo khi giảm giá
+          <UiIcon name="bell" className="h-4 w-4" />Báo khi giảm giá
         </button>
       ) : (
         <form onSubmit={handleSubmit} className="rounded-2xl border border-gray-200 bg-gray-50 p-4 max-w-md">

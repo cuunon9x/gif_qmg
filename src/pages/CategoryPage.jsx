@@ -8,6 +8,7 @@ import { AREA_BUCKETS, BANDS, SORTS } from '../lib/categoryFilters'
 import { formatVND } from '../lib/price'
 import { fetchProductPage, buildProductQuery, FETCH_DEBOUNCE_MS } from '../lib/productApi'
 import { subIntId, categoryKeysOf } from '../lib/subcategory'
+import UiIcon from '../components/UiIcon'
 
 // "Load more" batch size (12/2026): 20 = 10 full rows on mobile (2 cols)
 // and 4 full rows on desktop (xl: 5 cols), so the first batch — and every
@@ -445,7 +446,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
           )}
           {total === 0 && !listLoading && (
             <div className="text-center py-20 text-gray-400">
-              <div className="text-5xl mb-4">📦</div>
+              <div className="mb-4 text-gray-300"><UiIcon name="package" className="h-12 w-12" /></div>
               <p className="text-lg font-medium">{hasActiveFilter ? 'Không có sản phẩm phù hợp bộ lọc' : 'Chưa có sản phẩm trong danh mục này'}</p>
               {hasActiveFilter && (
                 <button
@@ -573,7 +574,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
         <p className="text-gray-500 text-sm mb-4">Liên hệ ngay để được tư vấn và báo giá theo yêu cầu riêng.</p>
         <a href="tel:0938777888"
           className="inline-flex items-center gap-2 bg-primary text-white font-bold px-7 py-3 rounded-full hover:bg-primary-dark transition-colors text-sm">
-          📞 Nhận báo giá miễn phí
+          <UiIcon name="phone" className="h-4 w-4" />Nhận báo giá miễn phí
         </a>
       </div>
 

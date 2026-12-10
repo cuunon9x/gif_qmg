@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { COMPARE_MIN, compareUrl, useCompare } from '../context/CompareContext'
 import { fetchProductsBySlugs } from '../lib/productApi'
+import UiIcon from './UiIcon'
 
 // Fixed bottom compare tray (FPT Shop style): after the first product
 // is added, a dark bar appears with a mini card per product
@@ -66,12 +67,12 @@ export default function CompareTray() {
             onClick={() => setCollapsed(false)}
             className="fixed bottom-4 right-4 z-[60] bg-gray-900 text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-lg hover:bg-gray-800"
           >
-            ⚖️ So sánh ({shown.length})
+            <UiIcon name="scale" className="mr-1.5 h-4 w-4" />So sánh ({shown.length})
           </button>
         ) : (
           <div className="fixed bottom-0 inset-x-0 z-[60] bg-gray-900/95 backdrop-blur text-white shadow-[0_-4px_16px_rgba(0,0,0,0.25)] max-sm:bottom-3 max-sm:inset-x-3 max-sm:rounded-2xl max-sm:shadow-lg">
             <div className="max-w-6xl mx-auto px-3 py-2.5 flex items-center gap-2 sm:gap-3">
-              <span className="hidden sm:block text-sm font-bold whitespace-nowrap">⚖️ So sánh</span>
+              <span className="hidden sm:block text-sm font-bold whitespace-nowrap"><UiIcon name="scale" className="mr-1.5 h-4 w-4" />So sánh</span>
               <div className="flex-1 flex items-center gap-2 overflow-x-auto min-w-0">
                 {shown.map((it) => {
                   const p = bySlug.get(it.slug)

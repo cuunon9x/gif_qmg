@@ -1,4 +1,5 @@
 ﻿import BrandLockup from './BrandLockup'
+import UiIcon from './UiIcon'
 
 export default function Footer() {
   return (
@@ -42,21 +43,21 @@ export default function Footer() {
             <h4 className="text-white font-semibold mb-4 text-sm uppercase tracking-wider">Liên Hệ</h4>
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2">
-                <span className="text-primary">📍</span>
+                <span className="text-primary"><UiIcon name="map-pin" className="mt-0.5 h-4 w-4" /></span>
                 <span>3/49 đường Thủ Khoa Huân, Khu Phố Bình Thuận 1, TP. Thuận An, Bình Dương</span>
               </li>
               <li className="flex items-center gap-2">
-                <span className="text-primary">📞</span>
+                <span className="text-primary"><UiIcon name="phone" className="h-4 w-4" /></span>
                 <a href="tel:0938777888" className="hover:text-primary transition-colors">0938 777 888</a>
                 <span className="text-gray-600"> / </span>
                 <a href="tel:0397507766" className="hover:text-primary transition-colors">039 750 7766</a>
               </li>
               <li className="flex items-center gap-2">
-                <span className="text-primary">✉️</span>
+                <span className="text-primary"><UiIcon name="mail" className="h-4 w-4" /></span>
                 <a href="mailto:quangminhgroup.hvac@gmail.com" className="hover:text-primary transition-colors">quangminhgroup.hvac@gmail.com</a>
               </li>
               <li className="flex items-center gap-2">
-                <span className="text-primary">⏰</span>
+                <span className="text-primary"><UiIcon name="clock" className="h-4 w-4" /></span>
                 <span>7:30 – 20:00</span>
               </li>
             </ul>

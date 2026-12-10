@@ -12,6 +12,7 @@ import { SHARED_SPEC_FIELDS, VARIANT_SPEC_FIELDS } from '../lib/compareSpecs'
 import { parseDescription } from '../lib/description'
 import { displayPrice, discountPercent, formatSoldCount, formatVND } from '../lib/price'
 import { fetchProductsBySlugs } from '../lib/productApi'
+import UiIcon from '../components/UiIcon'
 
 // Compare page (FPT Shop style): /so-sanh?sp=slug:variantId-vs-slug:variantId
 // Products are COLUMNS, attributes are ROWS. The URL is the source of
@@ -688,7 +689,7 @@ export default function ComparePage() {
                         addedSlug === product.slug ? 'bg-green-500 text-white' : 'bg-primary text-white hover:bg-primary-dark'
                       }`}
                     >
-                      {addedSlug === product.slug ? '✓ Đã thêm vào giỏ' : '🛒 Thêm vào giỏ'}
+                      {addedSlug === product.slug ? '✓ Đã thêm vào giỏ' : (<><UiIcon name="cart" className="mr-1.5 h-4 w-4" />Thêm vào giỏ</>)}
                     </button>
                   </th>
                 )

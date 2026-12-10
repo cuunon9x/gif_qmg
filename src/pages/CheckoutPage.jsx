@@ -7,6 +7,7 @@ import { displayPrice } from '../lib/price'
 import { PROVINCES, shippingInfo } from '../lib/shipping'
 import { trackBeginCheckout, trackPurchase } from '../lib/analytics'
 import { useTurnstile } from '../hooks/useTurnstile'
+import UiIcon from '../components/UiIcon'
 
 export default function CheckoutPage() {
   const { items, totalQty, totalPrice, formatVND, clear } = useCart()
@@ -69,10 +70,10 @@ export default function CheckoutPage() {
     return (
       <main className="pt-20 min-h-screen flex items-center justify-center px-4">
         <div className="text-center max-w-md">
-          <div className="text-7xl mb-5">✅</div>
+          <div className="mb-5 text-green-500"><UiIcon name="check-circle" className="h-16 w-16" /></div>
           <h1 className="text-2xl font-extrabold text-gray-800 mb-3">Đặt hàng thành công!</h1>
           <p className="text-gray-500 text-sm leading-relaxed mb-2">
-            Xin chào Quý khách 👋 QMG đã nhận được thông tin của bạn.
+            Xin chào Quý khách <UiIcon name="hand" className="h-4 w-4" /> QMG đã nhận được thông tin của bạn.
           </p>
           <p className="text-gray-500 text-sm leading-relaxed mb-6">
             Đội ngũ tư vấn sẽ liên hệ trong 5–15 phút để xác nhận đơn hàng, tư vấn lắp đặt và giao hàng. Cảm ơn bạn đã quan tâm đến QMG!

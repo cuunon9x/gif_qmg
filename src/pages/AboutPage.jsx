@@ -1,16 +1,17 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import useInView from '../hooks/useInView'
+import UiIcon from '../components/UiIcon'
 
 // Hero banner (12/2026): QMG installation poster, shown full-width at its
 // natural aspect ratio — never cropped.
 const ABOUT_BANNER = 'https://res.cloudinary.com/dflar7nvn/image/upload/v1785740294/qmg/products/owkwpgq0kxwu3xvwyqbk.png'
 
 const SERVICES = [
-  { icon: '❄️', title: 'Cung cấp máy lạnh chính hãng', desc: 'Daikin, Mitsubishi, Panasonic, Toshiba, Midea và nhiều thương hiệu uy tín. Đầy đủ giấy tờ, bảo hành nhà sản xuất.' },
-  { icon: '🔧', title: 'Thi công lắp đặt chuẩn HVAC', desc: 'Đội kỹ thuật viên kinh nghiệm, thi công đúng tiêu chuẩn kỹ thuật, đảm bảo an toàn, thẩm mỹ và hiệu quả vận hành.' },
-  { icon: '🛠️', title: 'Bảo trì – Vệ sinh – Sửa chữa', desc: 'Dịch vụ bảo trì định kỳ, vệ sinh dàn lạnh, sửa chữa tận nơi cho nhà ở, văn phòng, nhà xưởng và công trình lớn.' },
-  { icon: '📐', title: 'Tư vấn & thiết kế hệ thống', desc: 'Tư vấn giải pháp điện lạnh miễn phí, thiết kế hệ thống HVAC tối ưu cho mọi quy mô công trình.' },
+  { icon: 'ac', title: 'Cung cấp máy lạnh chính hãng', desc: 'Daikin, Mitsubishi, Panasonic, Toshiba, Midea và nhiều thương hiệu uy tín. Đầy đủ giấy tờ, bảo hành nhà sản xuất.' },
+  { icon: 'wrench', title: 'Thi công lắp đặt chuẩn HVAC', desc: 'Đội kỹ thuật viên kinh nghiệm, thi công đúng tiêu chuẩn kỹ thuật, đảm bảo an toàn, thẩm mỹ và hiệu quả vận hành.' },
+  { icon: 'tools', title: 'Bảo trì – Vệ sinh – Sửa chữa', desc: 'Dịch vụ bảo trì định kỳ, vệ sinh dàn lạnh, sửa chữa tận nơi cho nhà ở, văn phòng, nhà xưởng và công trình lớn.' },
+  { icon: 'pen-ruler', title: 'Tư vấn & thiết kế hệ thống', desc: 'Tư vấn giải pháp điện lạnh miễn phí, thiết kế hệ thống HVAC tối ưu cho mọi quy mô công trình.' },
 ]
 
 const STEPS = [
@@ -21,10 +22,10 @@ const STEPS = [
 ]
 
 const COMMITMENTS = [
-  { icon: '📝', title: 'Báo giá minh bạch', desc: 'Báo giá chi tiết theo từng hạng mục, thiết bị và vật tư. Cam kết không phát sinh chi phí ngoài thỏa thuận.' },
-  { icon: '✅', title: 'Thi công đúng kỹ thuật', desc: 'Đội ngũ kỹ thuật viên giàu kinh nghiệm, thi công theo tiêu chuẩn HVAC, đảm bảo an toàn và hiệu quả vận hành.' },
-  { icon: '🚚', title: 'Đúng tiến độ', desc: 'Cung cấp thiết bị và hoàn thành lắp đặt đúng thời gian cam kết, đáp ứng tiến độ cho mọi công trình.' },
-  { icon: '🏆', title: 'Bảo hành tận tâm', desc: 'Bảo hành chính hãng từ nhà sản xuất, hỗ trợ bảo trì định kỳ và xử lý sự cố nhanh chóng tận nơi.' },
+  { icon: 'memo', title: 'Báo giá minh bạch', desc: 'Báo giá chi tiết theo từng hạng mục, thiết bị và vật tư. Cam kết không phát sinh chi phí ngoài thỏa thuận.' },
+  { icon: 'check-circle', title: 'Thi công đúng kỹ thuật', desc: 'Đội ngũ kỹ thuật viên giàu kinh nghiệm, thi công theo tiêu chuẩn HVAC, đảm bảo an toàn và hiệu quả vận hành.' },
+  { icon: 'truck', title: 'Đúng tiến độ', desc: 'Cung cấp thiết bị và hoàn thành lắp đặt đúng thời gian cam kết, đáp ứng tiến độ cho mọi công trình.' },
+  { icon: 'trophy', title: 'Bảo hành tận tâm', desc: 'Bảo hành chính hãng từ nhà sản xuất, hỗ trợ bảo trì định kỳ và xử lý sự cố nhanh chóng tận nơi.' },
 ]
 
 const INFO_ITEMS = [
@@ -70,7 +71,7 @@ export default function AboutPage() {
           <div className="flex flex-wrap justify-center gap-3 mb-10">
             <a href="tel:0938777888"
               className="inline-flex items-center gap-2 bg-primary text-white font-bold px-6 py-3 rounded-full text-sm hover:bg-primary-dark transition-colors shadow">
-              📞 Tư vấn miễn phí
+              <UiIcon name="phone" className="h-4 w-4" />Tư vấn miễn phí
             </a>
             <Link to="/dich-vu"
               className="inline-flex items-center gap-2 border-2 border-primary/30 text-primary font-bold px-6 py-3 rounded-full text-sm hover:bg-primary-light transition-colors">
@@ -149,21 +150,21 @@ export default function AboutPage() {
                 letter: 'H',
                 term: 'Heating',
                 vi: 'Sưởi ấm',
-                icon: '🔥',
+                icon: 'flame',
                 desc: 'Hệ thống cung cấp nhiệt cho không gian trong điều kiện thời tiết lạnh, duy trì nhiệt độ thoải mái và ổn định trong môi trường làm việc, sinh hoạt.',
               },
               {
                 letter: 'V',
                 term: 'Ventilation',
                 vi: 'Thông gió',
-                icon: '💨',
+                icon: 'wind',
                 desc: 'Hệ thống lưu thông và lọc không khí, loại bỏ khí CO₂, mùi hôi và các chất ô nhiễm, đảm bảo chất lượng không khí trong lành cho mọi công trình.',
               },
               {
                 letter: 'AC',
                 term: 'Air Conditioning',
                 vi: 'Điều hòa không khí',
-                icon: '❄️',
+                icon: 'ac',
                 desc: 'Hệ thống điều chỉnh nhiệt độ, độ ẩm và chất lượng không khí trong phòng, tạo môi trường mát mẻ, dễ chịu cho nhà ở, văn phòng và công trình công nghiệp.',
               },
             ].map((item) => (
@@ -171,7 +172,7 @@ export default function AboutPage() {
                 <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center mx-auto mb-4">
                   <span className="text-white font-extrabold text-lg">{item.letter}</span>
                 </div>
-                <div className="text-2xl mb-2">{item.icon}</div>
+                <div className="mb-2"><UiIcon name={item.icon} className="h-7 w-7" /></div>
                 <h3 className="font-extrabold text-gray-800 text-base">{item.term}</h3>
                 <p className="text-primary text-xs font-semibold mb-3">{item.vi}</p>
                 <p className="text-gray-500 text-xs leading-relaxed">{item.desc}</p>
@@ -200,7 +201,7 @@ export default function AboutPage() {
           >
             {SERVICES.map((s, i) => (
               <div key={i} className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow text-center">
-                <div className="text-4xl mb-3">{s.icon}</div>
+                <div className="mb-3"><UiIcon name={s.icon} className="h-9 w-9" /></div>
                 <h3 className="font-bold text-gray-800 text-sm mb-2">{s.title}</h3>
                 <p className="text-gray-500 text-xs leading-relaxed">{s.desc}</p>
               </div>
@@ -245,7 +246,7 @@ export default function AboutPage() {
           >
             {COMMITMENTS.map((c, i) => (
               <div key={i} className="bg-white rounded-2xl p-6 shadow-sm">
-                <div className="text-3xl mb-3">{c.icon}</div>
+                <div className="mb-3"><UiIcon name={c.icon} className="h-8 w-8" /></div>
                 <h3 className="font-bold text-gray-800 text-sm mb-2">{c.title}</h3>
                 <p className="text-gray-500 text-xs leading-relaxed">{c.desc}</p>
               </div>
@@ -266,11 +267,11 @@ export default function AboutPage() {
           <div className="flex justify-center flex-wrap gap-4">
             <a href="tel:0938777888"
               className="inline-flex items-center gap-2 bg-white text-primary font-bold px-8 py-3 rounded-full text-sm hover:bg-primary-light transition-colors shadow">
-              📞 0938 777 888
+              <UiIcon name="phone" className="h-4 w-4" />0938 777 888
             </a>
             <a href="https://zalo.me/0938777888" target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-2 border-2 border-white/50 text-white font-bold px-8 py-3 rounded-full text-sm hover:bg-white/10 transition-colors">
-              💬 Zalo ngay
+              <UiIcon name="message-circle" className="h-4 w-4" />Zalo ngay
             </a>
             <Link to="/dich-vu"
               className="inline-flex items-center gap-2 border-2 border-white/50 text-white font-bold px-8 py-3 rounded-full text-sm hover:bg-white/10 transition-colors">
@@ -278,8 +279,8 @@ export default function AboutPage() {
             </Link>
           </div>
           <div className="mt-8 text-xs text-white/50 space-y-1">
-            <p>📍 3/49 đường Thủ Khoa Huân, Khu Phố Bình Thuận 1, Thuận An, Bình Dương</p>
-            <p>✉️ quangminhgroup.hvac@gmail.com &nbsp;·&nbsp; ⏰ 7:30–20:00 mỗi ngày</p>
+            <p><UiIcon name="map-pin" className="mr-1 h-3.5 w-3.5" />3/49 đường Thủ Khoa Huân, Khu Phố Bình Thuận 1, Thuận An, Bình Dương</p>
+            <p><UiIcon name="mail" className="mr-1 h-3.5 w-3.5" />quangminhgroup.hvac@gmail.com &nbsp;·&nbsp; <UiIcon name="clock" className="mr-1 h-3.5 w-3.5" />7:30–20:00 mỗi ngày</p>
           </div>
         </div>
       </section>
