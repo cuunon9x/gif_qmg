@@ -1,9 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { useCatalog } from '../context/CatalogContext'
 import ProductCard from '../components/ProductCard'
-import { matchProducts, minPriceNum, saleInfo, brandOf } from '../lib/search'
-import { hasInverter, hpOptions, matchesHp } from '../lib/categoryFilters'
+import { fetchProductPage, buildProductQuery, FETCH_DEBOUNCE_MS } from '../lib/productApi'
 
 const PAGE_SIZE = 20
 
@@ -23,29 +21,31 @@ const BANDS = [
   { id: 'over15', label: 'Trên 15 triệu' },
 ]
 
-function bandOf(price) {
-  if (price < 10000000) return 'under10'
-  if (price <= 15000000) return '10to15'
-  return 'over15'
-}
-
-// Same "Mới nhất" helper as lib/categoryFilters (this page keeps its own
-// local SORTS/sort logic — see the duplication note in categoryFilters).
-function tsOf(p) {
-  const t = Date.parse(p?.createdAt || '')
-  return Number.isFinite(t) ? t : 0
-}
-
 export default function SearchPage() {
   const [params] = useSearchParams()
   const q = params.get('q') || ''
-  const { products, categories, subcategories, loading } = useCatalog()
   const [brand, setBrand] = useState('all')
   const [band, setBand] = useState('all')
   const [hp, setHp] = useState('all')
   const [inverterOnly, setInverterOnly] = useState(false)
   const [sort, setSort] = useState('featured')
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  // Server-side search (12/2026): results are fetched from the API
+  // (paginated) instead of matching the full in-memory catalog, so a
+  // search only downloads the products it shows. Filter facet options
+  // come from the server too (facets), computed from the search matches.
+  const [items, setItems] = useState([])
+  const [total, setTotal] = useState(0)
+  const [facets, setFacets] = useState({ hp: [], area: [], hasInverter: false, brands: [], priceByHp: [] })
+  const [page, setPage] = useState(1)
+  const [listLoading, setListLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [listError, setListError] = useState('')
+  const [retryTick, setRetryTick] = useState(0)
+  const abortRef = useRef(null)
+  const timerRef = useRef(null)
+  const reqIdRef = useRef(0)
+  const lastFetchedKeyRef = useRef(null)
+  const prevParamsRef = useRef(null)
 
   // Reset filters whenever the query changes
   useEffect(() => {
@@ -53,44 +53,75 @@ export default function SearchPage() {
     setBand('all')
     setHp('all')
     setInverterOnly(false)
-    setVisibleCount(PAGE_SIZE)
+    setPage(1)
   }, [q])
 
-  const results = useMemo(
-    () => matchProducts(products, subcategories, categories, q),
-    [products, subcategories, categories, q],
-  )
+  // A filter/sort change always restarts from the first page.
+  useEffect(() => { setPage(1) }, [brand, band, hp, inverterOnly, sort])
 
-  const brands = useMemo(() => {
-    const map = new Map()
-    results.forEach((p) => {
-      const b = brandOf(p, subcategories)
-      if (b && !map.has(b.slug)) map.set(b.slug, b.label)
-    })
-    return [...map.entries()].map(([slug, label]) => ({ slug, label }))
-  }, [results, subcategories])
+  // Server-side search fetch. The query text is debounced 500ms so typing
+  // does not fire one request per keystroke; discrete filter/sort changes
+  // and "Load more" fire one request per action. A superseded in-flight
+  // request is aborted and its response ignored.
+  useEffect(() => {
+    const params = { q, brand, band, hp, inverter: inverterOnly, sort, page }
+    const prev = prevParamsRef.current
+    // "Typed" = the query text changed (the filter reset that follows a
+    // new query is a consequence of it, not a separate discrete action).
+    const qChanged = prev !== null && prev.q !== params.q
+    const queryKey = buildProductQuery({ ...params, limit: PAGE_SIZE })
+    if (queryKey === lastFetchedKeyRef.current) return
+    const doFetch = () => {
+      if (abortRef.current) abortRef.current.abort()
+      const ctrl = new AbortController()
+      abortRef.current = ctrl
+      const myId = ++reqIdRef.current
+      lastFetchedKeyRef.current = queryKey
+      prevParamsRef.current = params
+      const isAppend = params.page > 1
+      if (isAppend) setLoadingMore(true)
+      else setListLoading(true)
+      setListError('')
+      fetchProductPage({ ...params, limit: PAGE_SIZE }, ctrl.signal)
+        .then((data) => {
+          if (ctrl.signal.aborted || myId !== reqIdRef.current) return
+          setFacets(data.facets)
+          setTotal(data.total)
+          setItems((cur) => (isAppend ? [...cur, ...data.products] : data.products))
+        })
+        .catch((err) => {
+          if (ctrl.signal.aborted || err?.name === 'AbortError') return
+          if (myId !== reqIdRef.current) return
+          setListError(err?.message || 'Không tải được sản phẩm')
+        })
+        .finally(() => {
+          if (myId !== reqIdRef.current) return
+          if (isAppend) setLoadingMore(false)
+          else setListLoading(false)
+        })
+    }
+    if (qChanged) {
+      if (timerRef.current) clearTimeout(timerRef.current)
+      timerRef.current = setTimeout(doFetch, FETCH_DEBOUNCE_MS)
+    } else {
+      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
+      doFetch()
+    }
+    return () => {
+      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
+      if (abortRef.current) abortRef.current.abort()
+    }
+  }, [q, brand, band, hp, inverterOnly, sort, page, retryTick])
 
-  // HP + Inverter filters, same helpers as the category pages.
-  const hpOpts = useMemo(() => hpOptions(results), [results])
-  const showInverter = useMemo(() => results.some(hasInverter), [results])
+  const retryList = () => {
+    lastFetchedKeyRef.current = null
+    setRetryTick((t) => t + 1)
+  }
 
-  const filtered = useMemo(() => {
-    const list = results.filter((p) => {
-      if (brand !== 'all' && p.category !== brand) return false
-      if (band !== 'all' && bandOf(minPriceNum(p)) !== band) return false
-      if (hp !== 'all' && !matchesHp(p, hp)) return false
-      if (inverterOnly && !hasInverter(p)) return false
-      return true
-    })
-    if (sort === 'newest') return [...list].sort((a, b) => tsOf(b) - tsOf(a) || (Number(b.id) || 0) - (Number(a.id) || 0))
-    if (sort === 'bestseller') return [...list].sort((a, b) => (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0))
-    if (sort === 'priceAsc') return [...list].sort((a, b) => minPriceNum(a) - minPriceNum(b))
-    if (sort === 'priceDesc') return [...list].sort((a, b) => minPriceNum(b) - minPriceNum(a))
-    if (sort === 'discount') return [...list].sort((a, b) => saleInfo(b).discount - saleInfo(a).discount)
-    return list
-  }, [results, brand, band, hp, inverterOnly, sort])
-
-  const visible = filtered.slice(0, visibleCount)
+  const brands = facets.brands
+  const hpOpts = facets.hp
+  const showInverter = facets.hasInverter
+  const visible = items
   const hasActiveFilter = brand !== 'all' || band !== 'all' || hp !== 'all' || inverterOnly
 
   return (
@@ -99,7 +130,7 @@ export default function SearchPage() {
         Kết quả cho &ldquo;{q}&rdquo;
       </h1>
       <p className="text-sm text-gray-500 mt-1">
-        {loading ? 'Đang tìm kiếm...' : `${filtered.length} sản phẩm • Hiển thị ${visible.length}/${filtered.length}`}
+        {listLoading && items.length === 0 ? 'Đang tìm kiếm...' : `${total} sản phẩm • Hiển thị ${visible.length}/${total}`}
       </p>
 
       {/* Filter chips */}
@@ -191,9 +222,21 @@ export default function SearchPage() {
       </div>
 
       {/* Results */}
-      {loading ? (
+      {listLoading && items.length === 0 && !listError ? (
         <p className="text-center text-gray-500 py-16">Đang tải danh mục...</p>
-      ) : filtered.length === 0 ? (
+      ) : listError && items.length === 0 ? (
+        <div className="text-center py-16">
+          <p className="text-lg font-semibold text-gray-700">Không tải được sản phẩm</p>
+          <p className="text-sm text-gray-500 mt-2">{listError}</p>
+          <button
+            type="button"
+            onClick={retryList}
+            className="inline-block mt-5 bg-primary text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-primary-dark transition-colors"
+          >
+            Thử lại
+          </button>
+        </div>
+      ) : total === 0 ? (
         <div className="text-center py-16">
           <p className="text-lg font-semibold text-gray-700">Không tìm thấy sản phẩm cho &ldquo;{q}&rdquo;</p>
           <p className="text-sm text-gray-500 mt-2">Thử từ khóa khác, ví dụ &ldquo;máy lạnh&rdquo;, &ldquo;panasonic&rdquo; hoặc &ldquo;1hp&rdquo;.</p>
@@ -208,14 +251,15 @@ export default function SearchPage() {
               <ProductCard key={p.slug} product={p} />
             ))}
           </div>
-          {filtered.length > visibleCount && (
+          {total > visible.length && (
             <div className="text-center mt-8">
               <button
                 type="button"
-                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                className="bg-primary text-white font-semibold px-6 py-2.5 rounded-full hover:bg-primary-dark transition-colors"
+                onClick={() => setPage((p) => p + 1)}
+                disabled={loadingMore}
+                className="bg-primary text-white font-semibold px-6 py-2.5 rounded-full hover:bg-primary-dark transition-colors disabled:opacity-60"
               >
-                Xem thêm (còn {filtered.length - visibleCount} sản phẩm)
+                {loadingMore ? 'Đang tải...' : `Xem thêm (còn ${total - visible.length} sản phẩm)`}
               </button>
             </div>
           )}

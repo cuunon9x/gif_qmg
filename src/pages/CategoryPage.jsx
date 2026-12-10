@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ProductCard from '../components/ProductCard'
 import { useCatalog } from '../context/CatalogContext'
 import CategoryFilterGroups from '../components/CategoryFilterGroups'
 import CategoryFilterSheet from '../components/CategoryFilterSheet'
-import { AREA_BUCKETS, BANDS, SORTS, applySort, areaOptions, filterProducts, hasInverter, hpOptions, matchesHp } from '../lib/categoryFilters'
-import { minPriceNum } from '../lib/search'
+import { AREA_BUCKETS, BANDS, SORTS } from '../lib/categoryFilters'
 import { formatVND } from '../lib/price'
+import { fetchProductPage, buildProductQuery, FETCH_DEBOUNCE_MS } from '../lib/productApi'
 
 // "Load more" batch size (12/2026): 20 = 10 full rows on mobile (2 cols)
 // and 4 full rows on desktop (xl: 5 cols), so the first batch — and every
@@ -17,25 +17,37 @@ import { formatVND } from '../lib/price'
 const PAGE_SIZE = 20
 
 export default function CategoryPage({ category, childSlugs, parentCat, subCat }) {
-  const { subcategories, products, loading } = useCatalog()
+  const { subcategories } = useCatalog()
   const [searchParams, setSearchParams] = useSearchParams()
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   // Buying guide (AC only): collapsed by default — shows up to the
   // 20–30m² row, the rest behind "Xem thêm".
   const [guideExpanded, setGuideExpanded] = useState(false)
 
+  // Server-side listing (12/2026): products are fetched from the API
+  // (paginated) instead of slicing the full in-memory catalog, so the page
+  // only downloads the products it shows. Filter facet options come from
+  // the server too (facets), computed from the whole category.
+  const [items, setItems] = useState([])
+  const [total, setTotal] = useState(0)
+  const [facets, setFacets] = useState({ hp: [], area: [], hasInverter: false, brands: [], priceByHp: [] })
+  const [page, setPage] = useState(1)
+  const [listLoading, setListLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [listError, setListError] = useState('')
+  const [retryTick, setRetryTick] = useState(0)
+  const abortRef = useRef(null)
+  const timerRef = useRef(null)
+  const reqIdRef = useRef(0)
+  const lastFetchedKeyRef = useRef(null)
+  const prevParamsRef = useRef(null)
+
   useEffect(() => { window.scrollTo(0, 0) }, [category])
 
-  // Determine which products to show
-  // Parent category: show products from all child brand slugs
-  // Brand (sub) category: show products matching this brand slug
+  // Parent category: the server resolves it to all child brand slugs;
+  // a brand page is just its own slug. (The category is passed through
+  // as the `category` query param.)
   const isParent = Boolean(parentCat)
-  const slugsToShow = isParent
-    ? (childSlugs && childSlugs.length > 0 ? childSlugs : [])
-    : [category]
-
-  const allProducts = products.filter(p => slugsToShow.includes(p.category))
 
   // Filter + sort state lives in the URL (Festivo's useFilterUrl pattern):
   // defaults are omitted, so a clean category URL stays clean and every
@@ -70,6 +82,8 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
       }
     }
     setSearchParams(next)
+    // A filter/sort change always restarts from the first page.
+    setPage(1)
   }
 
   // Clear all filters, keep the sort (Festivo's clearAll).
@@ -82,6 +96,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
     next.delete('min')
     next.delete('max')
     setSearchParams(next)
+    setPage(1)
   }
 
   // Brands of this parent category, for the top logo row (kiểu FPT Shop):
@@ -98,25 +113,94 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
       }))
   }, [isParent, subcategories, category])
 
-  const hpOpts = useMemo(() => hpOptions(allProducts), [allProducts])
-  const showInverter = useMemo(() => allProducts.some(hasInverter), [allProducts])
-  // Room-area facet (may-lanh only): buckets actually present in this
-  // category's products. `showArea` needs isAC, which is computed below,
-  // so it is set there; areaOpts itself only depends on the products.
-  const areaOpts = useMemo(() => areaOptions(allProducts), [allProducts])
+  // Filter facet options + buying-guide price table come from the server
+  // (facets), computed from the whole category — the same values the page
+  // used to derive from the full in-memory catalog.
+  const hpOpts = facets.hp
+  const showInverter = facets.hasInverter
+  const areaOpts = facets.area
+  const priceByHp = facets.priceByHp
 
-  const filtered = useMemo(
-    () => filterProducts(allProducts, { band, hp, inverter, area, min: minNum, max: maxNum }),
-    [allProducts, band, hp, inverter, area, minNum, maxNum],
-  )
-  const displayed = useMemo(() => applySort(filtered, sort), [filtered, sort])
+  // Reset the listing when the category changes (the fetch below then
+  // loads page 1 of the new category).
+  useEffect(() => {
+    setPage(1)
+    setItems([])
+    setTotal(0)
+    setFacets({ hp: [], area: [], hasInverter: false, brands: [], priceByHp: [] })
+    setListError('')
+  }, [category])
 
-  // "Load more": show PAGE_SIZE products first, reveal more in PAGE_SIZE
-  // steps. Resets whenever the category or any filter/sort changes, so a
-  // filtered view always starts from the top of the list.
-  useEffect(() => { setVisibleCount(PAGE_SIZE) }, [category, sort, band, hp, inverter, area, minNum, maxNum])
-  const visibleProducts = useMemo(() => displayed.slice(0, visibleCount), [displayed, visibleCount])
-  const remaining = displayed.length - visibleCount
+  // Server-side listing fetch. Discrete selections (HP, Inverter, area,
+  // band, sort, category) and "Load more" fire one request per action.
+  // Typed price input (min/max) is debounced 500ms so typing does not
+  // fire one request per keystroke. A superseded in-flight request is
+  // aborted and its response ignored, so a slow earlier response never
+  // overwrites newer results.
+  useEffect(() => {
+    const params = { category, sort, band, hp, inverter, area, min: minNum, max: maxNum, page }
+    const prev = prevParamsRef.current
+    // "Typed" = only the min/max price changed since the last fetch.
+    const onlyMinMaxChanged = prev !== null &&
+      prev.category === params.category &&
+      prev.sort === params.sort &&
+      prev.band === params.band &&
+      prev.hp === params.hp &&
+      prev.inverter === params.inverter &&
+      prev.area === params.area &&
+      prev.page === params.page &&
+      (prev.min !== params.min || prev.max !== params.max)
+    const queryKey = buildProductQuery({ ...params, limit: PAGE_SIZE })
+    if (queryKey === lastFetchedKeyRef.current) return
+    const doFetch = () => {
+      if (abortRef.current) abortRef.current.abort()
+      const ctrl = new AbortController()
+      abortRef.current = ctrl
+      const myId = ++reqIdRef.current
+      lastFetchedKeyRef.current = queryKey
+      prevParamsRef.current = params
+      const isAppend = params.page > 1
+      if (isAppend) setLoadingMore(true)
+      else setListLoading(true)
+      setListError('')
+      fetchProductPage({ ...params, limit: PAGE_SIZE }, ctrl.signal)
+        .then((data) => {
+          if (ctrl.signal.aborted || myId !== reqIdRef.current) return
+          setFacets(data.facets)
+          setTotal(data.total)
+          setItems((cur) => (isAppend ? [...cur, ...data.products] : data.products))
+        })
+        .catch((err) => {
+          if (ctrl.signal.aborted || err?.name === 'AbortError') return
+          if (myId !== reqIdRef.current) return
+          setListError(err?.message || 'Không tải được sản phẩm')
+        })
+        .finally(() => {
+          if (myId !== reqIdRef.current) return
+          if (isAppend) setLoadingMore(false)
+          else setListLoading(false)
+        })
+    }
+    if (onlyMinMaxChanged) {
+      if (timerRef.current) clearTimeout(timerRef.current)
+      timerRef.current = setTimeout(doFetch, FETCH_DEBOUNCE_MS)
+    } else {
+      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
+      doFetch()
+    }
+    return () => {
+      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
+      if (abortRef.current) abortRef.current.abort()
+    }
+  }, [category, sort, band, hp, inverter, area, minNum, maxNum, page, retryTick])
+
+  const retryList = () => {
+    lastFetchedKeyRef.current = null
+    setRetryTick((t) => t + 1)
+  }
+
+  const visibleProducts = items
+  const remaining = total - items.length
 
   const priceRangeLabel = minNum != null && maxNum != null
     ? `${formatVND(minNum)} – ${formatVND(maxNum)}`
@@ -136,22 +220,13 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
   const isAC = isParent ? category === 'may-lanh' : subCat?.parentSlug === 'may-lanh'
   const showArea = isAC
 
-  // Price range per HP segment for the buying guide below, computed at
-  // runtime from the live products (min/max minPriceNum per HP bucket);
-  // a bucket with no products is omitted.
-  const priceByHp = useMemo(() => {
-    if (!isAC) return []
-    return hpOpts.map((h) => {
-      const prices = allProducts
-        .filter((p) => matchesHp(p, h.id))
-        .map((p) => minPriceNum(p))
-        .filter((n) => n > 0)
-      if (!prices.length) return null
-      return { id: h.id, label: h.label, min: Math.min(...prices), max: Math.max(...prices) }
-    }).filter(Boolean)
-  }, [isAC, hpOpts, allProducts])
+  // Price range per HP segment for the buying guide below comes from the
+  // server facets (computed from the whole category), never hardcoded.
 
-  if (loading) return <div className="pt-20 mt-20 text-center text-2xl py-20 text-gray-500">Đang tải dữ liệu...</div>
+  // First page still loading and nothing to show yet (the catalog itself
+  // is already loaded by CategoryOrService, so this only waits on the
+  // product list fetch).
+  if (listLoading && items.length === 0 && !listError) return <div className="pt-20 mt-20 text-center text-2xl py-20 text-gray-500">Đang tải dữ liệu...</div>
 
   return (
     <main className="pt-20 min-h-screen">
@@ -258,7 +333,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
 
           {/* Count + sort */}
           <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <p className="m-0 text-sm text-gray-500" aria-live="polite">{displayed.length} sản phẩm</p>
+            <p className="m-0 text-sm text-gray-500" aria-live="polite">{listLoading && items.length === 0 ? 'Đang tải...' : `${total} sản phẩm`}</p>
             <div className="hidden lg:block">
               <label htmlFor="d-sort" className="flex items-center gap-2 text-sm text-gray-700">
                 <span className="shrink-0 font-medium">Sắp xếp:</span>
@@ -305,6 +380,20 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
               would never appear at all once the catalog grows past ~40).
               Product listings are the page's core content: render them
               immediately, like FPT/DMX category pages. */}
+          {listError && items.length === 0 ? (
+            <div className="text-center py-20 text-gray-400">
+              <p className="text-lg font-medium text-gray-700">Không tải được sản phẩm</p>
+              <p className="text-sm mt-1">{listError}</p>
+              <button
+                type="button"
+                onClick={retryList}
+                className="mt-4 bg-primary text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-primary-dark transition-colors"
+              >
+                Thử lại
+              </button>
+            </div>
+          ) : (
+            <>
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
             {visibleProducts.map(p => <ProductCard key={p.id} product={p} />)}
           </div>
@@ -312,15 +401,16 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
             <div className="mt-6 text-center">
               <button
                 type="button"
-                onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
-                className="w-full sm:w-auto inline-flex h-11 items-center justify-center rounded-full border-2 border-primary bg-white px-8 text-sm font-bold text-primary hover:bg-primary hover:text-white transition-colors"
+                onClick={() => setPage((p) => p + 1)}
+                disabled={loadingMore}
+                className="w-full sm:w-auto inline-flex h-11 items-center justify-center rounded-full border-2 border-primary bg-white px-8 text-sm font-bold text-primary hover:bg-primary hover:text-white transition-colors disabled:opacity-60"
               >
-                Xem thêm {remaining} sản phẩm
+                {loadingMore ? 'Đang tải...' : `Xem thêm ${remaining} sản phẩm`}
               </button>
-              <p className="mt-2 text-xs text-gray-400">Đang hiển thị {Math.min(visibleCount, displayed.length)} / {displayed.length} sản phẩm</p>
+              <p className="mt-2 text-xs text-gray-400">Đang hiển thị {items.length} / {total} sản phẩm</p>
             </div>
           )}
-          {displayed.length === 0 && (
+          {total === 0 && !listLoading && (
             <div className="text-center py-20 text-gray-400">
               <div className="text-5xl mb-4">📦</div>
               <p className="text-lg font-medium">{hasActiveFilter ? 'Không có sản phẩm phù hợp bộ lọc' : 'Chưa có sản phẩm trong danh mục này'}</p>
@@ -334,6 +424,8 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
                 </button>
               )}
             </div>
+          )}
+            </>
           )}
         </section>
       </div>
@@ -462,7 +554,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
         showInverter={showInverter}
         areaOptions={areaOpts}
         showArea={showArea}
-        resultCount={displayed.length}
+        resultCount={total}
       />
     </main>
   )

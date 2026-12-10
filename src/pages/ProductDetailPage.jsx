@@ -19,6 +19,7 @@ import { QmgCommitment, PdpQA, PdpAskForm, PdpSurvey, PriceAlert } from '../comp
 import useInView from '../hooks/useInView'
 
 import { useCatalog } from '../context/CatalogContext'
+import { fetchProductBySlug } from '../lib/productApi'
 
 import { parseDescription } from '../lib/description'
 
@@ -128,7 +129,33 @@ export default function ProductDetailPage({ onCartOpen }) {
 
   const { products, categories, subcategories, loading } = useCatalog()
 
-  const product = products.find(p => p.slug === slug)
+  // Single-product API (12/2026): when the product is not already in the
+  // loaded catalog (e.g. a new product with no prerendered page yet), fetch
+  // just that one product instead of waiting for the whole catalog. The
+  // catalog lookup stays the first choice so prerendered pages render
+  // instantly.
+  const [fetchedProduct, setFetchedProduct] = useState(null)
+  const [fetchingSingle, setFetchingSingle] = useState(false)
+  const catalogProduct = products.find(p => p.slug === slug) || null
+  const product = catalogProduct || fetchedProduct
+
+  useEffect(() => {
+    // New slug: drop any previously fetched product.
+    setFetchedProduct(null)
+    setFetchingSingle(false)
+  }, [slug])
+
+  useEffect(() => {
+    if (catalogProduct || !slug) return
+    const ctrl = new AbortController()
+    let cancelled = false
+    setFetchingSingle(true)
+    fetchProductBySlug(slug, ctrl.signal)
+      .then((p) => { if (!cancelled) setFetchedProduct(p) })
+      .catch((err) => { if (!cancelled && err?.name !== 'AbortError') setFetchedProduct(null) })
+      .finally(() => { if (!cancelled) setFetchingSingle(false) })
+    return () => { cancelled = true; ctrl.abort() }
+  }, [slug, catalogProduct])
 
   // Breadcrumb: Trang chủ / <danh mục cha> / <hãng> / <tên sản phẩm> (12/2026)
 
@@ -340,7 +367,10 @@ export default function ProductDetailPage({ onCartOpen }) {
 
 
 
-  if (loading) {
+  // Still loading the catalog, or fetching this one product: show the
+  // loading state, not "not found" (the product may just not have
+  // arrived yet).
+  if (!product && (loading || fetchingSingle)) {
 
     return (
 
