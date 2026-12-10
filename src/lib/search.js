@@ -40,8 +40,13 @@ export function saleInfo(product) {
   }
 }
 
+import { subOfProduct } from './subcategory.js'
+
 export function brandOf(product, subcategories) {
-  return (Array.isArray(subcategories) ? subcategories : []).find((s) => s.slug === product.category) || null
+  // product.category is the subcategory int id (number) after the 12/2026
+  // migration, or the old slug string before it — subOfProduct matches
+  // either form.
+  return subOfProduct(subcategories, product)
 }
 
 function productHaystack(product, subcategories, categories) {

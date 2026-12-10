@@ -7,6 +7,7 @@ import CategoryFilterSheet from '../components/CategoryFilterSheet'
 import { AREA_BUCKETS, BANDS, SORTS } from '../lib/categoryFilters'
 import { formatVND } from '../lib/price'
 import { fetchProductPage, buildProductQuery, FETCH_DEBOUNCE_MS } from '../lib/productApi'
+import { subIntId, categoryKeysOf } from '../lib/subcategory'
 
 // "Load more" batch size (12/2026): 20 = 10 full rows on mobile (2 cols)
 // and 4 full rows on desktop (xl: 5 cols), so the first batch — and every
@@ -34,8 +35,18 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
   const initialItems = (() => {
     const list = Array.isArray(initialProducts) ? initialProducts : []
     if (!list.length) return []
-    const allowed = new Set(childSlugs && childSlugs.length ? [...childSlugs, category] : [category])
-    return list.every((p) => allowed.has(p?.category)) ? list : []
+    // The page covers these subcategories: the child brands of a parent
+    // page, or the single brand of a brand page. A product belongs when
+    // its category matches one of them — categoryKeysOf covers both the
+    // int id (after the 12/2026 migration) and the old slug form.
+    const relevant = childSlugs && childSlugs.length
+      ? subcategories.filter((s) => childSlugs.includes(s.slug))
+      : subcategories.filter((s) => s.slug === category)
+    const allowed = new Set([category])
+    for (const s of relevant) {
+      for (const k of categoryKeysOf(s)) allowed.add(k)
+    }
+    return list.every((p) => allowed.has(String(p?.category))) ? list : []
   })()
   const [items, setItems] = useState(initialItems)
   const [total, setTotal] = useState(() => {
@@ -64,6 +75,12 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
   // a brand page is just its own slug. (The category is passed through
   // as the `category` query param.)
   const isParent = Boolean(parentCat)
+
+  // Data fetching uses the int id (12/2026 migration): a brand page
+  // fetches by the brand's int id; a parent page fetches by the parent
+  // slug (the server resolves it to all child brands). Falls back to the
+  // URL slug when the id is not known yet (pre-migration data).
+  const fetchCategory = subCat && subIntId(subCat) != null ? String(subIntId(subCat)) : category
 
   // Filter + sort state lives in the URL (Festivo's useFilterUrl pattern):
   // defaults are omitted, so a clean category URL stays clean and every
@@ -154,7 +171,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
   // aborted and its response ignored, so a slow earlier response never
   // overwrites newer results.
   useEffect(() => {
-    const params = { category, sort, band, hp, inverter, area, min: minNum, max: maxNum, page }
+    const params = { category: fetchCategory, sort, band, hp, inverter, area, min: minNum, max: maxNum, page }
     const prev = prevParamsRef.current
     // "Typed" = only the min/max price changed since the last fetch.
     const onlyMinMaxChanged = prev !== null &&
@@ -208,7 +225,7 @@ export default function CategoryPage({ category, childSlugs, parentCat, subCat }
       if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
       if (abortRef.current) abortRef.current.abort()
     }
-  }, [category, sort, band, hp, inverter, area, minNum, maxNum, page, retryTick])
+  }, [category, fetchCategory, sort, band, hp, inverter, area, minNum, maxNum, page, retryTick])
 
   const retryList = () => {
     lastFetchedKeyRef.current = null

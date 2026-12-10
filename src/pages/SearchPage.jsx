@@ -142,16 +142,21 @@ export default function SearchPage() {
         >
           Tất cả hãng
         </button>
-        {brands.map((b) => (
-          <button
-            key={b.slug}
-            type="button"
-            onClick={() => setBrand(b.slug)}
-            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${brand === b.slug ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-primary-light hover:text-primary'}`}
-          >
-            {b.label}
-          </button>
-        ))}
+        {brands.map((b) => {
+          // Brand filter value: the int id (12/2026 migration) when the
+          // facet carries one, else the slug. The backend accepts both.
+          const value = b.id != null ? String(b.id) : b.slug
+          return (
+            <button
+              key={b.slug}
+              type="button"
+              onClick={() => setBrand(value)}
+              className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors ${brand === value ? 'bg-primary text-white' : 'bg-gray-100 text-gray-700 hover:bg-primary-light hover:text-primary'}`}
+            >
+              {b.label}
+            </button>
+          )
+        })}
         <span className="w-px h-6 bg-gray-200 mx-1 hidden sm:block" />
         {BANDS.map((b) => (
           <button

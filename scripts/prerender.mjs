@@ -228,6 +228,9 @@ async function main() {
   const { hpOptions } = await import(
     pathToFileURL(path.join(ROOT, 'src', 'lib', 'categoryFilters.js')).href
   )
+  const { parentSlugOfProduct, categoryKeysOf } = await import(
+    pathToFileURL(path.join(ROOT, 'src', 'lib', 'subcategory.js')).href
+  )
 
   // Per-route catalog (lazy catalog, 12/2026): the static HTML used to embed
   // the FULL catalog (~600KB) in window.__CATALOG__ on every page, and the
@@ -236,8 +239,10 @@ async function main() {
   // rest on demand (single product / paginated list). Categories,
   // subcategories and site content are small and stay whole.
   const byIdAsc = (a, b) => (Number(a?.id) || 0) - (Number(b?.id) || 0)
-  const subBySlug = new Map(subcategories.map((s) => [s.slug, s]))
-  const parentOf = (p) => subBySlug.get(p?.category)?.parentSlug || p?.category || ''
+  // Parent category slug of a product. product.category is the
+  // subcategory int id (or the old slug) — parentSlugOfProduct matches
+  // either form.
+  const parentOf = (p) => parentSlugOfProduct(subcategories, p) || p?.category || ''
   // Cheapest product (by min price) in a parent category, for the homepage
   // CategoryNav photo + "Từ ..." price.
   function cheapestInParent(parentSlug) {
@@ -285,10 +290,7 @@ async function main() {
         if (c.isService) continue
         add(cheapestInParent(c.slug))
       }
-      const mayLanhBrands = new Set(
-        subcategories.filter((s) => s.parentSlug === 'may-lanh').map((s) => s.slug),
-      )
-      const mayLanh = products.filter((p) => mayLanhBrands.has(p.category))
+      const mayLanh = products.filter((p) => parentSlugOfProduct(subcategories, p) === 'may-lanh')
       // One may-lanh product per HP value present (room-area guide).
       const hpIds = hpOptions(mayLanh).map((h) => h.id)
       for (const hpId of hpIds) {
@@ -314,16 +316,22 @@ async function main() {
       categories.some((c) => c.slug === catSlug) ||
       subcategories.some((s) => s.slug === catSlug)
     if (isCategoryRoute) {
-      const allowed = new Set()
+      // A product belongs when its category matches one of the page's
+      // subcategories — categoryKeysOf covers both the int id (after the
+      // 12/2026 migration) and the old slug form — or the parent slug
+      // itself (legacy/service products).
+      const allowed = new Set([catSlug])
       const parent = categories.find((c) => c.slug === catSlug)
       if (parent) {
-        for (const s of subcategories) if (s.parentSlug === catSlug) allowed.add(s.slug)
-        allowed.add(catSlug)
+        for (const s of subcategories) {
+          if (s.parentSlug === catSlug) for (const k of categoryKeysOf(s)) allowed.add(k)
+        }
       } else {
-        allowed.add(catSlug)
+        const brand = subcategories.find((s) => s.slug === catSlug)
+        if (brand) for (const k of categoryKeysOf(brand)) allowed.add(k)
       }
       const list = products
-        .filter((p) => allowed.has(p?.category) || p?.category === catSlug)
+        .filter((p) => allowed.has(String(p?.category)))
         .sort(byIdAsc)
         .slice(0, 20)
       return { ...base, products: list }

@@ -17,6 +17,7 @@ import {
 import { useSearchParams } from "react-router-dom";
 import { displayPrice, formatVND } from "../lib/price";
 import { SHARED_SPEC_FIELDS, VARIANT_SPEC_FIELDS, cleanSpecValues, getSpecFields } from "../lib/compareSpecs";
+import { subOfProduct, subIntId, parentSlugOfProduct, categoryKeysOf } from "../lib/subcategory";
 
 // Removed hardcoded PRODUCT_CATS — now uses dynamic subcategories from API
 
@@ -31,7 +32,8 @@ const EMPTY_PRODUCT = {
   soldCount: 0,
   saleTotal: 0,
   saleClaimed: 0,
-  category: "",      // brand subcategory slug (e.g. "daikin")
+  category: "",      // brand subcategory INT id (number, 12/2026 migration)
+  // or the old slug string / a parent-category slug (service products)
   subcat: "",         // HP-size group slug (e.g. "9000-btu")
   subcatLabel: "",    // HP-size group label (auto-filled from brand selection)
   featured: false,
@@ -118,11 +120,20 @@ function toProductForm(p) {
   };
 }
 
-function fromProductForm(f) {
+function fromProductForm(f, subcategories) {
   const id = f.id || null;
   // Same rule as the backend (admin_qmg/index.js): keep a valid slug
   // exactly as-is; otherwise (re)generate it from the product name.
   const slug = normalizeProductSlug(f.slug, f.name, id);
+  // Category (12/2026 migration): store the subcategory INT id (number).
+  // The form's select value is the id as a string, or the old slug for a
+  // pre-migration subcategory; a parent-category slug (service products)
+  // stays a slug. Unresolvable values are left exactly as entered.
+  let category = f.category;
+  if (Array.isArray(subcategories) && category !== "" && category != null) {
+    const sub = subcategories.find((s) => categoryKeysOf(s).has(String(category)));
+    if (sub && subIntId(sub) != null) category = subIntId(sub);
+  }
   const images = Array.isArray(f.images) ? f.images.filter(Boolean) : (f.image ? [f.image] : []);
   const videos = Array.isArray(f.videos)
     ? f.videos.filter(Boolean)
@@ -168,6 +179,7 @@ function fromProductForm(f) {
     ...rest,
     id,
     slug,
+    category,
     priceNum: numericPrice,
     price: f.price?.trim() ? f.price.trim() : (numericPrice > 0 ? formatVND(numericPrice) : "Liên hệ"),
     badge: f.badge?.trim() || null,
@@ -263,9 +275,11 @@ function ProductList({
   // Selection belongs to the current view — clear it when the view changes.
   useEffect(() => { setSelected(new Set()); setMenuId(null) }, [page, pageSize, search, filterCat, statusTab, sortMode])
 
-  // Resolve display label: brand subcategory name preferred
+  // Resolve display label: brand subcategory name preferred.
+  // product.category is the subcategory int id (or the old slug) —
+  // subOfProduct matches either form.
   function catLabel(p) {
-    const sub = subcategories.find((s) => s.slug === p.category)
+    const sub = subOfProduct(subcategories, p)
     if (sub) return sub.label
     const parent = categories.find((c) => c.slug === p.category)
     return parent?.label ?? p.category ?? '—'
@@ -512,9 +526,8 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
   const isNew = !product.id;
   // derive _parentSlug from existing brand when editing
   const initParent = () => {
-    if (!product.category) return '';
-    const sub = subcategories.find(s => s.slug === product.category);
-    return sub?.parentSlug ?? '';
+    if (!product.category && product.category !== 0) return '';
+    return parentSlugOfProduct(subcategories, product) ?? '';
   };
   const [form, setForm] = useState(
     isNew ? { ...EMPTY_PRODUCT, _parentSlug: '' } : { ...toProductForm(product), _parentSlug: initParent() },
@@ -576,7 +589,7 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
-    const saved = await onSave(fromProductForm(form));
+    const saved = await onSave(fromProductForm(form, subcategories));
     setSaving(false);
     if (saved) showToast("✅ Đã lưu!");
   }
@@ -695,9 +708,11 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
               className={inp}
               value={form.category}
               onChange={(e) => {
-                const slug = e.target.value;
-                set('category', slug);
-                const sub = subcategories.find(s => s.slug === slug);
+                const value = e.target.value;
+                set('category', value);
+                // Find the brand by int id or slug — the option value is
+                // the int id (12/2026 migration) or the old slug.
+                const sub = subcategories.find(s => categoryKeysOf(s).has(String(value)));
                 if (sub) set('subcatLabel', sub.label);
                 // if parent not set yet, infer it
                 if (!form._parentSlug && sub?.parentSlug) set('_parentSlug', sub.parentSlug);
@@ -705,7 +720,7 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
             >
               <option value="">-- Chọn thương hiệu --</option>
               {brandOpts.map((s) => (
-                <option key={s.slug} value={s.slug}>{s.label}</option>
+                <option key={s.id != null ? String(s.id) : s.slug} value={s.id != null ? String(s.id) : s.slug}>{s.label}</option>
               ))}
               {/* allow dich-vu products too */}
               {serviceCat && form._parentSlug === serviceCat.slug && (
@@ -984,7 +999,10 @@ export default function AdminProductsPage() {
     }
   }
 
-  // Client-side filter: fixes parent-category tabs (product.category is a brand slug, so match via the brand's parentSlug) and makes search stronger (diacritic-insensitive, matches brand/parent labels and price digits)
+  // Client-side filter: fixes parent-category tabs (product.category is
+  // the brand subcategory int id, so match via the brand's parentSlug)
+  // and makes search stronger (diacritic-insensitive, matches
+  // brand/parent labels and price digits)
   const filtered = useMemo(() => {
     const norm = (s) =>
       String(s ?? "")
@@ -997,11 +1015,10 @@ export default function AdminProductsPage() {
       if (statusTab === "active" && p.deactivated) return false;
       if (statusTab === "inactive" && !p.deactivated) return false;
       if (filterCat !== "all") {
-        const sub = subcategories.find((s) => s.slug === p.category);
-        if (sub?.parentSlug !== filterCat && p.category !== filterCat) return false;
+        if (parentSlugOfProduct(subcategories, p) !== filterCat && p.category !== filterCat) return false;
       }
       if (!q) return true;
-      const brand = subcategories.find((s) => s.slug === p.category);
+      const brand = subOfProduct(subcategories, p);
       const parent = categories.find(
         (c) => c.slug === (brand?.parentSlug || p.category),
       );
@@ -1169,7 +1186,7 @@ export default function AdminProductsPage() {
   // Export (12/2026): the filtered list as a real .xlsx via SheetJS
   // (same dynamic-import pattern as the compare export).
   function brandLabel(p) {
-    const sub = subcategories.find((s) => s.slug === p.category);
+    const sub = subOfProduct(subcategories, p);
     if (sub) return sub.label;
     const parent = categories.find((c) => c.slug === p.category);
     return parent?.label ?? p.category ?? "";

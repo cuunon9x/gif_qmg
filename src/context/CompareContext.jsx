@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { useCatalog } from './CatalogContext'
+import { parentSlugOfProduct } from '../lib/subcategory'
 
 // Compare list (FPT Shop style), persisted in localStorage so it
 // survives navigation, reloads and new tabs.
@@ -10,8 +11,8 @@ import { useCatalog } from './CatalogContext'
 //   adding from a card is the cheapest variant (usually 1HP); from a
 //   detail page it is the variant currently selected there.
 // - parent is the product's PARENT category slug (e.g. 'may-lanh'),
-//   derived from the subcategory (product.category is the BRAND slug
-//   like 'panasonic' — its parentSlug in subcategories is the parent
+//   derived from the subcategory (product.category is the subcategory
+//   int id like 3 — its parentSlug in subcategories is the parent
 //   category). Only products of the same parent category can be
 //   compared together — an AC and a TV have nothing in common.
 //
@@ -47,10 +48,11 @@ export function CompareProvider({ children }) {
   const { subcategories } = useCatalog()
 
   // Parent category slug of a product ('may-lanh', 'tivi', ...), or ''
-  // while the catalog is still loading.
+  // while the catalog is still loading. product.category is the
+  // subcategory int id (or the old slug) — parentSlugOfProduct matches
+  // either form.
   const parentOf = useCallback((product) => {
-    const sub = (subcategories || []).find((s) => s.slug === product?.category)
-    return sub?.parentSlug || ''
+    return parentSlugOfProduct(subcategories, product)
   }, [subcategories])
 
   useEffect(() => {

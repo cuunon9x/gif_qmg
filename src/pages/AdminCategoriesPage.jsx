@@ -17,7 +17,7 @@ const EMPTY_CAT = {
 }
 
 const EMPTY_SUB = {
-  slug: '', label: '', parentSlug: '', icon: '', image: '', order: '',
+  id: null, slug: '', label: '', parentSlug: '', icon: '', image: '', order: '',
 }
 
 function toCatForm(c) {
@@ -36,6 +36,9 @@ function fromCatForm(f) {
 function fromSubForm(f) {
   return {
     ...f,
+    // id is the stable int identity (12/2026 migration) — never edited
+    // by hand; a new subcategory gets its id from the server.
+    id: f.id != null && Number(f.id) > 0 ? Number(f.id) : null,
     slug: f.slug.trim() || slugify(f.label),
     order: f.order === '' ? null : Number(f.order),
   }
@@ -369,8 +372,9 @@ function SubcategoryList({ subcategories, categories, loading, onAdd, onEdit, on
             <tbody>
               {sorted.map((s, i) => {
                 const parent = categories.find(c => c.slug === s.parentSlug)
+                const key = s.id != null ? String(s.id) : s.slug
                 return (
-                  <tr key={s.slug} className={`border-b last:border-0 ${i % 2 ? 'bg-gray-50/50' : ''} ${s.deactivated ? 'opacity-60' : ''}`}>
+                  <tr key={key} className={`border-b last:border-0 ${i % 2 ? 'bg-gray-50/50' : ''} ${s.deactivated ? 'opacity-60' : ''}`}>
                     <td className="px-4 py-3 text-2xl">{s.icon || '🏷️'}</td>
                     <td className="px-4 py-3">
                       <div className="font-medium text-gray-800">
@@ -389,9 +393,9 @@ function SubcategoryList({ subcategories, categories, loading, onAdd, onEdit, on
                     <td className="px-4 py-3 text-right space-x-3">
                       <button onClick={() => onEdit(s)} className="text-blue-500 hover:underline font-medium">Sửa</button>
                       {s.deactivated ? (
-                        <button onClick={() => onRestore(s.slug)} className="text-green-600 hover:underline font-medium">Hiện lại</button>
+                        <button onClick={() => onRestore(key)} className="text-green-600 hover:underline font-medium">Hiện lại</button>
                       ) : (
-                        <button onClick={() => onDelete(s.slug)} className="text-red-400 hover:underline font-medium">Ẩn</button>
+                        <button onClick={() => onDelete(key)} className="text-red-400 hover:underline font-medium">Ẩn</button>
                       )}
                     </td>
                   </tr>
@@ -423,8 +427,11 @@ function SubcategoryList({ subcategories, categories, loading, onAdd, onEdit, on
 
 /* ── Subcategory form ── */
 function SubcategoryForm({ subcategory, categories, onSave, onCancel }) {
-  const isNew = !subcategory.slug
-  const originalSlug = isNew ? null : subcategory.slug
+  // A new subcategory has no id and no slug; an existing one has both
+  // (id is the stable int identity — 12/2026 migration; slug is the URL
+  // key and stays editable).
+  const isNew = subcategory.id == null && !subcategory.slug
+  const originalKey = isNew ? null : (subcategory.id != null ? String(subcategory.id) : subcategory.slug)
   const [form, setForm] = useState({ ...EMPTY_SUB, ...subcategory, order: subcategory.order ?? '' })
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState('')
@@ -438,7 +445,7 @@ function SubcategoryForm({ subcategory, categories, onSave, onCancel }) {
   async function handleSubmit(e) {
     e.preventDefault()
     setSaving(true)
-    const saved = await onSave(fromSubForm(form), originalSlug)
+    const saved = await onSave(fromSubForm(form), originalKey)
     setSaving(false)
     if (saved) showToast(isNew ? '✅ Đã thêm thương hiệu!' : '✅ Đã lưu!')
   }
@@ -470,6 +477,13 @@ function SubcategoryForm({ subcategory, categories, onSave, onCancel }) {
           <label className={label}>Slug URL (tự tạo nếu trống)</label>
           <input className={inp} placeholder="daikin" value={form.slug} onChange={e => set('slug', e.target.value)} />
         </div>
+
+        {!isNew && form.id != null && (
+          <div>
+            <label className={label}>ID (số int, không đổi được)</label>
+            <input className={`${inp} bg-gray-100 text-gray-500`} readOnly value={form.id} />
+          </div>
+        )}
 
         <div>
           <label className={label}>Icon (emoji)</label>
@@ -602,16 +616,18 @@ const auditRes = await adminFetch(`${API}/api/admin/audit/${path.replace(/^\/api
   }
 
   /* ─ Subcategory CRUD ─ */
-  async function handleSaveSub(sub, originalSlug) {
+  async function handleSaveSub(sub, originalKey) {
     if (!(await askConfirm({
       title: 'Lưu thay đổi?',
       message: `Lưu thương hiệu "${sub.label}" lên website.`,
       confirmLabel: 'Lưu',
     }))) return false
-    const key = originalSlug ?? sub.slug
-    const method = key && subcategories.some(s => s.slug === key) ? 'PUT' : 'POST'
+    // Identity is the int id (12/2026 migration); the slug is only the
+    // URL key. Fall back to the slug for a pre-migration item with no id.
+    const key = originalKey ?? sub.id ?? sub.slug
+    const method = key != null && key !== '' && subcategories.some(s => (s.id != null ? String(s.id) : s.slug) === String(key)) ? 'PUT' : 'POST'
     const url = method === 'PUT'
-      ? `${API}/api/subcategories/${key}`
+      ? `${API}/api/subcategories/${encodeURIComponent(String(key))}`
       : `${API}/api/subcategories`
     const res = await adminFetch(url, {
       method,
@@ -621,7 +637,7 @@ const auditRes = await adminFetch(`${API}/api/admin/audit/${path.replace(/^\/api
     if (res.ok) {
       const saved = await res.json()
       if (method === 'PUT') {
-        setSubcategories(prev => prev.map(s => s.slug === key ? saved : s))
+        setSubcategories(prev => prev.map(s => (s.id != null ? String(s.id) : s.slug) === String(key) ? saved : s))
       } else {
         setSubcategories(prev => [...prev, saved])
       }
@@ -632,34 +648,34 @@ const auditRes = await adminFetch(`${API}/api/admin/audit/${path.replace(/^\/api
     return false
   }
 
-  async function handleDeleteSub(slug) {
-    const s = subcategories.find(s => s.slug === slug)
+  async function handleDeleteSub(key) {
+    const s = subcategories.find(s => (s.id != null ? String(s.id) : s.slug) === String(key))
     if (!(await askConfirm({
       title: 'Ẩn thương hiệu?',
       message: `"${s?.label}" sẽ bị ẩn khỏi website (không bị xóa hẳn) và có thể hiện lại sau.`,
       confirmLabel: 'Ẩn',
       danger: true,
     }))) return
-    const res = await adminFetch(`${API}/api/subcategories/${slug}`, {
+    const res = await adminFetch(`${API}/api/subcategories/${encodeURIComponent(String(key))}`, {
       method: 'DELETE',
       headers: adminHeaders(),
     })
     // DELETE is a soft delete server-side (sets deactivated=true).
-    if (res.ok) setSubcategories(prev => prev.map(s => s.slug === slug ? { ...s, deactivated: true } : s))
+    if (res.ok) setSubcategories(prev => prev.map(x => (x.id != null ? String(x.id) : x.slug) === String(key) ? { ...x, deactivated: true } : x))
     else alert('Ẩn thất bại – kiểm tra server')
   }
 
-  async function handleRestoreSub(slug) {
-    const s = subcategories.find(s => s.slug === slug)
+  async function handleRestoreSub(key) {
+    const s = subcategories.find(s => (s.id != null ? String(s.id) : s.slug) === String(key))
     if (!s) return
-    const res = await adminFetch(`${API}/api/subcategories/${slug}`, {
+    const res = await adminFetch(`${API}/api/subcategories/${encodeURIComponent(String(key))}`, {
       method: 'PUT',
       headers: adminHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ ...s, deactivated: false }),
     })
     if (res.ok) {
       const saved = await res.json()
-      setSubcategories(prev => prev.map(x => x.slug === slug ? saved : x))
+      setSubcategories(prev => prev.map(x => (x.id != null ? String(x.id) : x.slug) === String(key) ? saved : x))
     } else alert('Hiện lại thất bại – kiểm tra server')
   }
 

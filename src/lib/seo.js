@@ -1,6 +1,7 @@
 import { formatVND } from './price.js'
 import { minPriceNum } from './search.js'
 import { getArticle } from './articles.js'
+import { subOfProduct, subBySlug, parentSlugOfProduct, productInSub } from './subcategory.js'
 
 // Shared SEO metadata for one route. Pure functions (no React, no DOM) so
 // both the client SeoHead and the Node prerender script can use them.
@@ -193,7 +194,7 @@ export function metaForRoute(pathname, catalog = {}) {
       }
     }
     const price = minPriceNum(product)
-    const brand = subcategories.find((s) => s.slug === product.category)
+    const brand = subOfProduct(subcategories, product)
     const image = productImage(product) || OG_IMAGE_DEFAULT
     const priceText =
       price > 0 ? `Giá từ ${formatVND(price)}` : 'Liên hệ báo giá'
@@ -229,8 +230,9 @@ export function metaForRoute(pathname, catalog = {}) {
   const parentCat = categories.find((c) => !c.isService && c.slug === slug)
   if (parentCat) {
     const img = firstProductImage(products, (p) => {
-      const b = subcategories.find((s) => s.slug === p.category)
-      return b?.parentSlug === parentCat.slug || p.category === parentCat.slug
+      // product.category is the subcategory int id (or the old slug) —
+      // resolve it to the brand, then compare parent slugs.
+      return parentSlugOfProduct(subcategories, p) === parentCat.slug || p.category === parentCat.slug
     })
     return {
       ...base,
@@ -242,11 +244,11 @@ export function metaForRoute(pathname, catalog = {}) {
     }
   }
 
-  const brand = subcategories.find((s) => s.slug === slug)
+  const brand = subBySlug(subcategories, slug)
   if (brand) {
     const parent = categories.find((c) => c.slug === brand.parentSlug)
     const parentLabel = parent?.label || ''
-    const img = firstProductImage(products, (p) => p.category === brand.slug)
+    const img = firstProductImage(products, (p) => productInSub(subcategories, p, brand))
     return {
       ...base,
       title: `${parentLabel} ${brand.label} Chính Hãng | QMG HVAC`,

@@ -20,6 +20,7 @@ import useInView from '../hooks/useInView'
 
 import { useCatalog } from '../context/CatalogContext'
 import { fetchProductBySlug, fetchProductPage } from '../lib/productApi'
+import { subOfProduct } from '../lib/subcategory'
 
 import { parseDescription } from '../lib/description'
 
@@ -159,7 +160,9 @@ export default function ProductDetailPage({ onCartOpen }) {
 
   // Breadcrumb: Trang chủ / <danh mục cha> / <hãng> / <tên sản phẩm> (12/2026)
 
-  const brand = subcategories.find(s => s.slug === product?.category)
+  // product.category is the subcategory int id (or the old slug) -
+  // subOfProduct matches either form.
+  const brand = subOfProduct(subcategories, product)
 
   const parentCat = brand ? categories.find(c => c.slug === brand.parentSlug) : null
 
