@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { useCatalog } from '../context/CatalogContext'
 import BrandLockup from './BrandLockup'
+import CategoryIcon from './CategoryIcon'
 import NavbarSearch from './NavbarSearch'
 
 export default function Navbar({ onCartOpen }) {
@@ -142,7 +143,7 @@ export default function Navbar({ onCartOpen }) {
                         }`}
                       >
                         <span>
-                          {cat.icon && <span className="mr-2">{cat.icon}</span>}
+                          <CategoryIcon slug={cat.slug} className="mr-2" />
                           {cat.label}
                         </span>
                         {subsFor(cat.slug).length > 0 && (
@@ -158,7 +159,7 @@ export default function Navbar({ onCartOpen }) {
                       to={`/${serviceCat.slug}`}
                       className="flex items-center px-4 py-2.5 text-sm text-gray-700 hover:bg-primary-light hover:text-primary border-t border-gray-200 mt-1 transition-colors"
                     >
-                      {serviceCat.icon && <span className="mr-2">{serviceCat.icon}</span>}
+                      <CategoryIcon slug={serviceCat.slug} className="mr-2" />
                       {serviceCat.label}
                     </Link>
                   )}
@@ -172,7 +173,7 @@ export default function Navbar({ onCartOpen }) {
                     return (
                       <>
                         <div className="text-xs font-bold text-primary uppercase tracking-wide mb-3 pb-2 border-b border-gray-100">
-                          {parentCat?.icon} {parentCat?.label}
+                          <CategoryIcon slug={parentCat?.slug} className="mr-1.5" /> {parentCat?.label}
                         </div>
                         <div className="grid grid-cols-1 gap-0.5">
                           <Link
@@ -301,7 +302,7 @@ export default function Navbar({ onCartOpen }) {
                       }`
                     }
                   >
-                    {cat.icon} {cat.label}
+                    <CategoryIcon slug={cat.slug} className="mr-2" /> {cat.label}
                   </NavLink>
                   {subs.length > 0 && (
                     <button
@@ -346,7 +347,7 @@ export default function Navbar({ onCartOpen }) {
                 }`
               }
             >
-              {serviceCat.icon} {serviceCat.label}
+              <CategoryIcon slug={serviceCat.slug} className="mr-2" /> {serviceCat.label}
             </NavLink>
           )}
 
