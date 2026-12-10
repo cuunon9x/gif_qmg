@@ -291,6 +291,35 @@ export default function ProductDetailPage({ onCartOpen }) {
   }, [slug, product?.image, product?.images, product?.videos])
 
 
+  // Related products: first paint uses the prerendered same-brand products
+  // (embedded per-page); a background fetch refreshes them from the live
+  // API (same category) instead of reading the whole catalog.
+  // NOTE: these hooks must stay above the early returns below —
+  // on client-side navigation the product is null on first render
+  // (not in the per-page catalog yet), so a hook here would be
+  // skipped on that render and React would throw
+  // "Rendered more hooks than during the previous render".
+  const [related, setRelated] = useState(() =>
+    product
+      ? (products || [])
+          .filter(p => p.category === product.category && p.slug !== product.slug)
+          .slice(0, 4)
+      : [],
+  )
+  useEffect(() => {
+    if (!product?.category) return undefined
+    const ctrl = new AbortController()
+    fetchProductPage({ category: product.category, limit: 5 }, ctrl.signal)
+      .then((data) =>
+        setRelated(
+          data.products.filter(p => p.slug !== product.slug).slice(0, 4),
+        ),
+      )
+      .catch(() => {})
+    return () => ctrl.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.category, product?.slug])
+
 
   function buildProductForCart() {
 
@@ -420,30 +449,6 @@ export default function ProductDetailPage({ onCartOpen }) {
   const videos = Array.isArray(product.videos) ? product.videos.filter(Boolean) : []
 
   const variants = Array.isArray(product.variants) ? product.variants : []
-
-
-
-  // Related products: first paint uses the prerendered same-brand products
-  // (embedded per-page); a background fetch refreshes them from the live
-  // API (same category) instead of reading the whole catalog.
-  const [related, setRelated] = useState(() =>
-    (products || [])
-      .filter(p => p.category === product.category && p.slug !== product.slug)
-      .slice(0, 4),
-  )
-  useEffect(() => {
-    if (!product?.category) return undefined
-    const ctrl = new AbortController()
-    fetchProductPage({ category: product.category, limit: 5 }, ctrl.signal)
-      .then((data) =>
-        setRelated(
-          data.products.filter(p => p.slug !== product.slug).slice(0, 4),
-        ),
-      )
-      .catch(() => {})
-    return () => ctrl.abort()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [product?.category, product?.slug])
 
   const selectedVariant = variants.find((v) => v?.id === variantId) || null
 
