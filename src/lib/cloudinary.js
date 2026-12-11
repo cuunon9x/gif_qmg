@@ -10,14 +10,21 @@
 //
 // Transformation: f_auto (WebP/AVIF when the browser supports it),
 // q_auto (automatic quality), w_<width> (resize to the display width).
-// Only Cloudinary URLs (res.cloudinary.com) are transformed; any other
+// The delivered file extension is also rewritten to .webp for static
+// raster images (.png/.jpg/.jpeg → .webp) so the URL itself reads as
+// the optimized format instead of the original .png/.jpg. The stored
+// original is untouched — this only changes the delivery URL. Only
+// Cloudinary URLs (res.cloudinary.com) are transformed; any other
 // URL (Unsplash, local asset, etc.) is returned unchanged.
 //
 // If the URL already contains a transformation segment — i.e. the
 // segment right after /upload/ is something other than a version
 // (v123...) — it is returned as-is so a transformation is never
-// double-applied. URLs with no version segment are also returned as-is
-// (none exist in this codebase; every Cloudinary URL has a version).
+// double-applied and its extension is never changed (a URL that
+// already carries a transformation may have been created with an
+// explicit format). URLs with no version segment are also returned
+// as-is (none exist in this codebase; every Cloudinary URL has a
+// version).
 
 const CLOUDINARY_HOST = 'res.cloudinary.com'
 
@@ -49,5 +56,17 @@ export function cloudinaryOptimized(url, width = 800) {
   // transformation — return as-is, never double-apply.
   if (!/^v\d+(\/|$)/.test(after)) return url
   const w = Number(width) > 0 ? Math.round(Number(width)) : 800
-  return `${url.slice(0, idx + marker.length)}f_auto,q_auto,w_${w}/${after}`
+  const optimized = `${url.slice(0, idx + marker.length)}f_auto,q_auto,w_${w}/${after}`
+  return toWebpExtension(optimized)
+}
+
+// Rewrite the file extension of a delivery URL to .webp for static
+// raster images (.png/.jpg/.jpeg). .gif (possibly animated), .webp,
+// .svg and extension-less URLs are left untouched. The query string
+// or fragment, if any, is preserved.
+function toWebpExtension(url) {
+  const cut = url.search(/[?#]/)
+  const path = cut === -1 ? url : url.slice(0, cut)
+  const suffix = cut === -1 ? '' : url.slice(cut)
+  return path.replace(/\.(png|jpe?g)$/i, '.webp') + suffix
 }
