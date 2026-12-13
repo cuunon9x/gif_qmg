@@ -189,10 +189,14 @@ function injectPage(template, rendered, meta, catalog, defaultOgImage) {
 
 function buildSitemap(entries) {
   const today = new Date().toISOString().slice(0, 10)
+  // Trailing slash on every <loc>: GitHub Pages 301-redirects the
+  // no-slash form of each prerendered directory route to the slash
+  // form, so the sitemap must list the URL that returns 200 directly
+  // (matching the canonical / og:url from src/lib/seo.js).
   const urls = entries
     .map(
       (e) =>
-        `  <url>\n    <loc>${SITE}${e.path === '/' ? '/' : e.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`,
+        `  <url>\n    <loc>${SITE}${e.path === '/' ? '/' : `${e.path}/`}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`,
     )
     .join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`

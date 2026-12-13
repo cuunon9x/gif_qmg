@@ -123,7 +123,14 @@ export function metaForRoute(pathname, catalog = {}) {
     ? catalog.subcategories
     : []
   const path = stripTrailingSlash(pathname)
-  const canonical = path === '/' ? `${SITE}/` : `${SITE}${path}`
+  // Trailing slash: GitHub Pages serves every prerendered route from a
+  // directory (dist/<route>/index.html) and 301-redirects the no-slash
+  // form to the slash form. The canonical / og:url / JSON-LD offer URL
+  // must name the URL that actually returns 200, otherwise the canonical
+  // points at a redirect (wasted crawl, split signals, Search Console
+  // "Page with redirect"). Internal <Link> targets stay slash-less —
+  // client-side navigation never hits the server.
+  const canonical = path === '/' ? `${SITE}/` : `${SITE}${path}/`
   const base = {
     canonical,
     robots: INDEX_ROBOTS,
