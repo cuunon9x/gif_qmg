@@ -11,7 +11,8 @@ export const OG_IMAGE_DEFAULT = 'https://res.cloudinary.com/dflar7nvn/image/uplo
 export const INDEX_ROBOTS =
   'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
 export const NOINDEX_ROBOTS = 'noindex,nofollow'
-// Empty category pages: out of the index, but links still followed.
+// Empty category pages and utility pages (checkout, compare): out of
+// the index, but links still followed.
 export const NOINDEX_FOLLOW_ROBOTS = 'noindex,follow'
 
 const DEFAULT_DESC =
@@ -52,15 +53,23 @@ const STATIC_ROUTES = {
     description:
       'Dịch vụ thi công lắp đặt, bảo trì, vệ sinh máy lạnh và hệ thống HVAC toàn diện cho nhà ở, văn phòng và công trình.',
   },
+  // Utility pages: prerendered so they return 200, but thin /
+  // transactional content that must stay out of search results (same
+  // rationale as the empty categories). Customers still check out and
+  // share compare links (?sp=...) normally; robots.txt deliberately
+  // has no Disallow for them — blocking the crawl would stop Google
+  // reading this noindex tag.
   '/checkout': {
     title: 'Xác nhận đơn hàng | QMG HVAC',
     description:
-      'Xác nhận đơn hàng máy lạnh, tư vấn lắp đặt và giao hàng tận nơi bởi QMG HVAC.'
+      'Xác nhận đơn hàng máy lạnh, tư vấn lắp đặt và giao hàng tận nơi bởi QMG HVAC.',
+    robots: NOINDEX_FOLLOW_ROBOTS,
   },
   '/so-sanh': {
     title: 'So Sánh Máy Lạnh | QMG HVAC',
     description:
       'So sánh máy lạnh theo công suất, gas, diện tích sử dụng, độ ồn và giá — tối đa 3 sản phẩm cùng loại.',
+    robots: NOINDEX_FOLLOW_ROBOTS,
   },
   '/chinh-sach-bao-mat': {
     title: 'Chính Sách Bảo Mật | QMG HVAC',

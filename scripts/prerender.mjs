@@ -187,17 +187,46 @@ function injectPage(template, rendered, meta, catalog, defaultOgImage) {
   return out
 }
 
+// Real <lastmod> dates for the sitemap. Google ignores lastmod that is
+// clearly not real (e.g. every URL stamped with the deploy date), so
+// each entry carries the page's actual modified date from the data —
+// product updatedAt/createdAt (audit stamping), the article's own
+// date, the newest product in a category — and entries with no real
+// date omit <lastmod> entirely. Never fake it.
+function isoDateVN(value) {
+  if (!value) return null
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return null
+  // en-CA formats as YYYY-MM-DD; Asia/Ho_Chi_Minh is the shop's
+  // calendar day (audit timestamps are stored in UTC).
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(d)
+}
+// Article dates are stored dd/mm/yyyy.
+function articleDate(value) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(value || ''))
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : null
+}
+function productDate(p) {
+  return isoDateVN(p?.updatedAt || p?.createdAt)
+}
+function maxDate(dates) {
+  const list = dates.filter(Boolean).sort()
+  return list.length ? list[list.length - 1] : null
+}
+
 function buildSitemap(entries) {
-  const today = new Date().toISOString().slice(0, 10)
   // Trailing slash on every <loc>: GitHub Pages 301-redirects the
   // no-slash form of each prerendered directory route to the slash
   // form, so the sitemap must list the URL that returns 200 directly
   // (matching the canonical / og:url from src/lib/seo.js).
   const urls = entries
-    .map(
-      (e) =>
-        `  <url>\n    <loc>${SITE}${e.path === '/' ? '/' : `${e.path}/`}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`,
-    )
+    .map((e) => {
+      const loc = `${SITE}${e.path === '/' ? '/' : `${e.path}/`}`
+      const lastmod = e.lastmod ? `\n    <lastmod>${e.lastmod}</lastmod>` : ''
+      return `  <url>\n    <loc>${loc}</loc>${lastmod}\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`
+    })
     .join('\n')
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
 }
@@ -266,10 +295,15 @@ async function main() {
   // add the first product and deploy). Embedded in every page's
   // catalog so the client SeoHead reaches the same robots decision.
   const categoryCounts = {}
+  // Newest product date per parent category / subcategory: the
+  // category page's real <lastmod> (its content changes when its
+  // products change).
+  const categoryLastmod = {}
   for (const c of categories) {
     if (c.isService) continue
     const list = products.filter((p) => parentOf(p) === c.slug)
     categoryCounts[c.slug] = list.length
+    categoryLastmod[c.slug] = maxDate(list.map(productDate))
     if (!list.length) continue
     const cheapest = [...list].sort((a, b) => minPriceNum(a) - minPriceNum(b))[0]
     const minPrice = minPriceNum(cheapest)
@@ -277,10 +311,17 @@ async function main() {
     categoryStats[c.slug] = { count: list.length, minPrice, photo }
   }
   const subcategoryCounts = {}
+  const subcategoryLastmod = {}
   for (const s of subcategories) subcategoryCounts[s.slug] = 0
   for (const p of products) {
     const sub = subOfProduct(subcategories, p)
-    if (sub) subcategoryCounts[sub.slug] += 1
+    if (sub) {
+      subcategoryCounts[sub.slug] += 1
+      const d = productDate(p)
+      if (d && (!subcategoryLastmod[sub.slug] || d > subcategoryLastmod[sub.slug])) {
+        subcategoryLastmod[sub.slug] = d
+      }
+    }
   }
   function pageCatalogFor(routePath) {
     const base = {
@@ -366,7 +407,17 @@ async function main() {
   // Routes to prerender. /tim-kiem (query-driven, noindex) and /admin/* stay
   // SPA-only via the 404.html fallback.
   const routes = [{ path: '/', changefreq: 'weekly', priority: '1.0' }]
-  const sitemap = [{ path: '/', changefreq: 'weekly', priority: '1.0' }]
+  // Homepage <lastmod>: newest product update in the catalog — the
+  // homepage embeds featured/bestseller products and prices, so it
+  // changes when the catalog does.
+  const sitemap = [
+    {
+      path: '/',
+      changefreq: 'weekly',
+      priority: '1.0',
+      lastmod: maxDate(products.map(productDate)),
+    },
+  ]
   // Empty categories stay prerendered (menu links, HTTP 200) but leave
   // the sitemap and carry noindex,follow (see src/lib/seo.js) until
   // they have products. The service category is real content and
@@ -375,7 +426,12 @@ async function main() {
   for (const c of categories.filter((c) => !c.isService)) {
     routes.push({ path: `/${c.slug}`, changefreq: 'weekly', priority: '0.9' })
     if ((categoryCounts[c.slug] || 0) > 0) {
-      sitemap.push({ path: `/${c.slug}`, changefreq: 'weekly', priority: '0.9' })
+      sitemap.push({
+        path: `/${c.slug}`,
+        changefreq: 'weekly',
+        priority: '0.9',
+        lastmod: categoryLastmod[c.slug],
+      })
     } else {
       excludedFromSitemap.push(`/${c.slug}`)
     }
@@ -388,7 +444,12 @@ async function main() {
   for (const s of subcategories) {
     routes.push({ path: `/${s.slug}`, changefreq: 'weekly', priority: '0.8' })
     if ((subcategoryCounts[s.slug] || 0) > 0) {
-      sitemap.push({ path: `/${s.slug}`, changefreq: 'weekly', priority: '0.8' })
+      sitemap.push({
+        path: `/${s.slug}`,
+        changefreq: 'weekly',
+        priority: '0.8',
+        lastmod: subcategoryLastmod[s.slug],
+      })
     } else {
       excludedFromSitemap.push(`/${s.slug}`)
     }
@@ -400,20 +461,50 @@ async function main() {
   }
   for (const p of products) {
     routes.push({ path: `/san-pham/${p.slug}`, changefreq: 'weekly', priority: '0.8' })
-    sitemap.push({ path: `/san-pham/${p.slug}`, changefreq: 'weekly', priority: '0.8' })
+    sitemap.push({
+      path: `/san-pham/${p.slug}`,
+      changefreq: 'weekly',
+      priority: '0.8',
+      lastmod: productDate(p),
+    })
   }
+  // Static pages have no real modified date in the data — omit
+  // <lastmod> rather than fake one. The projects page is the
+  // exception: its content is the projects data, which carries
+  // audit updatedAt stamps.
+  const projectsLastmod = maxDate(
+    (Array.isArray(catalog.projects) ? catalog.projects : []).map((pr) =>
+      isoDateVN(pr?.updatedAt || pr?.createdAt),
+    ),
+  )
   for (const p of ['/gioi-thieu', '/cong-trinh-da-thi-cong', '/chinh-sach-bao-mat', '/chinh-sach-mua-hang']) {
     routes.push({ path: p, changefreq: 'monthly', priority: '0.6' })
-    sitemap.push({ path: p, changefreq: 'monthly', priority: '0.6' })
+    sitemap.push({
+      path: p,
+      changefreq: 'monthly',
+      priority: '0.6',
+      lastmod: p === '/cong-trinh-da-thi-cong' ? projectsLastmod : null,
+    })
   }
-  routes.push({ path: '/tin-tuc', changefreq: 'weekly', priority: '0.7' })
-  sitemap.push({ path: '/tin-tuc', changefreq: 'weekly', priority: '0.7' })
   const { ARTICLES } = await import(
     pathToFileURL(path.join(ROOT, 'src', 'lib', 'articles.js')).href
   )
+  routes.push({ path: '/tin-tuc', changefreq: 'weekly', priority: '0.7' })
+  sitemap.push({
+    path: '/tin-tuc',
+    changefreq: 'weekly',
+    priority: '0.7',
+    // News list changes when the newest article does.
+    lastmod: maxDate(ARTICLES.map((a) => articleDate(a.date))),
+  })
   for (const a of ARTICLES) {
     routes.push({ path: `/tin-tuc/${a.slug}`, changefreq: 'monthly', priority: '0.7' })
-    sitemap.push({ path: `/tin-tuc/${a.slug}`, changefreq: 'monthly', priority: '0.7' })
+    sitemap.push({
+      path: `/tin-tuc/${a.slug}`,
+      changefreq: 'monthly',
+      priority: '0.7',
+      lastmod: articleDate(a.date),
+    })
   }
   routes.push({ path: '/checkout', changefreq: 'monthly', priority: '0.4' })
   // Compare page (tool page, not in the sitemap — same as /checkout).
@@ -442,7 +533,10 @@ async function main() {
 
   const sitemapXml = buildSitemap(sitemap)
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemapXml)
-  console.log(`Wrote dist/sitemap.xml (${sitemap.length} URLs)`)
+  const withLastmod = sitemap.filter((e) => e.lastmod).length
+  console.log(
+    `Wrote dist/sitemap.xml (${sitemap.length} URLs, ${withLastmod} with real lastmod, ${sitemap.length - withLastmod} without)`,
+  )
 
   // Sanity: the default og image must be the banner, and no page may still
   // contain the client loading placeholder as its only content.
