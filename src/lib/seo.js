@@ -11,6 +11,8 @@ export const OG_IMAGE_DEFAULT = 'https://res.cloudinary.com/dflar7nvn/image/uplo
 export const INDEX_ROBOTS =
   'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
 export const NOINDEX_ROBOTS = 'noindex,nofollow'
+// Empty category pages: out of the index, but links still followed.
+export const NOINDEX_FOLLOW_ROBOTS = 'noindex,follow'
 
 const DEFAULT_DESC =
   'QMG HVAC – Giải pháp điện lạnh toàn diện: cung cấp, tư vấn, thiết kế, thi công và bảo trì hệ thống điều hòa không khí chính hãng. Hotline: 0938 777 888.'
@@ -131,9 +133,45 @@ export function metaForRoute(pathname, catalog = {}) {
   // "Page with redirect"). Internal <Link> targets stay slash-less —
   // client-side navigation never hits the server.
   const canonical = path === '/' ? `${SITE}/` : `${SITE}${path}/`
+  // Empty category pages (0 products — e.g. tu-lanh / comfee while the
+  // shop only stocks may-lanh) are thin content: they stay reachable
+  // from the menu (HTTP 200) but leave Google's index and the sitemap
+  // (the prerender excludes them there) until staff add the first
+  // product and deploy. Emptiness is data-driven, never a hardcoded
+  // slug list: the prerender passes authoritative counts
+  // (categoryCounts / subcategoryCounts, also embedded in
+  // window.__CATALOG__ so the client SeoHead reaches the same robots
+  // decision instead of overwriting the prerendered noindex); the
+  // products-based check is only a fallback when no counts are known.
+  // The service category (dich-vu) is real content, never noindexed.
+  const routeSlug = path.slice(1)
+  let emptyCategory = false
+  if (routeSlug && !routeSlug.includes('/')) {
+    const catParent = categories.find((c) => !c.isService && c.slug === routeSlug)
+    const catBrand = catParent ? null : subBySlug(subcategories, routeSlug)
+    if (catParent) {
+      const counts = catalog.categoryCounts
+      emptyCategory =
+        counts && typeof counts[routeSlug] === 'number'
+          ? counts[routeSlug] === 0
+          : products.length > 0 &&
+            !products.some(
+              (p) =>
+                parentSlugOfProduct(subcategories, p) === routeSlug ||
+                p.category === routeSlug,
+            )
+    } else if (catBrand) {
+      const counts = catalog.subcategoryCounts
+      emptyCategory =
+        counts && typeof counts[routeSlug] === 'number'
+          ? counts[routeSlug] === 0
+          : products.length > 0 &&
+            !products.some((p) => productInSub(subcategories, p, catBrand))
+    }
+  }
   const base = {
     canonical,
-    robots: INDEX_ROBOTS,
+    robots: emptyCategory ? NOINDEX_FOLLOW_ROBOTS : INDEX_ROBOTS,
     ogImage: cloudinaryOptimized(OG_IMAGE_DEFAULT, 1200),
     ogType: 'website',
     jsonLd: null,

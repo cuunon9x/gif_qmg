@@ -32,6 +32,11 @@ export function CatalogProvider({ children, initialData }) {
   // ({ [parentSlug]: { count, minPrice, photo } }), embedded by the
   // prerender for first paint and refreshed by CategoryNav.
   const [categoryStats, setCategoryStats] = useState(initialData?.categoryStats ?? {})
+  // Product counts per parent category / subcategory (0 included),
+  // embedded by the prerender; SeoHead uses them for the
+  // empty-category noindex decision.
+  const [categoryCounts] = useState(initialData?.categoryCounts ?? null)
+  const [subcategoryCounts] = useState(initialData?.subcategoryCounts ?? null)
   const SALE_BANNER_DEFAULT = { active: false, image: '', title: '', subtitle: '', ctaText: '', ctaLink: '' }
   function normSaleBanner(v) {
     return v && typeof v === 'object' && !Array.isArray(v) ? { ...SALE_BANNER_DEFAULT, ...v } : SALE_BANNER_DEFAULT
@@ -144,8 +149,8 @@ export function CatalogProvider({ children, initialData }) {
   }
 
   const value = useMemo(
-    () => ({ products, categories, subcategories, projects, reels, projectPhotos, articles, saleBanner, categoryStats, setCategoryStats, loading, error, reloadCatalog: loadSiteData, refreshCatalog: refreshTaxonomy, refreshSiteContent }),
-    [products, categories, subcategories, projects, reels, projectPhotos, articles, saleBanner, categoryStats, loading, error],
+    () => ({ products, categories, subcategories, projects, reels, projectPhotos, articles, saleBanner, categoryStats, setCategoryStats, categoryCounts, subcategoryCounts, loading, error, reloadCatalog: loadSiteData, refreshCatalog: refreshTaxonomy, refreshSiteContent }),
+    [products, categories, subcategories, projects, reels, projectPhotos, articles, saleBanner, categoryStats, categoryCounts, subcategoryCounts, loading, error],
   )
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>

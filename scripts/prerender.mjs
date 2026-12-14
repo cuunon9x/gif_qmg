@@ -235,7 +235,7 @@ async function main() {
   const { hpOptions } = await import(
     pathToFileURL(path.join(ROOT, 'src', 'lib', 'categoryFilters.js')).href
   )
-  const { parentSlugOfProduct, categoryKeysOf } = await import(
+  const { parentSlugOfProduct, categoryKeysOf, subOfProduct } = await import(
     pathToFileURL(path.join(ROOT, 'src', 'lib', 'subcategory.js')).href
   )
 
@@ -260,14 +260,27 @@ async function main() {
   // Per-parent-category stats for the homepage CategoryNav
   // ({ [parentSlug]: { count, minPrice, photo } }).
   const categoryStats = {}
+  // Product count per parent category / subcategory (0 included):
+  // drives the empty-category SEO rule (noindex + out of the sitemap
+  // while a category has no products; back automatically once staff
+  // add the first product and deploy). Embedded in every page's
+  // catalog so the client SeoHead reaches the same robots decision.
+  const categoryCounts = {}
   for (const c of categories) {
     if (c.isService) continue
     const list = products.filter((p) => parentOf(p) === c.slug)
+    categoryCounts[c.slug] = list.length
     if (!list.length) continue
     const cheapest = [...list].sort((a, b) => minPriceNum(a) - minPriceNum(b))[0]
     const minPrice = minPriceNum(cheapest)
     const photo = (Array.isArray(cheapest.images) && cheapest.images[0]) || cheapest.image || null
     categoryStats[c.slug] = { count: list.length, minPrice, photo }
+  }
+  const subcategoryCounts = {}
+  for (const s of subcategories) subcategoryCounts[s.slug] = 0
+  for (const p of products) {
+    const sub = subOfProduct(subcategories, p)
+    if (sub) subcategoryCounts[sub.slug] += 1
   }
   function pageCatalogFor(routePath) {
     const base = {
@@ -279,6 +292,8 @@ async function main() {
       articles: catalog.articles || [],
       saleBanner: catalog.saleBanner || null,
       categoryStats,
+      categoryCounts,
+      subcategoryCounts,
     }
     // Homepage: featured (all) + top bestsellers + on-sale products +
     // one cheapest per parent category + one may-lanh product per HP
@@ -352,9 +367,18 @@ async function main() {
   // SPA-only via the 404.html fallback.
   const routes = [{ path: '/', changefreq: 'weekly', priority: '1.0' }]
   const sitemap = [{ path: '/', changefreq: 'weekly', priority: '1.0' }]
+  // Empty categories stay prerendered (menu links, HTTP 200) but leave
+  // the sitemap and carry noindex,follow (see src/lib/seo.js) until
+  // they have products. The service category is real content and
+  // always stays in.
+  const excludedFromSitemap = []
   for (const c of categories.filter((c) => !c.isService)) {
     routes.push({ path: `/${c.slug}`, changefreq: 'weekly', priority: '0.9' })
-    sitemap.push({ path: `/${c.slug}`, changefreq: 'weekly', priority: '0.9' })
+    if ((categoryCounts[c.slug] || 0) > 0) {
+      sitemap.push({ path: `/${c.slug}`, changefreq: 'weekly', priority: '0.9' })
+    } else {
+      excludedFromSitemap.push(`/${c.slug}`)
+    }
   }
   const serviceCat = categories.find((c) => c.isService)
   if (serviceCat) {
@@ -363,7 +387,16 @@ async function main() {
   }
   for (const s of subcategories) {
     routes.push({ path: `/${s.slug}`, changefreq: 'weekly', priority: '0.8' })
-    sitemap.push({ path: `/${s.slug}`, changefreq: 'weekly', priority: '0.8' })
+    if ((subcategoryCounts[s.slug] || 0) > 0) {
+      sitemap.push({ path: `/${s.slug}`, changefreq: 'weekly', priority: '0.8' })
+    } else {
+      excludedFromSitemap.push(`/${s.slug}`)
+    }
+  }
+  if (excludedFromSitemap.length) {
+    console.log(
+      `Sitemap: excluded ${excludedFromSitemap.length} empty category pages (noindex): ${excludedFromSitemap.join(' ')}`,
+    )
   }
   for (const p of products) {
     routes.push({ path: `/san-pham/${p.slug}`, changefreq: 'weekly', priority: '0.8' })
@@ -394,7 +427,7 @@ async function main() {
     // the full ~600KB catalog. Meta tags still use the full catalog so
     // og:image / JSON-LD stay correct for every route.
     const pageCatalog = pageCatalogFor(route.path)
-    const meta = metaForRoute(route.path, catalog)
+    const meta = metaForRoute(route.path, { ...catalog, categoryCounts, subcategoryCounts })
     const rendered = render(route.path, pageCatalog)
     const page = injectPage(template, rendered, meta, pageCatalog, OG_IMAGE_DEFAULT)
     const outPath =

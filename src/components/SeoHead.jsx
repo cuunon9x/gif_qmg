@@ -27,7 +27,7 @@ function setJsonLd(jsonLd) {
 
 export default function SeoHead() {
   const { pathname } = useLocation()
-  const { products, categories, subcategories } = useCatalog()
+  const { products, categories, subcategories, categoryCounts, subcategoryCounts } = useCatalog()
   // Lazy catalog (12/2026): the context only holds the per-page products,
   // so on a detail page reached by client-side navigation the product may
   // not be in `products` (e.g. it was on page 2 of a category). Fetch it
@@ -53,8 +53,15 @@ export default function SeoHead() {
     return [...(products || []), detailProduct]
   }, [products, detailProduct])
   const meta = useMemo(
-    () => metaForRoute(pathname, { products: effectiveProducts, categories, subcategories }),
-    [pathname, effectiveProducts, categories, subcategories],
+    () =>
+      metaForRoute(pathname, {
+        products: effectiveProducts,
+        categories,
+        subcategories,
+        categoryCounts,
+        subcategoryCounts,
+      }),
+    [pathname, effectiveProducts, categories, subcategories, categoryCounts, subcategoryCounts],
   )
 
   useEffect(() => {
