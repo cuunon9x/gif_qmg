@@ -13,8 +13,12 @@ import { useEffect, useState } from 'react'
 //
 // Safety:
 // - The check runs in useEffect, which never runs during the prerender /
-//   SSR pass, so the static HTML stays the normal store (Googlebot and
-//   link previews keep working, and the sitemap is unaffected).
+//   SSR pass, so the static HTML stays the normal store (link previews
+//   keep working, and the sitemap is unaffected).
+// - Googlebot is exempt: it renders pages from non-Vietnam IPs, and
+//   Search Console (2026-12-14) showed the homepage's latest crawl
+//   rendered as this region page instead of the store content. A
+//   Googlebot user-agent skips the gate and sees the normal store.
 // - It FAILS OPEN: if the country cannot be determined (network error,
 //   no `loc=` line, unexpected response), the store is shown. A
 //   geolocation outage must never lock out Vietnamese visitors.
@@ -25,6 +29,9 @@ export default function RegionGate({ children }) {
   const [blocked, setBlocked] = useState(false)
 
   useEffect(() => {
+    // Googlebot renders from non-VN IPs; exempt it so Google indexes the
+    // store content, not the region page (Search Console, 2026-12-14).
+    if (/googlebot/i.test(navigator.userAgent)) return undefined
     let cancelled = false
     fetch('https://www.cloudflare.com/cdn-cgi/trace', { mode: 'cors', cache: 'no-store' })
       .then((r) => (r.ok ? r.text() : ''))
