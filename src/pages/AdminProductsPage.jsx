@@ -799,7 +799,7 @@ function ProductForm({ product, categories, subcategories, onSave, onCancel }) {
               value={form.variants}
               onChange={(e) => set("variants", e.target.value)}
             />
-            <p className="text-[11px] text-gray-400 mt-1">Mỗi dòng: tên | giá | giá gốc | tổng suất sale | đã lấy. Ví dụ: 1 HP | 7900000 | 8900000 | 5 | 2. Các cột sale cuối có thể bỏ trống; nếu biến thể không có sale riêng thì dùng sale chung của sản phẩm (mục Khuyến mãi / Sale).</p>
+            <p className="text-[11px] text-gray-400 mt-1">Mỗi dòng: tên | giá | giá gốc | tổng suất sale | đã lấy. Ví dụ: 1 HP | 7900000 | 8900000 | 5 | 2. Các cột sale cuối có thể bỏ trống; nếu biến thể không có sale riêng thì dùng sale chung của sản phẩm (mục Khuyến mãi / Sale). Giá 0 hoặc để trống (mọi biến thể) = web hiển thị "Liên hệ báo giá" và không khai giá với Google. Nhập giá thật để Google hiện giá trên kết quả tìm kiếm.</p>
           </div>
           {specFields.shared.length > 0 && (
           <div className="sm:col-span-2">
