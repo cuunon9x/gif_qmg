@@ -127,6 +127,50 @@ function collapseDescription(text) {
   return flat.slice(0, 160).replace(/\s+\S*$/, '')
 }
 
+// Article dates are stored dd/mm/yyyy (admin entry format, also what
+// the article page displays); schema.org datePublished must be ISO
+// (YYYY-MM-DD) or Google cannot read it. Same conversion the sitemap
+// lastmod uses. Unparseable dates are omitted rather than faked.
+function isoArticleDate(date) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(date || '').trim())
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : undefined
+}
+
+// BreadcrumbList mirroring the visible breadcrumb trail, so Google can
+// show the category path in search results instead of the raw URL.
+// Items are { name, url } with trailing-slash canonical URLs; levels
+// match what the page actually displays (never invented).
+function breadcrumbJsonLd(items) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  }
+}
+
+// Brand page trail: Trang chủ / <danh mục cha> / <hãng> (CategoryPage
+// hero). The hero renders the parent name from its slug ("may lanh"
+// capitalised by CSS); the schema uses the category's real label
+// ("Máy Lạnh") — same trail, same URLs, proper Vietnamese name.
+function brandBreadcrumb(brand, categories, canonical) {
+  const parent = categories.find((c) => c.slug === brand.parentSlug)
+  const parentName =
+    parent?.label ||
+    brand.parentSlug
+      .replace(/-/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase())
+  return breadcrumbJsonLd([
+    { name: 'Trang chủ', url: `${SITE}/` },
+    { name: parentName, url: `${SITE}/${brand.parentSlug}/` },
+    { name: brand.label, url: canonical },
+  ])
+}
+
 export function metaForRoute(pathname, catalog = {}) {
   const products = Array.isArray(catalog.products) ? catalog.products : []
   const categories = Array.isArray(catalog.categories) ? catalog.categories : []
@@ -186,7 +230,17 @@ export function metaForRoute(pathname, catalog = {}) {
     jsonLd: null,
   }
 
-  if (STATIC_ROUTES[path]) return { ...base, ...STATIC_ROUTES[path] }
+  if (STATIC_ROUTES[path]) {
+    const meta = { ...base, ...STATIC_ROUTES[path] }
+    // Curated brand landing pages (daikin / panasonic / ...) render
+    // through CategoryPage with a visible breadcrumb — declare it
+    // like every other brand page below.
+    const staticBrand = routeSlug ? subBySlug(subcategories, routeSlug) : null
+    if (staticBrand) {
+      meta.jsonLd = brandBreadcrumb(staticBrand, categories, canonical)
+    }
+    return meta
+  }
 
   if (path === '/tim-kiem') {
     return {
@@ -230,7 +284,7 @@ export function metaForRoute(pathname, catalog = {}) {
         headline: article.title,
         description: collapseDescription(article.excerpt || ''),
         image: article.image || OG_IMAGE_DEFAULT,
-        datePublished: article.date || undefined,
+        datePublished: isoArticleDate(article.date),
         author: { '@type': 'Organization', name: 'QMG HVAC' },
         publisher: { '@type': 'Organization', name: 'QMG HVAC' },
       },
@@ -263,21 +317,45 @@ export function metaForRoute(pathname, catalog = {}) {
       image: image.startsWith('http') ? image : `${SITE}${image}`,
       description: desc,
       ...(brand ? { brand: { '@type': 'Brand', name: brand.label } } : {}),
-      offers: {
-        '@type': 'Offer',
-        url: canonical,
-        priceCurrency: 'VND',
-        ...(price > 0 ? { price } : {}),
-        availability: 'https://schema.org/InStock',
-      },
+      // Offer only with a real price: an Offer carrying currency +
+      // availability but no price ("Liên hệ báo giá" products) is
+      // invalid for Google. Data-driven — offers returns on its own
+      // once staff enter a price and deploy.
+      ...(price > 0
+        ? {
+            offers: {
+              '@type': 'Offer',
+              url: canonical,
+              priceCurrency: 'VND',
+              price,
+              availability: 'https://schema.org/InStock',
+            },
+          }
+        : {}),
     }
+    // Visible trail (ProductDetailPage): Trang chủ / <danh mục cha> /
+    // <hãng> / <tên sản phẩm>, parent shown only when the brand
+    // resolves to one.
+    const parentCat = brand
+      ? categories.find((c) => c.slug === brand.parentSlug)
+      : null
+    const breadcrumb = breadcrumbJsonLd([
+      { name: 'Trang chủ', url: `${SITE}/` },
+      ...(parentCat
+        ? [{ name: parentCat.label, url: `${SITE}/${parentCat.slug}/` }]
+        : []),
+      ...(brand
+        ? [{ name: brand.label, url: `${SITE}/${brand.slug}/` }]
+        : []),
+      { name: product.name, url: canonical },
+    ])
     return {
       ...base,
       title: `${product.name} | QMG HVAC`,
       description: desc,
       ogImage: image,
       ogType: 'product',
-      jsonLd,
+      jsonLd: [jsonLd, breadcrumb],
     }
   }
 
@@ -296,6 +374,11 @@ export function metaForRoute(pathname, catalog = {}) {
         parentCat.description ||
         `${parentCat.label} chính hãng: cung cấp, lắp đặt, bảo trì tận nơi. Tư vấn miễn phí, bảo hành chính hãng. Hotline: 0938 777 888.`,
       ogImage: cloudinaryOptimized(img, 1200) || cloudinaryOptimized(OG_IMAGE_DEFAULT, 1200),
+      // Visible trail (CategoryPage hero): Trang chủ / <danh mục cha>.
+      jsonLd: breadcrumbJsonLd([
+        { name: 'Trang chủ', url: `${SITE}/` },
+        { name: parentCat.label, url: canonical },
+      ]),
     }
   }
 
@@ -311,6 +394,7 @@ export function metaForRoute(pathname, catalog = {}) {
         brand.description ||
         `Cung cấp, lắp đặt ${parentLabel.toLowerCase()} ${brand.label} chính hãng. Tư vấn miễn phí, bảo hành chính hãng, thi công chuẩn kỹ thuật HVAC.`,
       ogImage: cloudinaryOptimized(img, 1200) || cloudinaryOptimized(OG_IMAGE_DEFAULT, 1200),
+      jsonLd: brandBreadcrumb(brand, categories, canonical),
     }
   }
 
