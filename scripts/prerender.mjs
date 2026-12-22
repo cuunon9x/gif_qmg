@@ -338,10 +338,16 @@ async function main() {
     }
     // Homepage: featured (all) + top bestsellers + on-sale products +
     // one cheapest per parent category + one may-lanh product per HP
-    // (so the room-area guide links are correct on first paint).
+    // (so the room-area guide links are correct on first paint) + the
+    // Noel event models while that event runs (24–25/12/2026, +07).
     if (routePath === '/') {
       const byId = new Map()
       const add = (p) => { if (p && p.slug && !byId.has(p.slug)) byId.set(p.slug, p) }
+      if (Date.now() <= Date.parse('2026-12-25T23:59:59+07:00')) {
+        for (const id of [14, 13, 26, 16, 28]) {
+          add(products.find((p) => Number(p.id) === id))
+        }
+      }
       for (const p of products.filter((p) => p.featured)) add(p)
       const best = [...products]
         .filter((p) => (Number(p.soldCount) || 0) > 0)

@@ -1,4 +1,5 @@
 import Hero from '../sections/Hero'
+import NoelEvent from '../sections/NoelEvent'
 import CategoryNav from '../sections/CategoryNav'
 import CompanyIntro from '../sections/CompanyIntro'
 import FeaturedProducts from '../sections/FeaturedProducts'
@@ -19,6 +20,7 @@ export default function HomePage() {
   return (
     <main>
       <Hero />
+      <NoelEvent />
       <Partners />
       <CategoryNav />
       <SaleCountdown />
