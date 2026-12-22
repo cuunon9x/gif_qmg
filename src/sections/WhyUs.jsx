@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import useInView from '../hooks/useInView'
-import postImg from '../assets/post/post.png'
+// Generated from post.png at build time (scripts/optimize-assets.mjs)
+import postImg from '../assets/post/post.webp'
 import UiIcon from '../components/UiIcon'
 
 const PROCESS = [
@@ -106,6 +107,8 @@ export default function WhyUs() {
               src={postImg}
               alt="Thi công lắp đặt điện lạnh"
               className="w-full object-cover"
+              loading="lazy"
+              decoding="async"
             />
           </div>
         </div>

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-const bannerModules = import.meta.glob('../assets/banner/*.{png,jpg,jpeg,webp}', {
+// WebP files are generated from the source PNGs at build time
+// (scripts/optimize-assets.mjs); only WebP ships to visitors.
+const bannerModules = import.meta.glob('../assets/banner/*.webp', {
   eager: true,
   import: 'default',
 })
@@ -62,7 +64,13 @@ export default function Hero() {
         <div className="absolute inset-0 overflow-hidden">
           {SLIDES.map((s, i) => (
             <div key={i} className={`slide ${i === current ? 'active' : ''}`}>
-              <img src={s.image} alt={s.tag} className="h-full w-full object-cover object-center" />
+              <img
+                src={s.image}
+                alt={s.tag}
+                className="h-full w-full object-cover object-center"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : undefined}
+              />
             </div>
           ))}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/25" />

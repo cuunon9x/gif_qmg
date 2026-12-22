@@ -1,13 +1,17 @@
 import useInView from '../hooks/useInView'
 import partners from '../data/partners.json'
 
-const logoModules = import.meta.glob('../assets/partners/*', { eager: true, import: 'default' })
+// WebP files are generated from the source PNGs at build time
+// (scripts/optimize-assets.mjs); only WebP ships to visitors.
+const logoModules = import.meta.glob('../assets/partners/*.webp', { eager: true, import: 'default' })
 
 function logoUrlForFile(filename) {
   if (!filename) return null
-  const want = filename.toLowerCase()
+  // partners.json names the source PNG; match on the stem so the
+  // generated .webp twin is found.
+  const want = filename.toLowerCase().replace(/\.[^.]+$/, '')
   for (const path of Object.keys(logoModules)) {
-    const base = path.replace(/^.*[/\\]/, '')
+    const base = path.replace(/^.*[/\\]/, '').replace(/\.[^.]+$/, '')
     if (base.toLowerCase() === want) return logoModules[path]
   }
   return null
