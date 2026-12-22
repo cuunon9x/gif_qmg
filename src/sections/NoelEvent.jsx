@@ -2,24 +2,32 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCatalog } from '../context/CatalogContext'
 import { fetchProductsBySlugs } from '../lib/productApi'
-import { cloudinaryOptimized } from '../lib/cloudinary'
 import { discountPercent, displayPrice, formatVND } from '../lib/price'
 import UiIcon from '../components/UiIcon'
+// The shop's own Facebook posters for this event (src/assets/noel/*.jpg
+// sources, converted to WebP at build time by scripts/optimize-assets.mjs).
+import posterNisC09r2t62 from '../assets/noel/noel-nagakawa-nis-c09r2t62.webp'
+import posterNsC09r2u86 from '../assets/noel/noel-nagakawa-ns-c09r2u86.webp'
+import posterNsC12r2b86 from '../assets/noel/noel-nagakawa-ns-c12r2b86.webp'
+import posterQc09iu36a from '../assets/noel/noel-casper-qc09iu36a.webp'
+import posterNisC12r2u51 from '../assets/noel/noel-nagakawa-nis-c12r2u51.webp'
 
 // Noel event section (12/2026), from the QMG Facebook post of 21/12/2026
 // ("MUA MÁY LẠNH DỊP NOEL", Siêu sale 24.12): event days 24–25/12/2026,
 // 100% genuine, FREESHIP 0Đ in Bình Dương + TP.HCM, prices exclude
-// installation/materials. The 5 poster models below are shown with their
-// REAL current catalog prices (prerender embeds them on the homepage; a
-// background fetch keeps prices fresh). No sale price or discount is
-// invented — a strikethrough original price only renders when the product
-// data itself carries one. The section hides itself after 25/12/2026.
+// installation/materials. Each card shows the shop's Facebook poster for
+// that model (masked "5.xxxK" price and all — the shop's design) with the
+// REAL current catalog price below it (prerender embeds the models on the
+// homepage; a background fetch keeps prices fresh). No sale price or
+// discount is invented — a strikethrough original price only renders when
+// the product data itself carries one. The section hides itself after
+// 25/12/2026.
 const NOEL_MODELS = [
-  { id: 14, slug: 'may-lanh-nagakawa-inverter-1hp-2-5hp-nis-c09r2t62' },
-  { id: 13, slug: 'may-lanh-nagakawa-1hp-ns-c09r2u86' },
-  { id: 26, slug: 'may-lanh-nagakawa-1-5hp-ns-c12r2b86-t30' },
-  { id: 16, slug: 'may-lanh-casper-inverter-1hp-2-5hp-qc09iu36a' },
-  { id: 28, slug: 'may-lanh-nagakawa-inverter-1-5hp-nis-c12r2u51-t62' },
+  { id: 14, slug: 'may-lanh-nagakawa-inverter-1hp-2-5hp-nis-c09r2t62', poster: posterNisC09r2t62 },
+  { id: 13, slug: 'may-lanh-nagakawa-1hp-ns-c09r2u86', poster: posterNsC09r2u86 },
+  { id: 26, slug: 'may-lanh-nagakawa-1-5hp-ns-c12r2b86-t30', poster: posterNsC12r2b86 },
+  { id: 16, slug: 'may-lanh-casper-inverter-1hp-2-5hp-qc09iu36a', poster: posterQc09iu36a },
+  { id: 28, slug: 'may-lanh-nagakawa-inverter-1-5hp-nis-c12r2u51-t62', poster: posterNisC12r2u51 },
 ]
 
 const EVENT_START = Date.parse('2026-12-24T00:00:00+07:00')
@@ -33,9 +41,10 @@ const BADGES = [
 
 function pickNoelProducts(source) {
   const list = Array.isArray(source) ? source : []
-  return NOEL_MODELS.map(
-    (m) => list.find((p) => Number(p?.id) === m.id || p?.slug === m.slug) || null,
-  ).filter(Boolean)
+  return NOEL_MODELS.map((m) => {
+    const found = list.find((p) => Number(p?.id) === m.id || p?.slug === m.slug)
+    return found ? { ...found, poster: m.poster } : null
+  }).filter(Boolean)
 }
 
 // Cheapest priced variant drives the card price (same rule as ProductCard);
@@ -135,28 +144,21 @@ function NoelDecor() {
 }
 
 function NoelCard({ product }) {
-  const { priceText, originalPriceNum, discount } = priceInfo(product)
-  const image = cloudinaryOptimized(
-    (Array.isArray(product.images) && product.images.length ? product.images[0] : null) || product.image,
-    800,
-  )
+  const { priceText, originalPriceNum } = priceInfo(product)
   return (
     <Link
       to={`/san-pham/${product.slug}/`}
       className="group flex flex-col overflow-hidden rounded-xl bg-white shadow-md ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
     >
-      <span className="relative block aspect-[5/4] bg-gray-50">
+      {/* Square Facebook poster, shown whole — no crop of poster text. */}
+      <span className="relative block aspect-square">
         <img
-          src={image}
-          alt={product.name}
+          src={product.poster}
+          alt={`${product.name} — poster Siêu sale Noel 24.12`}
           loading="lazy"
-          className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+          decoding="async"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        {discount > 0 && (
-          <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white shadow">
-            -{discount}%
-          </span>
-        )}
       </span>
       <span className="flex flex-1 flex-col p-3">
         <span className="mb-1 line-clamp-2 text-[13px] font-semibold leading-snug text-gray-800 transition-colors group-hover:text-primary sm:text-sm">
@@ -191,7 +193,10 @@ export default function NoelEvent() {
       ctrl.signal,
     )
       .then((bySlug) => {
-        const fresh = NOEL_MODELS.map((m) => bySlug.get(m.slug)).filter(Boolean)
+        const fresh = NOEL_MODELS.map((m) => {
+          const found = bySlug.get(m.slug)
+          return found ? { ...found, poster: m.poster } : null
+        }).filter(Boolean)
         if (fresh.length) setNoelProducts(fresh)
       })
       .catch(() => {})
@@ -289,7 +294,7 @@ export default function NoelEvent() {
           ))}
           {noelProducts.length === 0 &&
             NOEL_MODELS.map((m) => (
-              <div key={m.id} className="aspect-[4/5] animate-pulse rounded-xl bg-white/15" aria-hidden="true" />
+              <div key={m.id} className="aspect-[2/3] animate-pulse rounded-xl bg-white/15" aria-hidden="true" />
             ))}
         </div>
 

@@ -9,7 +9,8 @@ Checklist .docx/*
 media/*
 CHECKLIST QMG HVAC/*
 dist-server
-# WebP generated from source PNGs at build time (scripts/optimize-assets.mjs)
+# WebP generated from source images at build time (scripts/optimize-assets.mjs)
 src/assets/banner/*.webp
 src/assets/post/*.webp
 src/assets/partners/*.webp
+src/assets/noel/*.webp
