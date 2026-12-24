@@ -13,9 +13,10 @@ import posterQc09iu36a from '../assets/noel/noel-casper-qc09iu36a.webp'
 import posterNisC12r2u51 from '../assets/noel/noel-nagakawa-nis-c12r2u51.webp'
 
 // Noel event section (12/2026), from the QMG Facebook post of 21/12/2026
-// ("MUA MÁY LẠNH DỊP NOEL", Siêu sale 24.12): event days 24–25/12/2026,
-// 100% genuine, FREESHIP 0Đ in Bình Dương + TP.HCM, prices exclude
-// installation/materials. Each card shows the shop's Facebook poster for
+// ("MUA MÁY LẠNH DỊP NOEL", Siêu sale 24.12), updated 24/12/2026 to the
+// shop's Christmas reel terms: event days 24–25/12/2026, 100% genuine,
+// free shipping in Bình Dương + TP.HCM, free installation, gifts included,
+// hotline 0986 236 836. Each card shows the shop's Facebook poster for
 // that model (masked "5.xxxK" price and all — the shop's design) with the
 // REAL current catalog price below it (prerender embeds the models on the
 // homepage; a background fetch keeps prices fresh). No sale price or
@@ -37,6 +38,14 @@ const BADGES = [
   { icon: 'thumbs-up', label: 'Chất lượng Tốt' },
   { icon: 'shield', label: 'Sản phẩm chính hãng 100%' },
   { icon: 'truck', label: 'Giao hàng 0đ' },
+]
+
+// Reel terms (user approved 24/12/2026): no specific gifts or conditions
+// are stated in the reel, so none are invented here.
+const BENEFITS = [
+  { icon: 'truck', label: 'Miễn phí vận chuyển Bình Dương + TP.HCM' },
+  { icon: 'wrench', label: 'Miễn phí lắp đặt' },
+  { icon: 'package', label: 'Nhiều quà tặng hấp dẫn đi kèm' },
 ]
 
 function pickNoelProducts(source) {
@@ -298,26 +307,25 @@ export default function NoelEvent() {
             ))}
         </div>
 
-        <div className="mt-7 flex flex-col items-center gap-3 text-center">
-          <div className="flex flex-wrap justify-center gap-2.5">
-            <a
-              href="tel:0938777888"
-              className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-extrabold text-red-900 shadow-lg transition-colors hover:bg-amber-300"
-            >
-              <UiIcon name="phone" className="h-4 w-4" />
-              Hotline: 0938 777 888
-            </a>
-            <a
-              href="tel:0397507766"
-              className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-sm font-bold text-white ring-1 ring-white/40 backdrop-blur-sm transition-colors hover:bg-white/20"
-            >
-              <UiIcon name="phone" className="h-4 w-4" />
-              039 750 7766
-            </a>
-          </div>
-          <p className="text-xs italic text-red-100/90">
-            Lưu ý: Giá chưa bao gồm chi phí lắp đặt và vật tư.
-          </p>
+        <div className="mt-7 flex flex-col items-center gap-4 text-center">
+          <ul className="flex flex-wrap justify-center gap-2" aria-label="Quyền lợi chương trình Noel">
+            {BENEFITS.map((b) => (
+              <li
+                key={b.label}
+                className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3.5 py-2 text-xs font-bold text-amber-100 ring-1 ring-amber-300/40 backdrop-blur-sm sm:text-sm"
+              >
+                <UiIcon name={b.icon} className="h-4 w-4 shrink-0 text-amber-300" />
+                {b.label}
+              </li>
+            ))}
+          </ul>
+          <a
+            href="tel:0986236836"
+            className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-extrabold text-red-900 shadow-lg transition-colors hover:bg-amber-300"
+          >
+            <UiIcon name="phone" className="h-4 w-4" />
+            Hotline: 0986 236 836
+          </a>
         </div>
       </div>
     </section>
